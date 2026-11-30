@@ -10,6 +10,27 @@ tagged release is `0.1.0` (Issue #114), after the FU-001 Cowork test passed
 (GitHub Issue #3). Each release section serves as the release notes of its
 tag. The next change adds an `[Unreleased]` section above the newest release.
 
+## [Unreleased]
+
+The pack follows `engineering-workflow-core` v0.5.0 (no change of the pin).
+
+### Changed
+
+- Cowork update result (FU-069 item 5, Issue #119). On 2026-11-18, a
+  Cowork install at `0.1.0` (commit `e37a990`) did not move to the release
+  commit `d986e57` with Check for Updates, also after a restart of the app;
+  an uninstall and an install of `dev-skills` from the same marketplace
+  loaded `d986e57`. The README (zh and EN) records the result and, until
+  FU-069 item 5 closes, tells Cowork users to uninstall and install
+  `dev-skills` again after every Check for Updates (REQ-030, card D2 (b) of
+  `.dev/issue-119/cards-1.md`; the user's own message: 「D1 a，D2 b」). An update from one commit SHA version to the next
+  with Check for Updates alone is still not verified (FU-069 item 5 stays
+  open). FU-027 is reopened. The user's answer to card C1 of
+  `.dev/issue-119/cards-1.md` is (e) (「C1 e」, relayed by the orchestrator
+  session): a fix is to count as released only when a tagged release
+  contains it; that rule change is Issue #120 (`strict`). The rule text of `dev-retro` and REQ-026 does not change in
+  this entry.
+
 ## [0.1.0] - 2026-11-14
 
 The first tagged release (tag `v0.1.0`). It follows `engineering-workflow-core`

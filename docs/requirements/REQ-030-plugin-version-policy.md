@@ -12,6 +12,9 @@ sources:
   - type: chat
     locator: "Claude Code session 2026-11-14 (orchestrator session, relayed to the Issue #114 session), user answer to card C7 of `.dev/issue-114/cards-2.md` (option (a): `scripts/check_pack.py` fails when a manifest has `version`, with tests; answers the REQ-GAP findings IRU2-D-02 and IRU2-S-01 of `.dev/issue-114/reviews/impl-u2-round-1.md`)"
     quote: "C7 a"
+  - type: chat
+    locator: "Claude Code session 2026-11-19 (Issue #119 session), user answer to cards D1 and D2 of `.dev/issue-119/cards-1.md`; card D2 (b): until FU-069 item 5 closes, the README tells a Cowork user to uninstall `dev-skills` and install it again after every Check for Updates; it answers the REQ-GAP finding S1-003 of the Issue #119 Security Diff Scan (`.dev/issue-119/plan.md`)"
+    quote: "D1 a，D2 b"
 non_goals:
   - A stable release channel (card C1 (c), risk line).
   - Pin instructions in the README; the `#ref` syntax of `claude plugin marketplace add` is not tested here (card C1 (c), recommendation; finding DR-S-06).
@@ -43,6 +46,9 @@ Release carries the matching section of `CHANGELOG.md`.
   the commit SHA as the version.
 - The README (zh and EN) says what an install follows and that a tag is a
   reviewed snapshot.
+- Until FU-069 item 5 closes, the README (zh and EN) tells a Cowork user to
+  uninstall `dev-skills` and install it again from the same marketplace
+  after every Check for Updates (card D2 (b) of `.dev/issue-119/cards-1.md`).
 - FU-069 has the check after the release: in Cowork, Check for updates, then
   record the loaded commit.
 

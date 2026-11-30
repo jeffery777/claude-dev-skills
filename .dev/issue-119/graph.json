@@ -1,0 +1,116 @@
+{
+  "schema": "claude-dev-graph/v1",
+  "objective": {
+    "id": "issue-119",
+    "title": "Cowork update result: README upgrade note, FU-069 record, FU-027 card",
+    "rigor": "standard",
+    "requirements": [
+      "REQ-001",
+      "REQ-005",
+      "REQ-018",
+      "REQ-026",
+      "REQ-030"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "U1",
+      "title": "README zh and en upgrade note and Cowork update result",
+      "kind": "docs",
+      "requirements": [
+        "REQ-001",
+        "REQ-005",
+        "REQ-030"
+      ],
+      "depends_on": [],
+      "owns": [
+        "README.md"
+      ],
+      "risk": "medium",
+      "review": "routine",
+      "status": "done",
+      "dod": [
+        "zh and en name the reinstall step and say the same thing",
+        "the FU-069 not-verified sentence is replaced with the 2026-11-18 result",
+        "the SHA-to-SHA update stays not verified"
+      ],
+      "verify": [
+        "bash scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "U2",
+      "title": "Records: FU-069 item 5 result, FU-027 reopened, CHANGELOG, card file",
+      "kind": "docs",
+      "requirements": [
+        "REQ-018",
+        "REQ-026",
+        "REQ-030"
+      ],
+      "depends_on": [],
+      "owns": [
+        ".dev/followups.md",
+        "CHANGELOG.md",
+        ".dev/issue-119/cards-1.md",
+        "docs/requirements/REQ-030-plugin-version-policy.md"
+      ],
+      "risk": "medium",
+      "review": "routine",
+      "status": "done",
+      "dod": [
+        "FU-069 records the item 5 result; items 1 to 5 stay open",
+        "FU-027 status is open again with the reason",
+        "CHANGELOG has an Unreleased entry",
+        "decision card C1 on the released definition for Cowork users",
+        "REQ-030 acceptance line and source for card D2 (b)"
+      ],
+      "verify": [
+        "bash scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "R1",
+      "title": "Routine review of U1 and U2",
+      "kind": "review",
+      "requirements": [],
+      "depends_on": [
+        {
+          "node": "U1",
+          "consumes": "README diff"
+        },
+        {
+          "node": "U2",
+          "consumes": "records diff"
+        }
+      ],
+      "owns": [],
+      "risk": "medium",
+      "review": "routine",
+      "status": "done",
+      "dod": [
+        "review recorded with dispositions"
+      ],
+      "verify": []
+    },
+    {
+      "id": "H1",
+      "title": "User answer to card C1 (FU-027)",
+      "kind": "human_gate",
+      "requirements": [],
+      "depends_on": [
+        {
+          "node": "U2",
+          "consumes": "card C1"
+        }
+      ],
+      "owns": [],
+      "risk": "medium",
+      "review": "none",
+      "status": "done",
+      "dod": [
+        "user answer recorded before any change of skills/dev-retro/SKILL.md or REQ-026"
+      ],
+      "verify": []
+    }
+  ]
+}

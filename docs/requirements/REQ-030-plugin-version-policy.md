@@ -15,6 +15,12 @@ sources:
   - type: chat
     locator: "Claude Code session 2026-11-19 (Issue #119 session), user answer to cards D1 and D2 of `.dev/issue-119/cards-1.md`; card D2 (b): until FU-069 item 5 closes, the README tells a Cowork user to uninstall `dev-skills` and install it again after every Check for Updates; it answers the REQ-GAP finding S1-003 of the Issue #119 Security Diff Scan (`.dev/issue-119/plan.md`)"
     quote: "D1 a，D2 b"
+  - type: chat
+    locator: "Claude Code session 2026-11-30 (Issue #122 session), user answer to card C1 of `.dev/issue-122/cards-1.md` (option (a)): FU-069 item 5 is closed by the 2026-11-30 SHA-to-SHA result, and the card D2 (b) Acceptance line becomes a standing requirement without the condition \"until FU-069 item 5 closes\"; the Need names the Cowork result"
+    quote: "C1 a"
+  - type: chat
+    locator: "Claude Code session 2026-11-30 (Issue #122 session), user answer to card C2 of `.dev/issue-122/cards-1.md`, option (a): the Acceptance line of card C1 (a) gets back the order and \"every\" of card D2 (b) (\"after every Check for Updates\"); it answers the REQ-GAP finding R1-005 of review round 1 (`.dev/issue-122/plan.md`, Review record)"
+    quote: "C2 a"
 non_goals:
   - A stable release channel (card C1 (c), risk line).
   - Pin instructions in the README; the `#ref` syntax of `claude plugin marketplace add` is not tested here (card C1 (c), recommendation; finding DR-S-06).
@@ -30,7 +36,8 @@ superseded_reason: null
 
 The plugin manifests set no `version`, so an install follows the commits of
 `main`, and every reviewed merge reaches a user at that user's next update
-(Claude Code: official docs; Cowork: not verified, FU-069).
+(Claude Code: official docs; Cowork: only after an uninstall and an
+install, FU-069 item 5).
 A tag (for example `v0.1.0`) marks a reviewed snapshot, and its GitHub
 Release carries the matching section of `CHANGELOG.md`.
 
@@ -46,9 +53,13 @@ Release carries the matching section of `CHANGELOG.md`.
   the commit SHA as the version.
 - The README (zh and EN) says what an install follows and that a tag is a
   reviewed snapshot.
-- Until FU-069 item 5 closes, the README (zh and EN) tells a Cowork user to
-  uninstall `dev-skills` and install it again from the same marketplace
-  after every Check for Updates (card D2 (b) of `.dev/issue-119/cards-1.md`).
+- The README (zh and EN) tells a Cowork user, after every Check for
+  Updates, to uninstall `dev-skills` and install it again from the same
+  marketplace, as the known way to get a new commit in Cowork, and that
+  Check for Updates does not switch an installed plugin (FU-069 item 5, the
+  results of 2026-11-18 and 2026-11-30; card D2 (b) of
+  `.dev/issue-119/cards-1.md`, cards C1 (a) and C2 (a) of
+  `.dev/issue-122/cards-1.md`).
 - FU-069 has the check after the release: in Cowork, Check for updates, then
   record the loaded commit.
 

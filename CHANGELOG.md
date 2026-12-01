@@ -30,6 +30,23 @@ The pack follows `engineering-workflow-core` v0.5.0 (no change of the pin).
   session): a fix is to count as released only when a tagged release
   contains it; that rule change is Issue #120 (`strict`). The rule text of `dev-retro` and REQ-026 does not change in
   this entry.
+- Cowork SHA-to-SHA update result (FU-069 item 5, Issue #122). On
+  2026-11-30, Check for Updates moved the marketplace clone to `7bf1c7b`,
+  but the install record kept `d986e57`, and the plugin's
+  Update button could not be selected (a maintainer run, relayed by the
+  orchestrator session). Inference: Check for Updates in Cowork does not
+  switch an installed plugin. The README (zh and EN) now states an
+  uninstall and an install as the known Cowork update path, without the
+  condition "until FU-069 item 5 closes"; REQ-030 says the same (cards C1
+  (a) and C2 (a) of `.dev/issue-122/cards-1.md`; the user's own messages:
+  「C1 a」, 「C2 a」).
+  FU-069 item 5 is closed; items 1 to 4 stay open. This entry supersedes
+  two parts of the Issue #119 entry above: the step condition "until
+  FU-069 item 5 closes", and the sentence "An update from one commit SHA
+  version to the next with Check for Updates alone is still not verified
+  (FU-069 item 5 stays open)". FU-027 stays reopened (Issue #120). Not
+  verified: whether a manifest `version` bump makes Cowork switch the
+  install (FU-070).
 
 ## [0.1.0] - 2026-11-14
 

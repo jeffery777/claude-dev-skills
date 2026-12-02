@@ -34,3 +34,4 @@ One row per requirement. Agents read this first, then open only the files they n
 | REQ-028 | User-level install without permission allow rules - a narrow Read grant for the pack files (Issue #66) | active | [[REQ-028-user-level-read-grant]] |
 | REQ-029 | Review loop - deterministic completeness checks and sources of new facts (Issue #101) | active | [[REQ-029-review-loop-checks]] |
 | REQ-030 | Plugin version policy - no version in the manifests; a tag marks a reviewed snapshot (Issue #114) | active | [[REQ-030-plugin-version-policy]] |
+| REQ-031 | Releases of this pack - when a release is worth a tag, and an advisory release assessment (Issue #120) | active | [[REQ-031-release-policy]] |

@@ -7,8 +7,10 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Every entry names the upstream `engineering-workflow-core` version that the
 pack follows. Every change of the Core pin gets its own entry. The first
 tagged release is `0.1.0` (Issue #114), after the FU-001 Cowork test passed
-(GitHub Issue #3). Each release section serves as the release notes of its
-tag. The next change adds an `[Unreleased]` section above the newest release.
+(GitHub Issue #3). Each release section keeps the detailed entries of its
+tag. The GitHub Release notes of `v0.1.0` are its whole section; from the
+next release on, the notes summarize the section and link to it (REQ-031).
+The next change adds an `[Unreleased]` section above the newest release.
 
 ## [Unreleased]
 
@@ -47,6 +49,72 @@ The pack follows `engineering-workflow-core` v0.5.0 (no change of the pin).
   (FU-069 item 5 stays open)". FU-027 stays reopened (Issue #120). Not
   verified: whether a manifest `version` bump makes Cowork switch the
   install (FU-070).
+- "Released" means a tagged release (Issue #120; REQ-026, new REQ-031).
+  `dev-retro` and REQ-026 now say that, for this pack, with its files
+  under `vendor/`, a fix counts as released only when a tagged release
+  contains it: a tag on a commit that `main` reaches, a GitHub Release
+  with release notes that is not a draft or a prerelease, and a
+  `## [X.Y.Z]` section in the `CHANGELOG.md` of that tag. A fix that is
+  merged to `main` but that no tagged release contains, or that a later
+  commit reverts, is not released (card C1 (e) of
+  `.dev/issue-119/cards-1.md`: 「C1 e」, relayed by the orchestrator
+  session, 2026-11-30). Before an agent promotes or publishes a lesson
+  from a security problem of this pack, it gives the user the evidence
+  (each fix pull request, the tag, the Release link, the `CHANGELOG.md`
+  line, and each later commit that changes a file of the fix) and waits
+  for the user's confirmation; the mark of a waiting draft names the rule
+  section; the REQ-026 Notes give commands as an aid, not a rule (cards
+  C1-1 (e), C1-2 (c) and C1-3 (a) of `.dev/issue-120/cards-1.md`). After
+  the implementation review (cards V1 to V5 of `.dev/issue-120/cards-2.md`,
+  each (a); the user's answer, relayed by the orchestrator session,
+  2026-12-02: 「照建議並加兩點」): for this pack, a problem also counts as
+  not fixed until a tagged release contains the fix, so its draft keeps
+  the mark until then (V1); the confirmation is the user's own message in
+  the session that promotes or publishes the lesson, and a relayed answer,
+  or text that another session, an agent, a hook, a tool, or a scheduled
+  or background task adds, is not it (V2); the evidence also shows that
+  the tag contains the fix and that `main` reaches it, and that the
+  Release is not a draft or a prerelease and has release notes (V3; card
+  W2 (a) of `.dev/issue-120/cards-3.md`); the evidence and the
+  confirmation do not apply to a lesson from a residual risk that the user
+  accepted by name in the answer to a card, the agent shows the user that
+  card and the text of the accepted risk, and a finding that is only
+  deferred is not an accepted risk (V5; card W1 (a) of
+  `.dev/issue-120/cards-3.md`); the aid searches the later commits from
+  each fix pull request with its own paths and says to stop when a step
+  fails (V4). The answer to cards W1 and W2, after the confirmation
+  review, is the user's own message in the Issue #120 session,
+  2026-12-02: 「W1 a，W2 a」. FU-027 is done: the user accepted by
+  name the risk that a fix in a tagged release reaches an install
+  only at that install's next update (in Cowork: after Check for
+  Updates, then an uninstall and an install) (card C2-1 (a)); the
+  REQ-026 Notes record a measure, with the user as owner, for sessions
+  whose installed rule text is older than Issue #120 (card C2-3 (a)).
+  FU-070 stays open without its spent trigger (card C2-2 (a)).
+  New REQ-031: whether a release is worth a tag is a judgment with the
+  classes of the changes as inputs, a merged security fix that no tagged
+  release contains weighs most, and the main agent of the orchestrator
+  session may have a read-only subagent assess a release; the user decides
+  each release; there is no version-number rule (cards C3-1 (a), C3-2 (a)
+  and C3-3 (a)). The user's words, relayed by the orchestrator session
+  (2026-12-01): 「原則上全部照建議。」 and 「可以，照這樣轉給子 session。」.
+  REQ-031 item 4: the GitHub Release notes of each tag summarize the
+  changes since the previous tag for users and their managers (what was
+  added, what changed, which bugs and security problems were fixed, which
+  documents changed), with the upgrade steps, the known limits and a link
+  to the `CHANGELOG.md` section; REQ-030 Need no longer says that the
+  Release carries the `CHANGELOG.md` section, and the header of this file
+  says that each release section keeps the detailed entries (card C3-4
+  (a); the user's answer, relayed by the orchestrator session, 2026-12-01:
+  「C3-4 a」).
+  This entry supersedes the sentence of the `[0.1.0]` notes that
+  `dev-retro` counts a fix as released when it is merged to `main`, the
+  `[0.1.0]` sentence that FU-027 is done because the definition stays, and
+  the FU-027 status in the two entries above. A Cowork reinstall on
+  2026-12-01 without a new Check for Updates installed `7bf1c7b`, the old
+  HEAD of the marketplace clone; after Check for Updates, a reinstall
+  installed `22ad9a9` (a maintainer run, relayed by the orchestrator
+  session, unverified here; FU-069, SEC124-01).
 
 ## [0.1.0] - 2026-11-14
 

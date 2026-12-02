@@ -21,6 +21,9 @@ sources:
   - type: chat
     locator: "Claude Code session 2026-11-30 (Issue #122 session), user answer to card C2 of `.dev/issue-122/cards-1.md`, option (a): the Acceptance line of card C1 (a) gets back the order and \"every\" of card D2 (b) (\"after every Check for Updates\"); it answers the REQ-GAP finding R1-005 of review round 1 (`.dev/issue-122/plan.md`, Review record)"
     quote: "C2 a"
+  - type: chat
+    locator: "Claude Code session 2026-12-01 (orchestrator session, relayed to the Issue #120 session), user answer to card C3-4 (second version) of `.dev/issue-120/cards-1.md`, option (a): the Need loses the half sentence \", and its GitHub Release carries the matching section of `CHANGELOG.md`\", and REQ-031 Acceptance item 4 holds the release notes; the user agrees to this change against \"REQ-030 does not change\" in the Issue #120 Decision; `version` and the manifests do not change (the original message was not read in the implementer dispatch, unverified)"
+    quote: "C3-4 a"
 non_goals:
   - A stable release channel (card C1 (c), risk line).
   - Pin instructions in the README; the `#ref` syntax of `claude plugin marketplace add` is not tested here (card C1 (c), recommendation; finding DR-S-06).
@@ -38,8 +41,7 @@ The plugin manifests set no `version`, so an install follows the commits of
 `main`, and every reviewed merge reaches a user at that user's next update
 (Claude Code: official docs; Cowork: only after an uninstall and an
 install, FU-069 item 5).
-A tag (for example `v0.1.0`) marks a reviewed snapshot, and its GitHub
-Release carries the matching section of `CHANGELOG.md`.
+A tag (for example `v0.1.0`) marks a reviewed snapshot.
 
 ## Acceptance
 
@@ -81,4 +83,4 @@ Release carries the matching section of `CHANGELOG.md`.
 - The `dev-retro` "released" definition (REQ-026) depends on this
   requirement (Issue #114 card C2 (a)).
 
-Related: [[REQ-001]], [[REQ-018]], [[REQ-026]]
+Related: [[REQ-001]], [[REQ-018]], [[REQ-026]], [[REQ-031]]

@@ -1,0 +1,199 @@
+{
+  "schema": "claude-dev-graph/v1",
+  "objective": {
+    "id": "issue-126",
+    "title": "Release v0.2.0, the second tagged release",
+    "rigor": "strict",
+    "requirements": [
+      "REQ-031",
+      "REQ-026",
+      "REQ-030",
+      "REQ-018",
+      "REQ-005",
+      "REQ-008",
+      "REQ-009",
+      "REQ-011",
+      "REQ-029"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "DR",
+      "title": "Design review of plan.md and cards-1.md (deep and security)",
+      "kind": "review",
+      "requirements": [
+        "REQ-009"
+      ],
+      "depends_on": [],
+      "owns": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "done",
+      "dod": [
+        "dev-reviewer (review-deep) and dev-security-reviewer (review-security) design reviews recorded with dispositions (round 1: .dev/issue-126/reviews/design-round-1.md; round 2: design-round-2.md; round 3: design-round-3.md)",
+        "cards revised by a dev-implementer dispatch where a finding asks for it; no other confirmation round before the cards: node R confirms the round-3 fixes (R-REV-4; brief P4)"
+      ],
+      "verify": []
+    },
+    {
+      "id": "C",
+      "title": "Decision cards C1, C2, C3-1, C3-2, C4-C11: version, DL-049 and the release, FU-067 record and next step, lead, REQ-031 placement, date, README, notes language, upgrade step, tag kind and command form, node G runner",
+      "kind": "human_gate",
+      "requirements": [],
+      "depends_on": [
+        {
+          "node": "DR",
+          "consumes": "reviewed design and card options"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "none",
+      "status": "done",
+      "dod": [
+        "each card answered by the user, quoted with the date and whether it is relayed"
+      ],
+      "verify": []
+    },
+    {
+      "id": "U",
+      "title": "Release text of v0.2.0: CHANGELOG [0.2.0], README zh and EN, FU-067 and FU-027 rows, release notes draft",
+      "kind": "docs",
+      "requirements": [
+        "REQ-031",
+        "REQ-026",
+        "REQ-030",
+        "REQ-018",
+        "REQ-005",
+        "REQ-008"
+      ],
+      "depends_on": [
+        {
+          "node": "C",
+          "consumes": "card answers"
+        }
+      ],
+      "owns": [
+        "CHANGELOG.md",
+        "README.md",
+        ".dev/followups.md",
+        ".dev/issue-126/release-notes-v0.2.0.md"
+      ],
+      "risk": "high",
+      "review": "deep",
+      "status": "done",
+      "dod": [
+        "CHANGELOG: [Unreleased] becomes [0.2.0] - <date> with the lead of card C4; the three entries keep their text; one Issue #126 entry with the quoted answers",
+        "README zh and EN name v0.1.0 at the four places of card C7; no README line names v0.2.0",
+        "FU-067 Status per cards C3-1 and C3-2; FU-027 quotes the answers to cards V1-V5 and W1-W2 (MR125-01)",
+        "release notes file per REQ-031 Acceptance 4 and cards C8 and C9 (shared upgrade text included); link to the [0.2.0] section at the tag",
+        "no manifest, rule, requirement, script or vendor change"
+      ],
+      "verify": [
+        "bash scripts/validate.sh",
+        "graph.py validate .dev/issue-126/graph.json (dev-plan script)"
+      ]
+    },
+    {
+      "id": "R",
+      "title": "Implementation review of node U: deep review and Security Diff Scan, fix rounds, narrow confirmation",
+      "kind": "review",
+      "requirements": [
+        "REQ-009"
+      ],
+      "depends_on": [
+        {
+          "node": "U",
+          "consumes": "U diff"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "done",
+      "dod": [
+        "deep review (review-deep) and Security Diff Scan (review-security) of the U diff recorded with dispositions; each claim of the notes checked against the [0.2.0] section; the fix and security class checked against the FU-027 Remaining risk column, not only the headings",
+        "the same reviews also confirm the design fixes of round 3 in the committed .dev/issue-126/ records, before any commit or push (R-REV-4)",
+        "fixes confirmed by a narrow independent review (R-REV-4)"
+      ],
+      "verify": []
+    },
+    {
+      "id": "G",
+      "title": "Completeness checks, R-REV-9 commit and push scans, commit, push, PR text scan, PR (Part of #126), merge card; runner per card C11",
+      "kind": "gate",
+      "requirements": [
+        "REQ-011",
+        "REQ-029"
+      ],
+      "depends_on": [
+        {
+          "node": "R",
+          "consumes": "reviewed candidate"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "none",
+      "status": "planned",
+      "dod": [
+        "card C11 answered before node G starts",
+        "while the main session is below the floor, dev-implementer writes the commit message, the PR text, each Issue #126 body update, the gate record and the merge card text as files outside the worktree, named by role only; it writes the C6 date into the CHANGELOG.md heading and the notes link anchor before the final commit, reviewed per card C6",
+        "search list and co-change rules run before the commit scan",
+        "commit, push and PR text scans passed; PR open with Part of #126",
+        "merge card with the reviewed head, the base, the PR, the SHA-256 and the full text of the notes file (plan D6)"
+      ],
+      "verify": []
+    },
+    {
+      "id": "H",
+      "title": "Merge (orchestrator session and the user)",
+      "kind": "human_gate",
+      "requirements": [],
+      "depends_on": [
+        {
+          "node": "G",
+          "consumes": "PR and merge card"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "none",
+      "status": "planned",
+      "dod": [
+        "the orchestrator session runs its own floor check before it writes",
+        "Merge Review, security review of the head and merge readiness scan dispatched and read back in the merging session",
+        "the user approves the merge"
+      ],
+      "verify": []
+    },
+    {
+      "id": "T",
+      "title": "Tag v0.2.0 and GitHub Release (orchestrator session and the user), read-back, close Issue #126",
+      "kind": "human_gate",
+      "requirements": [
+        "REQ-026",
+        "REQ-031"
+      ],
+      "depends_on": [
+        {
+          "node": "H",
+          "consumes": "merge commit M"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "none",
+      "status": "planned",
+      "dod": [
+        "the orchestrator session runs its own floor check before it writes",
+        "card C10 (a): both approval asks come before the one create command, each with its exact objects (tag: v0.2.0 and the full M; Release: title, notes SHA-256, tag name); either declined: no create (plan D6 step 4)",
+        "right before the create command, after both approvals: the pre-create checks of plan D6 step 5, with the SHA-256 of the notes file equal to the value that the Release approval showed (the gate record value; finding IS-001)",
+        "another card C10 answer: the implementer writes its D6 steps after the answer, and a deep review and a security review check them before this node starts (plan D6 step 6)",
+        "tag v0.2.0 on M (ref type commit, SHA M); Release not a draft or a prerelease; the SHA-256 of the body equals the value that the Release approval showed (finding IS-001); CHANGELOG at the tag has ## [0.2.0]; main reaches the tag; any mismatch at the read-back stops and is reported, with no edit, move or delete without the user's confirmation (plan D6 step 7)",
+        "Issue #126 closed with no comment, or with a scanned comment (plan D6 step 8)"
+      ],
+      "verify": []
+    }
+  ]
+}

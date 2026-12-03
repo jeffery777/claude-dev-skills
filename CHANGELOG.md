@@ -12,9 +12,55 @@ tag. The GitHub Release notes of `v0.1.0` are its whole section; from the
 next release on, the notes summarize the section and link to it (REQ-031).
 The next change adds an `[Unreleased]` section above the newest release.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-03
 
-The pack follows `engineering-workflow-core` v0.5.0 (no change of the pin).
+The second tagged release (tag `v0.2.0`). It follows
+`engineering-workflow-core` v0.5.0, the pin in
+`vendor/engineering-workflow-core.lock.json`. The pin did not change
+after `v0.1.0`. The entries of this section are grouped by kind, not by
+date. Where two entries differ, the entry of the later merged change
+supersedes the earlier one. Known limits:
+
+- The plugin manifests set no `version` (REQ-030). In Claude Code, an
+  install that does not pin a tag or branch follows the commits of
+  `main` and gets the latest `main` at its next update (official Claude
+  Code plugin docs). The tag `v0.2.0` marks a reviewed snapshot.
+- In Cowork, Check for Updates updates the marketplace but does not
+  switch an installed plugin (inference from maintainer runs; FU-069
+  item 5). The known way to get a new commit in Cowork is Check for
+  Updates, then an uninstall and an install of `dev-skills` from the
+  same marketplace (README; REQ-030). A reinstall installs the current
+  HEAD of the marketplace copy, not a tag (inference from a maintainer
+  run, relayed; FU-069). Not verified in Cowork (FU-069 items 1 to 4):
+  a Cowork session in the cloud, a required review or scan, whether
+  pack reads prompt, and `dev-retro`.
+- An install that has not been updated since Issue #120 keeps the
+  older `dev-retro` text, which counts a fix of this pack as released
+  when it is merged to `main`. The REQ-026 Notes give a measure for
+  such sessions, with the user as owner.
+- `jeffery777/engineering-workflow-core#40` asked which reading Core
+  v0.5.0 intends for two sentences of `contracts/workflow.md` (`:47`
+  and `:57`) in delegated work.
+  `jeffery777/engineering-workflow-core#41` closed it on 2026-11-14.
+  Its new text says that each dispatch, a subagent or a child session,
+  is an operation, and that the interface checks whether the evidence
+  of its model and effort applies. It reads the v0.5.0 words
+  「只查本次操作相關」 ("only checks relevant to this operation") as a
+  limit on the scope of the checks, not as an exception that skips a
+  needed check of a dispatch. It also says that a consumer does not
+  skip a check to save cost and then count `unknown` as done, and it
+  allows the reuse of evidence that is still valid. This text is on
+  the `main` branch of Core and in no Core release; this release keeps
+  the pin v0.5.0. DL-049 (`skills/dev-core/deltas.md`) still reads back
+  the model and effort of only three kinds of dispatch before a merge:
+  the Merge Review, each security review that the head needs at the
+  merge, and the merge readiness scan. So DL-049 item (2) may relax the
+  pinned Core v0.5.0, not only the newer Core text (inference). In this
+  tag, DL-049 keeps the type `tighten`; this release does not
+  re-assess it (FU-067).
+- The reviewer agents keep Bash, so their read-only use rests on their
+  instructions, in Claude Code and in Cowork. Runtime enforcement of
+  their tool lists is not tested (FU-004).
 
 ### Changed
 
@@ -115,6 +161,22 @@ The pack follows `engineering-workflow-core` v0.5.0 (no change of the pin).
   HEAD of the marketplace clone; after Check for Updates, a reinstall
   installed `22ad9a9` (a maintainer run, relayed by the orchestrator
   session, unverified here; FU-069, SEC124-01).
+- Release `0.2.0` (Issue #126). The `[Unreleased]` section becomes this
+  section, with the lead above. The README (zh and EN) names `v0.1.0`
+  where it said "this release" or "the release commit". FU-067 records
+  that `jeffery777/engineering-workflow-core#40` was closed by
+  `jeffery777/engineering-workflow-core#41`, that its trigger fired
+  (inference), that DL-049 item (2) may relax the pinned Core v0.5.0
+  (inference), and that a new Issue re-assesses DL-049 and the session
+  read-back after this release. The user explicitly accepted this risk
+  (card C2 (a)): DL-049 item (2) may relax the pinned Core v0.5.0
+  (inference from `jeffery777/engineering-workflow-core#41`); `v0.2.0`
+  is released with this risk stated as a known limit, and FU-067 tracks
+  the re-assessment. The FU-027 row quotes the user's answers to cards
+  V1 to V5 and W1 to W2 of Issue #120 (finding MR125-01). Cards C1 to
+  C11 of `.dev/issue-126/cards-1.md`, each (a); the user's answer to the
+  question whether all cards take the recommended (a): 「全部照建議」 (the
+  user's own message in the Issue #126 session, 2026-12-03).
 
 ## [0.1.0] - 2026-11-14
 

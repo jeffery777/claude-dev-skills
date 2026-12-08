@@ -1,0 +1,83 @@
+{
+  "schema": "claude-dev-graph/v1",
+  "objective": {
+    "id": "issue-128",
+    "title": "Read back each subagent dispatch again (DL-049 item (2))",
+    "rigor": "strict",
+    "requirements": [
+      "REQ-007",
+      "REQ-009",
+      "REQ-011"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "DR",
+      "title": "Design review",
+      "kind": "review",
+      "depends_on": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "done",
+      "dod": [
+        "deep and security design reviews read back"
+      ],
+      "verify": [],
+      "requirements": [],
+      "owns": []
+    },
+    {
+      "id": "U",
+      "title": "Rule text, records and tests",
+      "kind": "implement",
+      "requirements": [
+        "REQ-007",
+        "REQ-009",
+        "REQ-011"
+      ],
+      "depends_on": [
+        {
+          "node": "DR",
+          "consumes": "reviewed design"
+        }
+      ],
+      "owns": [
+        "skills/**",
+        "tests/**",
+        "docs/**",
+        "CHANGELOG.md",
+        ".dev/followups.md",
+        ".dev/issue-128/**"
+      ],
+      "risk": "high",
+      "review": "security",
+      "status": "done",
+      "dod": [
+        "each rule sentence of Change 1 has a test; records match"
+      ],
+      "verify": [
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "G",
+      "title": "Gate and PR",
+      "kind": "gate",
+      "depends_on": [
+        {
+          "node": "U",
+          "consumes": "reviewed head"
+        }
+      ],
+      "risk": "high",
+      "review": "none",
+      "status": "ready",
+      "dod": [
+        "PR posted with Closes #128; ready card written"
+      ],
+      "verify": [],
+      "requirements": [],
+      "owns": []
+    }
+  ]
+}

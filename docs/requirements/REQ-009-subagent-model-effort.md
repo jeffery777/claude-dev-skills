@@ -195,6 +195,18 @@ sources:
   - type: issue
     locator: "GitHub Issue #104 body, Decisions, Q1 (a) and Q2 (a), relayed by the orchestrator session; confirmed by the user's own message in the Issue #104 session, cards I104-C1 and I104-C2 (`.dev/issue-104/cards-1.md`)"
     quote: "「C1 a，C2 a」"
+  - type: chat
+    locator: "Claude Code session 2026-12-07 (Issue #128 session), user answer to cards I128-C1 (a) (DL-049 item (2) relaxes Core under that reading) and I128-C2 (a) (read back each subagent dispatch again) (`.dev/issue-128/cards-1.md`)"
+    quote: "C1 a，C2 a，C3 a，C4 a。C3 a：我接受 child session 的 model／effort 在 FU-067 完成前可能仍放寬 Core 的風險。"
+  - type: chat
+    locator: "Claude Code session 2026-12-07 (Issue #128 session), user answer to card I128-R1-C1 (a): every subagent dispatch is gated, and a result whose read-back does not pass is unreviewed input (`.dev/issue-128/cards-2.md`)"
+    quote: "R1-C1 a，R1-C2 a"
+  - type: chat
+    locator: "Claude Code session 2026-12-07 (Issue #128 session), user answer to cards I128-R2-C1 (a) (one set: every subagent dispatch), I128-R2-C2 (the session tool read, two values only) and I128-R2-C3 (a) (`.dev/issue-128/cards-3.md`)"
+    quote: "R2-C1 a，R2-C2 照 (a) 的告知部分，但改成主 agent 可以用 host 的 session 工具讀 model 和 effort，只取這兩個值，其他欄位不寫進任何紀錄或公開文字；R2-C3 a"
+  - type: chat
+    locator: "Claude Code session 2026-12-07 (Issue #128 session), user answer to card I128-IR1-C1 (option a: the main agent reads a started session's model and effort only with the host's session tool, never with another command or tool) (`.dev/issue-128/cards-4.md`)"
+    quote: "IR1-C1 a"
 non_goals:
   - A routing engine or a full model x effort matrix
   - "`fable` in the escalation order before an evaluation (D-007 rule 4; FU-018 card 2 (c): evaluation deferred). Note (Issue #96 PR-2): no longer a non-goal; by card I96-C9 (a) with Fable at tier 4, `fable` meets the floors and is on the escalation ladder without an evaluation, and Issue #96 supersedes FU-020 (D-029, DL-045)"
@@ -389,6 +401,13 @@ Issue #104 (D-031, DL-049): the read-back of R-DEL-2 narrows.
 - Only the Merge Review, each security review that the head needs at the merge and the merge readiness scan are read back, with `--floor review-scan`. Every other dispatch has `recorded` `unknown`, case `not read back`. The Issue #93 and Issue #95 sections above stay as history; this item overrides them where they differ.
 - The floor check of the main session, the floors, the dispatch values, the rule that a review or scan counts only in the session that dispatched it and the script with its `--floor` values do not change.
 - The manual is in `skills/dev-core/references/readback-gate.md`; R-DEL-2 keeps the call.
+
+Issue #128 (D-033, DL-052): the read-back of R-DEL-2 covers every subagent dispatch again. This item overrides the Issue #104 item above.
+
+- Every subagent dispatch is read back, with the `--floor` value of its mode (`readback-gate.md`). A required review or an R-REV-9 scan whose read-back does not pass does not count. For every other dispatch (explore, implement, docs, the review of `dev-retro`, an extra review pass or any other node), a result whose read-back does not pass is unreviewed input, and the main agent stops and asks the user.
+- A read-back result is evidence for its own dispatch only. Each `unknown` names its kind by its cause (`not observable`, `read failed or restricted`, `not read`, `no expected values`), and no kind counts as a check that was done.
+- For a session that it starts, the main agent may read the session's model and effort only with the host's session tool, never with another command or tool (card I128-IR1-C1 (a)), and copies only these two values. There is no read-back gate for a session yet: a known defect of this pack (FU-067, REQ-007).
+- Smoke test (2026-12-07, card I128-R1-C1 (a)): read-backs of `dev-explorer` at `haiku`/`low` and `sonnet`/`medium` with `--floor none` gave `WARN` with exit 4 (the model ID is not listed in the configuration file).
 
 ## Notes
 

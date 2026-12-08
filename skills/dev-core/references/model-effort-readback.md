@@ -1,8 +1,9 @@
 # Model and effort read-back script (Issue #89)
 
-From Issue #104 on, R-DEL-2 reads back only the three dispatches that
-`readback-gate.md` names, with `--floor review-scan`; the script keeps its
-other `--floor` values. The text below says what the script does.
+From Issue #128 on (DL-052), R-DEL-2 reads back every subagent dispatch with
+the `--floor` value of its mode (`readback-gate.md`); Issue #104 had narrowed
+it to the reviews and the scan before a merge. The text below says what the
+script does.
 
 This file describes a script; it is not a rule. No dev-* skill tells an
 agent to run it; Issue #79 slice C decides whether and how. Until then the

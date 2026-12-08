@@ -18,7 +18,7 @@ cited Core section (see review round 1, DR-001 to DR-008, in
 | `workflow.md#wf-stages` | R-STG-1, R-STG-2, R-STG-3, R-STG-4, R-STG-5 | covered | R-STG-2 and R-STG-4 keep their text; R-STG-1, R-STG-3 and R-STG-5 are index lines (FU-005 PR-4) |
 | `workflow.md#wf-writing` | R-WRT-1, R-WRT-2 | covered | R-WRT-1: the three items of the Core minimum, plus the Traditional Chinese plain-writing rules and the ASD-STE100 note in every review and gate report (DL-014, DL-051); R-WRT-2: the two-layer trigger for `writing.md` and the spot-check |
 | `workflow.md#wf-capability` | R-CAP-1, R-CAP-2, R-CAP-3 | covered | Native Claude Code capabilities named explicitly |
-| `workflow.md#wf-delegation` | R-DEL-1, R-DEL-2 | covered | Model/effort floor tightened (D-007) |
+| `workflow.md#wf-delegation` | R-DEL-1, R-DEL-2 | covered | Model/effort floor tightened (D-007); every subagent dispatch is read back (DL-052); known defect: no session read-back gate (R-DEL-2, FU-067) |
 | `workflow.md#wf-verification` | R-VER-1, R-VER-2, R-VER-3, R-VER-5 | covered | R-VER-2 says when the re-evaluation stops for the user (DL-049); R-VER-5 adds the Lesson candidates section of the `dev-deliver` and `dev-review` reports (DL-035) |
 | `workflow.md#wf-assumptions-and-options` | R-RIG-3, R-RIG-4 | covered | R-RIG-3 adds requirement tracing and SCOPE-CREEP (D-003); R-RIG-4 is an index line (FU-005 PR-4) |
 | `workflow.md#wf-evidence-lifecycle` | R-EVD-1, R-EVD-2, R-EVD-3 | covered | Illustrative scenario table not copied; read Core for cases |

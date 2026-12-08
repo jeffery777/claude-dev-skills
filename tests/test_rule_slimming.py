@@ -37,7 +37,8 @@ class Moved(unittest.TestCase):
         self.assertIn("references/push-scan.md`. Read that file in full first", core)
 
     def test_rule_keeps_the_read_back_command(self):
-        self.assertIn("| python3 -I - subagent --config-base <full base ID> --floor review-scan", read(*CORE))
+        # Issue #128 (DL-052): the call passes the floor of the mode of the dispatch.
+        self.assertIn("| python3 -I - subagent --config-base <full base ID> --floor <floor>", read(*CORE))
 
     def test_push_steps_are_in_the_reference_only(self):
         self.assertNotIn("The real push has only this form", read(*CORE))
@@ -56,21 +57,25 @@ class Decisions(unittest.TestCase):
                       ("skills", "dev-review", "references", "review-report.md")):
             self.assertNotIn("stop rule", read(*parts), parts)
 
-    def test_q2_only_the_three_dispatches_are_read_back(self):
+    def test_q2_is_superseded_every_dispatch_is_read_back(self):
+        """Issue #128 (DL-052) supersedes Q2 (DL-049 item (2)): every subagent dispatch is read back again."""
         core = read(*CORE)
-        self.assertIn("No other dispatch is read back: its `recorded` value is `unknown` with the case `not read back`.",
-                      core)
-        self.assertIn("No other dispatch is read back.", read(*GATE))
-        self.assertNotIn("For a dispatch of work under the floor", read(*GATE))
+        self.assertNotIn("No other dispatch is read back", core)
+        self.assertNotIn("No other dispatch is read back", read(*GATE))
+        self.assertIn("For every subagent dispatch that is not a required review or an R-REV-9 scan", read(*GATE))
         for parts in (("skills", "dev-implement", "SKILL.md"), ("skills", "dev-continue", "SKILL.md")):
-            self.assertNotIn("does not count by R-DEL-2", read(*parts), parts)
+            self.assertIn("does not count by R-DEL-2 and R-REV-1", read(*parts), parts)
 
-    def test_q2_the_three_dispatches_are_named(self):
-        """MR105-D-03: the three dispatches that keep the read-back, in R-DEL-2 and the reference."""
-        three = ("the Merge Review (`dev-gate` step 3), each security review that the head needs at the merge "
-                 "(R-REV-7) and the merge readiness scan (R-REV-9)")
-        self.assertIn("The main agent reads back " + three + ".", rule(read(*CORE), "R-DEL-2"))
-        self.assertIn("the main agent reads back " + three + ". These are \"the three dispatches\" below.", read(*GATE))
+    def test_q2_is_superseded_the_scope_names_every_dispatch(self):
+        """MR105-D-03, changed by Issue #128: the scope of the read-back, in R-DEL-2 and the reference."""
+        self.assertIn("The main agent reads back every subagent dispatch of this session after it has finished: "
+                      "each required review and each R-REV-9 scan (the Merge Review and the merge readiness scan "
+                      "included) and every other subagent dispatch.", rule(read(*CORE), "R-DEL-2"))
+        self.assertIn("the main agent reads back every subagent dispatch of its session: each required review and "
+                      "each R-REV-9 scan (every mode of `dev-review`, the narrow confirmation of R-REV-4, the commit, "
+                      "push and text scans, the Merge Review and the merge readiness scan included) and every other "
+                      "subagent dispatch (explore, implement, docs, the review of `dev-retro`, an extra review pass "
+                      "or any other node).", read(*GATE))
 
     def test_q2_keeps_the_floor_check_and_the_session_rule(self):
         core = read(*CORE)

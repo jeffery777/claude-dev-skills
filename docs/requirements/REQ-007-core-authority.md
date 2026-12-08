@@ -24,6 +24,18 @@ sources:
   - type: doc
     locator: "GitHub Issue #106, section Scope change (2026-11-09): the user's decision relayed by the orchestrator session"
     quote: "同意，照你的建議改走第2條"
+  - type: chat
+    locator: "Claude Code session 2026-12-07 (Issue #128 session), user answer to cards I128-C1 to I128-C4 (`.dev/issue-128/cards-1.md`); card I128-C3 (a): subagents only, the child session part stays in FU-067, and the user accepts by name the risk that it may still relax Core until FU-067 is done (D-033)"
+    quote: "C1 a，C2 a，C3 a，C4 a。C3 a：我接受 child session 的 model／effort 在 FU-067 完成前可能仍放寬 Core 的風險。"
+  - type: chat
+    locator: "Claude Code session 2026-12-07 (Issue #128 session), user answer to cards I128-R1-C1 and I128-R1-C2 (`.dev/issue-128/cards-2.md`); card I128-R1-C2 (a): the session part is a known defect of this pack, not conformance, and no acceptance of the user of another project (D-033)"
+    quote: "R1-C1 a，R1-C2 a"
+  - type: chat
+    locator: "Claude Code session 2026-12-07 (Issue #128 session), user answer to cards I128-R2-C1 to I128-R2-C3 (`.dev/issue-128/cards-3.md`); card I128-R2-C2, option (a) as the user changed it: tell the user before such a session starts, and the main agent may read the started session's model and effort with the host's session tool, two values only (D-033)"
+    quote: "R2-C1 a，R2-C2 照 (a) 的告知部分，但改成主 agent 可以用 host 的 session 工具讀 model 和 effort，只取這兩個值，其他欄位不寫進任何紀錄或公開文字；R2-C3 a"
+  - type: chat
+    locator: "Claude Code session 2026-12-07 (Issue #128 session), user answer to card I128-IR1-C1 (option a: the main agent reads a started session's model and effort only with the host's session tool, never with another command or tool) (`.dev/issue-128/cards-4.md`)"
+    quote: "IR1-C1 a"
 non_goals:
   - Modifying engineering-workflow-core, codex-dev-skills or grok-build-dev-skills
 depends_on: []
@@ -45,5 +57,7 @@ Vendor and pin Core; dev-core is a compact execution digest with a source map, a
 ## Notes
 
 Related: [[REQ-003]]
+
+Issue #128 (D-033, DL-052; cards I128-C3 (a), I128-R1-C2 (a) and I128-R2-C2): under the reading of Core that DL-052 records, the started session part of R-DEL-2 is a known defect of this pack, not conformance. This pack has no read-back gate for a session's model and effort until FU-067 is done. That is the decision of the maintainer of this pack, no acceptance of the user of another project, and no exception that relaxes Core: DL-052 holds only the subagent part, the session part is no delta, and R-DEL-2, `skills/dev-core/source-map.md`, `CHANGELOG.md` and FU-067 name the defect. The main agent may read a started session's model and effort only with the host's session tool, never with another command or tool, and copies only these two values (cards I128-R2-C2 and I128-IR1-C1 (a)).
 
 Issue #106 PR-1 (D-032, DL-004): Core v0.5.0 `review-required-read-only` is applied by tag before the vendor bump; the reviewer agents count only under the user's one-time acceptance record on the user's own machine (`skills/dev-core/references/reviewer-acceptance.md`). C4 (a) supersedes C1 (a); C5 (b) says where the C3 (a) decision for a setup change is given.

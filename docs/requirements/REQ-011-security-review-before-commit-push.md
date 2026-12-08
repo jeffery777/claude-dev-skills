@@ -99,6 +99,9 @@ sources:
   - type: issue
     locator: "GitHub Issue #106 (Scope 3 and 8) and the user's own messages in the Issue #106 session, 2026-11-09 and 2026-11-10, to cards I106-C7 to I106-C13 (`.dev/issue-106/cards-4.md` to `cards-8.md`)"
     quote: "「C7 a」「C8 d，C9 a」「C10 a」「C11 a」「C12 a」「C13 a」"
+  - type: chat
+    locator: "Claude Code session 2026-12-07 (Issue #128 session), user answer to card I128-C2 (a): every R-REV-9 scan is read back again, and a scan that does not count is no scan (`.dev/issue-128/cards-1.md`)"
+    quote: "C1 a，C2 a，C3 a，C4 a。C3 a：我接受 child session 的 model／effort 在 FU-067 完成前可能仍放寬 Core 的風險。"
 non_goals:
   - Installing gitleaks or Git hooks without the user's approval
   - Review convergence, decision cards and REQ-GAP (PR-B, D-013, D-014, D-016)
@@ -374,6 +377,14 @@ a deterministic check first, then looks for private data only, not fact
 precision; the agent and the role do not change. A signature on a merge or squash
 commit that the hosting platform created is recorded only; a signature on the
 user's own commits before a push still goes to the user.
+
+Note (Issue #128, D-033, DL-052): every R-REV-9 scan (commit, push, text and
+merge readiness) is read back again, with the `--floor` value of its mode; a
+scan whose read-back does not pass counts as no scan, and no commit, push,
+post or merge proceeds on it. This note overrides the read-back sentences of
+the Issue #104 note above ("Only the merge readiness scan is read back" and
+"the read-back of the note on Issue #95 applies to the merge readiness scan
+only").
 
 Note (Issue #106 PR-3, Core v0.5.0 `review-publication-data`): the text scan
 also covers Release titles, notes, tag names and targets and attached files; a

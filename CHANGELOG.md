@@ -12,6 +12,48 @@ tag. The GitHub Release notes of `v0.1.0` are its whole section; from the
 next release on, the notes summarize the section and link to it (REQ-031).
 The next change adds an `[Unreleased]` section above the newest release.
 
+## [Unreleased]
+
+Follows `engineering-workflow-core` v0.5.0, the pin in
+`vendor/engineering-workflow-core.lock.json`; the pin does not change.
+
+### Changed
+
+- Read-back of every subagent dispatch again (Issue #128; D-033, DL-052;
+  supersedes DL-049 item (2)). The text that
+  `jeffery777/engineering-workflow-core#41` adds to Core `main` (in no Core
+  release yet) reads the v0.5.0 words as a check of each dispatch; under
+  that reading, the narrower read-back of Issue #104 relaxed the pinned
+  Core v0.5.0 (inference, card I128-C1 (a); the user's own message in the
+  Issue #128 session, 2026-12-07: 「C1 a，C2 a，C3 a，C4 a。C3 a：我接受 child session 的 model／effort 在 FU-067 完成前可能仍放寬 Core 的風險。」).
+  - The main agent reads back every subagent dispatch, with the `--floor`
+    value of its mode: each required review and each R-REV-9 scan
+    (commit, push, text and merge readiness), and every other dispatch
+    (explore, implement, docs, the review of `dev-retro`, an extra review
+    pass).
+  - A review or scan whose read-back does not pass does not count. For
+    every other dispatch, a result whose read-back does not pass is
+    unreviewed input, and the main agent stops and asks the user.
+  - A read-back result is evidence for its own dispatch only. Each
+    `unknown` names its kind (`not observable`, `read failed or
+    restricted`, `not read`, `no expected values`), and no kind counts as
+    a check that was done.
+  - For a session that it starts, the main agent may read that session's
+    model and effort only with the host's session tool, never with another
+    command or tool. It copies only these two values; no other field goes
+    into a record or public text.
+- Known defect: this pack has no read-back gate for a started session's
+  model and effort yet. Under the reading above, that part does not
+  conform to Core; it stays until FU-067 is done (the maintainer's
+  decision, card I128-C3 (a) in the message quoted above, not an acceptance
+  by the user of another project). Before such a session starts, the main
+  agent tells the user. The session tool read follows card I128-R2-C2 as
+  the user changed it: 「R2-C1 a，R2-C2 照 (a) 的告知部分，但改成主 agent 可以用 host 的 session 工具讀 model 和 effort，只取這兩個值，其他欄位不寫進任何紀錄或公開文字；R2-C3 a」;
+  "only with the host's session tool" follows card I128-IR1-C1 (a)
+  (「IR1-C1 a」).
+  Until then only the started session's own floor check applies, and it
+  covers only work under the floor.
+
 ## [0.2.0] - 2026-12-03
 
 The second tagged release (tag `v0.2.0`). It follows

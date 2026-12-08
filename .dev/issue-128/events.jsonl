@@ -1,0 +1,8 @@
+{"seq": 1, "at": "2026-12-07T02:14:59+00:00", "actor": "main-agent", "node": "DR", "from": "ready", "to": "in_progress", "evidence": "design review round 1"}
+{"seq": 2, "at": "2026-12-07T02:15:03+00:00", "actor": "main-agent", "node": "DR", "from": "in_progress", "to": "reviewing", "evidence": "design review round 2"}
+{"seq": 3, "at": "2026-12-07T02:15:03+00:00", "actor": "main-agent", "node": "DR", "from": "reviewing", "to": "done", "evidence": "file:.dev/issue-128/reviews/design-round-2.md sha256:ac057752eb06775092343ab7ad9e562ae4ea2a2604aa85a1fac6aac61d7c927d"}
+{"seq": 4, "at": "2026-12-07T02:15:03+00:00", "actor": "main-agent", "node": "U", "from": "planned", "to": "ready", "evidence": "plan revision 3"}
+{"seq": 5, "at": "2026-12-07T02:15:03+00:00", "actor": "main-agent", "node": "U", "from": "ready", "to": "in_progress", "evidence": "plan revision 3"}
+{"seq": 6, "at": "2026-12-07T08:45:20+00:00", "actor": "main-agent", "node": "U", "from": "in_progress", "to": "reviewing", "evidence": ".dev/issue-128/reviews/impl-round-1.md"}
+{"seq": 7, "at": "2026-12-07T08:45:20+00:00", "actor": "main-agent", "node": "U", "from": "reviewing", "to": "done", "evidence": "file:.dev/issue-128/reviews/impl-round-2.md sha256:8d1de2ef117062aeb24fd6815021aac2752f26e2a521bdd677a580feacdc1d28"}
+{"seq": 8, "at": "2026-12-07T08:45:20+00:00", "actor": "main-agent", "node": "G", "from": "planned", "to": "ready", "evidence": "U done"}

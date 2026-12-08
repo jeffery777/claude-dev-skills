@@ -12,10 +12,54 @@ tag. The GitHub Release notes of `v0.1.0` are its whole section; from the
 next release on, the notes summarize the section and link to it (REQ-031).
 The next change adds an `[Unreleased]` section above the newest release.
 
-## [Unreleased]
+## [0.3.0] - 2026-12-08
 
-Follows `engineering-workflow-core` v0.5.0, the pin in
-`vendor/engineering-workflow-core.lock.json`; the pin does not change.
+The third tagged release (tag `v0.3.0`). It follows
+`engineering-workflow-core` v0.5.0, the pin in
+`vendor/engineering-workflow-core.lock.json`. The pin did not change
+after `v0.2.0`. Where two entries differ, the entry of the later merged
+change supersedes the earlier one. Known limits:
+
+- The plugin manifests set no `version` (REQ-030). In Claude Code, an
+  install that does not pin a tag or branch follows the commits of
+  `main` and gets the latest `main` at its next update (official Claude
+  Code plugin docs). The tag `v0.3.0` marks a reviewed snapshot.
+- In Cowork, Check for Updates updates the marketplace but does not
+  switch an installed plugin (inference from maintainer runs; FU-069
+  item 5). The known way to get a new commit in Cowork is Check for
+  Updates, then an uninstall and an install of `dev-skills` from the
+  same marketplace (README; REQ-030). A reinstall installs the current
+  HEAD of the marketplace copy, not a tag (inference from a maintainer
+  run, relayed; FU-069). Not verified in Cowork (FU-069 items 1 to 4):
+  a Cowork session in the cloud, a required review or scan, whether
+  pack reads prompt, and `dev-retro`. The read-back of each subagent
+  dispatch (DL-052) is not verified in Cowork either.
+- An install that has not been updated since Issue #120 keeps the
+  older `dev-retro` text, which counts a fix of this pack as released
+  when it is merged to `main`. The REQ-026 Notes give a measure for
+  such sessions, with the user as owner.
+- No read-back gate for a started session (FU-067). The main agent
+  reads back every subagent dispatch (DL-052), but this pack has no
+  read-back gate yet for the model and effort of a session that the
+  main agent starts. That part may not conform to the pinned Core
+  v0.5.0 (inference; the Issue #128 entries below). Until FU-067 is
+  done, only the started session's own floor check applies, and it
+  covers only work under the floor; the main agent tells the user
+  before such a session starts. The maintainer explicitly accepted
+  this risk for this release (card C2 (a) of Issue #130); this is not
+  an acceptance by the users of other projects.
+- A read-back gives the model and effort that the host records, not
+  the effective setting, which stays `unknown` (R-DEL-2). For a
+  session that it starts, the main agent reads these values with the
+  host's session tool, and the value can be the requested value
+  (R-DEL-2; this read is not tested in this pack).
+- `jeffery777/engineering-workflow-core#41` is on the `main` branch of
+  Core and in no Core release; this release keeps the pin v0.5.0. The
+  DL-049 limit of `[0.2.0]` no longer applies: DL-052 supersedes
+  DL-049 item (2) (Issue #128).
+- The reviewer agents keep Bash, so their read-only use rests on their
+  instructions, in Claude Code and in Cowork. Runtime enforcement of
+  their tool lists is not tested (FU-004).
 
 ### Changed
 
@@ -53,6 +97,20 @@ Follows `engineering-workflow-core` v0.5.0, the pin in
   (「IR1-C1 a」).
   Until then only the started session's own floor check applies, and it
   covers only work under the floor.
+- Release `0.3.0` (Issue #130). The `[Unreleased]` section becomes this
+  section, with the lead above. Project records of Issue #128 (not pack
+  behavior): REQ-007, REQ-009 and REQ-011 and `docs/requirements/log.md`
+  record DL-052, `docs/design-proposal.md` records D-033,
+  `.dev/followups.md` adds notes in FU-055, FU-060 and FU-067 and a new
+  FU-067 trigger, and the tests add
+  `tests/test_each_dispatch_readback.py` and change
+  `tests/test_rule_slimming.py`. The FU-067 notes get findings MR129-01
+  and SEC129-01 of the PR #129 merge gate record. Cards of
+  `.dev/issue-130/cards-1.md` and `cards-2.md`; the user's answers:
+  「C1 a，C2 a，C3 a，C4 a，C5 a，C6 a。C2 a：我接受 v0.3.0 在 FU-067 完成前發布：已啟動 session 的 model／effort 沒有讀回 gate，可能仍放寬 pin 住的 Core v0.5.0。」
+  (the user's own message in the Issue #130 session, 2026-12-08) and,
+  for card R1-C1, 「照建議選 a」 (relayed by the orchestrator session,
+  2026-12-08).
 
 ## [0.2.0] - 2026-12-03
 

@@ -1,0 +1,195 @@
+{
+  "schema": "claude-dev-graph/v1",
+  "objective": {
+    "id": "issue-130",
+    "title": "Release v0.3.0, the third tagged release",
+    "rigor": "strict",
+    "requirements": [
+      "REQ-031",
+      "REQ-026",
+      "REQ-030",
+      "REQ-018",
+      "REQ-008",
+      "REQ-009",
+      "REQ-011",
+      "REQ-029"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "C",
+      "title": "Decision cards C1 to C6: version, release with the FU-067 known defect, known limits, date rule, notes language, tag kind and command form",
+      "kind": "human_gate",
+      "requirements": [],
+      "depends_on": [],
+      "owns": [],
+      "risk": "high",
+      "review": "none",
+      "status": "done",
+      "dod": [
+        "each card answered by the user in this session, quoted with the date",
+        "card C2 (a) needs the user's own by-name acceptance sentence in this session; a blanket answer does not count for it"
+      ],
+      "verify": []
+    },
+    {
+      "id": "DR",
+      "title": "Design review of plan.md and cards-1.md with the answers (deep and security)",
+      "kind": "review",
+      "requirements": [
+        "REQ-009"
+      ],
+      "depends_on": [
+        {
+          "node": "C",
+          "consumes": "card answers"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "done",
+      "dod": [
+        "dev-reviewer (review-deep) and dev-security-reviewer (review-security) dispatched with model opus and effort xhigh, each read back (DL-052)",
+        "findings recorded with dispositions in .dev/issue-130/reviews/design-round-<n>.md; new decisions go to a new card file",
+        "round 1: .dev/issue-130/reviews/design-round-1.md; card R1-C1 in .dev/issue-130/cards-2.md"
+      ],
+      "verify": []
+    },
+    {
+      "id": "U",
+      "title": "Release text of v0.3.0: CHANGELOG [0.3.0], FU-067 notes, release notes file",
+      "kind": "docs",
+      "requirements": [
+        "REQ-031",
+        "REQ-026",
+        "REQ-030",
+        "REQ-018",
+        "REQ-008"
+      ],
+      "depends_on": [
+        {
+          "node": "DR",
+          "consumes": "reviewed design"
+        }
+      ],
+      "owns": [
+        "CHANGELOG.md",
+        ".dev/followups.md",
+        ".dev/issue-130/release-notes-v0.3.0.md"
+      ],
+      "risk": "high",
+      "review": "deep",
+      "status": "done",
+      "dod": [
+        "CHANGELOG: [Unreleased] becomes [0.3.0] - <date> with the lead of card C3 as card R1-C1 changes it; the Issue #128 entries keep their text; one Issue #130 entry",
+        "FU-067 Status cell gets the MR129-01 and SEC129-01 note (plan D4)",
+        "release notes per REQ-031 Acceptance 4 and card C5, link anchor with the date of card C4",
+        "bash scripts/validate.sh passes"
+      ],
+      "verify": [
+        "bash scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "R",
+      "title": "Implementation review of node U: deep review and Security Diff Scan, fix rounds, narrow confirmation",
+      "kind": "review",
+      "requirements": [
+        "REQ-009"
+      ],
+      "depends_on": [
+        {
+          "node": "U",
+          "consumes": "U diff"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "done",
+      "dod": [
+        "deep review (review-deep) and Security Diff Scan (review-security) of the U diff, each read back, with dispositions in .dev/issue-130/reviews/impl-round-<n>.md",
+        "each claim of the notes checked against the [0.3.0] section and its sources"
+      ],
+      "verify": []
+    },
+    {
+      "id": "G",
+      "title": "Completeness checks, R-REV-9 commit and push scans, commit, push, PR text scan, PR (Part of #130), merge card",
+      "kind": "gate",
+      "requirements": [
+        "REQ-011",
+        "REQ-029"
+      ],
+      "depends_on": [
+        {
+          "node": "R",
+          "consumes": "reviewed candidate"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "none",
+      "status": "in_progress",
+      "dod": [
+        "floor check of the main session passes before each write",
+        "completeness checks recorded; each R-REV-9 scan read back",
+        "PR open from 130-release-v0-3-0 with Part of #130 and no closing keyword before #130",
+        "merge card with the reviewed head, the base, the PR, the notes SHA-256 and the full notes text; this session stops there"
+      ],
+      "verify": [
+        "bash scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "H",
+      "title": "Merge (orchestrator session and the user)",
+      "kind": "human_gate",
+      "requirements": [],
+      "depends_on": [
+        {
+          "node": "G",
+          "consumes": "PR and merge card"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "none",
+      "status": "planned",
+      "dod": [
+        "the orchestrator session runs its own floor check before it writes",
+        "Merge Review, security review of the head and merge readiness scan dispatched and read back in the merging session",
+        "the user approves the merge",
+        "plan D6 step 0: squash subject and body name #130 with no closing keyword; closingIssuesReferences of the PR is empty; no branch linked to Issue #130 (finding DR-002)"
+      ],
+      "verify": []
+    },
+    {
+      "id": "T",
+      "title": "Tag v0.3.0 and GitHub Release (orchestrator session and the user), read-back, close Issue #130",
+      "kind": "human_gate",
+      "requirements": [
+        "REQ-026",
+        "REQ-031"
+      ],
+      "depends_on": [
+        {
+          "node": "H",
+          "consumes": "merge commit M"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "none",
+      "status": "planned",
+      "dod": [
+        "the orchestrator session runs its own floor check before it writes",
+        "plan D6 steps 1 to 10 per the answer of card C6; the date check of card C4 right before the create command; Issue #130 is OPEN after the merge (D6 step 2)",
+        "the R-REV-9 text scan of D6 step 3 is a dev-security-reviewer dispatch at opus / xhigh, read back with --floor review-scan at the bound base; a scan that does not count stops the work before the approvals (finding DRS-001)",
+        "tag and Release read back; Issue #130 closed after the read-back"
+      ],
+      "verify": []
+    }
+  ]
+}

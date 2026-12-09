@@ -1,0 +1,18 @@
+{"seq": 1, "at": "2026-12-08T02:24:47+00:00", "actor": "main-session", "node": "C", "from": "planned", "to": "ready", "evidence": "cards-1.md answers 2026-12-08"}
+{"seq": 2, "at": "2026-12-08T02:24:47+00:00", "actor": "main-session", "node": "C", "from": "ready", "to": "in_progress", "evidence": "cards-1.md answers 2026-12-08"}
+{"seq": 3, "at": "2026-12-08T02:24:55+00:00", "actor": "main-session", "node": "C", "from": "in_progress", "to": "reviewing", "evidence": "file:.dev/issue-130/cards-1.md sha256:d074fc58cc211761f577be87d065c0a1fbab41ca9206b83a296722d04915774b"}
+{"seq": 4, "at": "2026-12-08T02:24:55+00:00", "actor": "main-session", "node": "C", "from": "reviewing", "to": "done", "evidence": "file:.dev/issue-130/cards-1.md sha256:d074fc58cc211761f577be87d065c0a1fbab41ca9206b83a296722d04915774b"}
+{"seq": 5, "at": "2026-12-08T02:24:55+00:00", "actor": "main-session", "node": "DR", "from": "planned", "to": "ready", "evidence": "node C done"}
+{"seq": 6, "at": "2026-12-08T02:24:56+00:00", "actor": "main-session", "node": "DR", "from": "ready", "to": "in_progress", "evidence": "design review dispatch 2026-12-08"}
+{"seq": 7, "at": "2026-12-08T02:46:19+00:00", "actor": "main-session", "node": "DR", "from": "in_progress", "to": "reviewing", "evidence": "file:.dev/issue-130/reviews/design-round-1.md sha256:c3395f00fd7449383d49a09745594bf0be73add760337e8d79af81afb2021f9e"}
+{"seq": 8, "at": "2026-12-08T03:11:39+00:00", "actor": "main-session", "node": "DR", "from": "reviewing", "to": "done", "evidence": "file:.dev/issue-130/reviews/design-round-1.md sha256:c3395f00fd7449383d49a09745594bf0be73add760337e8d79af81afb2021f9e"}
+{"seq": 9, "at": "2026-12-08T03:11:39+00:00", "actor": "main-session", "node": "U", "from": "planned", "to": "ready", "evidence": "node DR done; card R1-C1 a"}
+{"seq": 10, "at": "2026-12-08T03:11:39+00:00", "actor": "main-session", "node": "U", "from": "ready", "to": "in_progress", "evidence": "node U write 2026-12-08"}
+{"seq": 11, "at": "2026-12-08T03:15:04+00:00", "actor": "main-session", "node": "U", "from": "in_progress", "to": "reviewing", "evidence": "file:.dev/issue-130/release-notes-v0.3.0.md sha256:226da7c4778baa8e9788c2f64a1d4cf7996016dddc32082c91367c6bce759352"}
+{"seq": 12, "at": "2026-12-08T03:43:07+00:00", "actor": "main-agent", "node": "U", "from": "reviewing", "to": "done", "evidence": "node R round 1 and narrow confirmation, reviews/impl-round-1.md"}
+{"seq": 13, "at": "2026-12-08T03:43:07+00:00", "actor": "main-agent", "node": "R", "from": "planned", "to": "ready", "evidence": "node U done"}
+{"seq": 14, "at": "2026-12-08T03:43:07+00:00", "actor": "main-agent", "node": "R", "from": "ready", "to": "in_progress", "evidence": "deep review and Security Diff Scan round 1, read back PASS"}
+{"seq": 15, "at": "2026-12-08T03:43:07+00:00", "actor": "main-agent", "node": "R", "from": "in_progress", "to": "reviewing", "evidence": "narrow confirmation R-REV-4 read back PASS; NC-001 to NC-005 fixed"}
+{"seq": 16, "at": "2026-12-08T03:43:07+00:00", "actor": "main-agent", "node": "R", "from": "reviewing", "to": "done", "evidence": "file:.dev/issue-130/reviews/impl-round-1.md sha256:28fe2b130217ad29fb8823b757ea88f80ccc16d535ee2b8ba7c27dfb7ffaab36"}
+{"seq": 17, "at": "2026-12-08T03:43:08+00:00", "actor": "main-agent", "node": "G", "from": "planned", "to": "ready", "evidence": "node R done"}
+{"seq": 18, "at": "2026-12-08T03:43:08+00:00", "actor": "main-agent", "node": "G", "from": "ready", "to": "in_progress", "evidence": "node G start 2026-12-08"}

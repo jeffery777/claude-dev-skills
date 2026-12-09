@@ -12,6 +12,34 @@ tag. The GitHub Release notes of `v0.1.0` are its whole section; from the
 next release on, the notes summarize the section and link to it (REQ-031).
 The next change adds an `[Unreleased]` section above the newest release.
 
+## [Unreleased]
+
+Follows `engineering-workflow-core` v0.5.0, the pin in
+`vendor/engineering-workflow-core.lock.json`; the pin did not change
+after `v0.3.0`.
+
+### Changed
+
+- REQ-009 re-test of 2026-12-08 (Issue #132; project records, not pack
+  behavior). The maintainer re-test of the Issue #77 and Issue #79 slice A
+  procedures passed every step on headless Claude Code 2.1.339 (`claude
+  --version`) and on Claude Code 2.1.335 in the desktop app (`/status`,
+  read by the user). The values are recorded values; the effective values
+  stay `unknown`.
+  - REQ-009 adds a dated group to the tested-host record and keeps the
+    Issue #77 record word for word; the next re-test trigger compares
+    against these versions (card I132-C1 (a): 「REQ-009照你建議」).
+  - The desktop version source is the Claude Code row of `/status`; the
+    maintainer copies only the version, and an agent does not read
+    `/status` (card I132-C2 (a): 「明定用 /status (Recommended)」).
+  - The reads of this re-test are the maintainer re-test exception of
+    REQ-009, not a read that R-DEL-2 allows in other work (card I132-C3
+    (a): 「記為 maintainer 例外 (Recommended)」).
+  - `.dev/followups.md` adds notes to FU-045, FU-046, FU-047, FU-056 and
+    FU-060 (FU-047 and FU-060 by card I132-C4 (a):
+    「這個 PR 補註 (Recommended)」); all five stay open. `docs/requirements/log.md` adds
+    a row, and `.dev/issue-132/` holds the records of the work.
+
 ## [0.3.0] - 2026-12-08
 
 The third tagged release (tag `v0.3.0`). It follows

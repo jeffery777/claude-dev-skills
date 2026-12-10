@@ -1,0 +1,132 @@
+{
+  "schema": "claude-dev-graph/v1",
+  "objective": {
+    "id": "issue-132",
+    "title": "Record the REQ-009 re-test of 2026-12-08",
+    "rigor": "strict",
+    "requirements": [
+      "REQ-009",
+      "REQ-017",
+      "REQ-018"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "RT",
+      "title": "Re-test runs (headless and desktop) and read-back",
+      "kind": "verify",
+      "depends_on": [],
+      "risk": "medium",
+      "review": "none",
+      "status": "done",
+      "dod": [
+        "every step read back; versions from the allowed sources"
+      ],
+      "verify": [],
+      "requirements": [
+        "REQ-009",
+        "REQ-017"
+      ],
+      "owns": []
+    },
+    {
+      "id": "DR",
+      "title": "Design review",
+      "kind": "review",
+      "depends_on": [
+        {
+          "node": "RT",
+          "consumes": "results"
+        }
+      ],
+      "risk": "high",
+      "review": "deep",
+      "status": "done",
+      "dod": [
+        "deep and security design reviews read back"
+      ],
+      "verify": [],
+      "requirements": [],
+      "owns": []
+    },
+    {
+      "id": "U",
+      "title": "REQ-009 record, FU notes, log",
+      "kind": "implement",
+      "requirements": [
+        "REQ-009"
+      ],
+      "depends_on": [
+        {
+          "node": "DR",
+          "consumes": "reviewed design"
+        }
+      ],
+      "owns": [
+        "docs/requirements/**",
+        ".dev/followups.md"
+      ],
+      "risk": "high",
+      "review": "security",
+      "status": "done",
+      "dod": [
+        "the record follows cards I132-C1 to C4"
+      ],
+      "verify": [
+        "scripts/check_pack.py",
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "M",
+      "title": "Merge-side fixes MR133-01, MR133-02, MR133B-01, MR133B-02, MRS133B-01",
+      "kind": "implement",
+      "requirements": [
+        "REQ-009",
+        "REQ-018"
+      ],
+      "depends_on": [
+        {
+          "node": "U",
+          "consumes": "reviewed head 433b09d"
+        }
+      ],
+      "owns": [
+        ".dev/issue-132/**",
+        "CHANGELOG.md",
+        ".dev/followups.md",
+        "docs/requirements/**"
+      ],
+      "risk": "medium",
+      "review": "deep",
+      "status": "in_progress",
+      "dod": [
+        "records committed; main merged; CHANGELOG entry; FU-045 and FU-056 notes; records of PR-head reviews and scans in a PR comment, not on the branch; search list in the dev-plan step 6 format; inference wording; narrow re-reviews read back"
+      ],
+      "verify": [
+        "scripts/check_pack.py",
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "G",
+      "title": "Gate and PR",
+      "kind": "gate",
+      "depends_on": [
+        {
+          "node": "M",
+          "consumes": "reviewed head"
+        }
+      ],
+      "risk": "high",
+      "review": "none",
+      "status": "planned",
+      "dod": [
+        "PR #133 body updated; card to the orchestrator"
+      ],
+      "verify": [],
+      "requirements": [],
+      "owns": []
+    }
+  ]
+}

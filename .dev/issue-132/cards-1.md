@@ -48,3 +48,5 @@
 ## 合併端（2026-12-09，orchestrator session 轉述）
 
 使用者在 orchestrator session 的回答：「先補再 merge」。內容：MR133-01（補 `.dev/issue-132/` 紀錄）、MR133-02／MRS133-01（先把 `origin/main` merge 進分支，再加 CHANGELOG `[Unreleased]` 條目和 FU-045、FU-056 註記）。這是轉述的決定，不是在本 session 確認的。
+
+第二次 Merge Review（2026-12-10，orchestrator session 轉述）：使用者對 finding MR133B-01 的回答：「選 (a)」。內容：把 PR head 的審查與掃描紀錄從分支移到 PR #133 的留言；同一個 commit 修 MR133B-02（plan 的搜尋清單改成 dev-plan 第 6 步的格式）和 MRS133B-01（REQ-009 和 CHANGELOG 改成與本檔一致：2.1.339 那一輪的確認是推論；PR 說明在 commit 之後更新）。同樣是轉述的決定。

@@ -79,7 +79,7 @@
     },
     {
       "id": "M",
-      "title": "Merge-side fixes MR133-01, MR133-02",
+      "title": "Merge-side fixes MR133-01, MR133-02, MR133B-01, MR133B-02, MRS133B-01",
       "kind": "implement",
       "requirements": [
         "REQ-009",
@@ -94,13 +94,14 @@
       "owns": [
         ".dev/issue-132/**",
         "CHANGELOG.md",
-        ".dev/followups.md"
+        ".dev/followups.md",
+        "docs/requirements/**"
       ],
       "risk": "medium",
       "review": "deep",
       "status": "in_progress",
       "dod": [
-        "records committed; main merged; CHANGELOG entry; FU-045 and FU-056 notes; narrow re-review read back"
+        "records committed; main merged; CHANGELOG entry; FU-045 and FU-056 notes; records of PR-head reviews and scans in a PR comment, not on the branch; search list in the dev-plan step 6 format; inference wording; narrow re-reviews read back"
       ],
       "verify": [
         "scripts/check_pack.py",

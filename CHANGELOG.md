@@ -28,7 +28,9 @@ after `v0.3.0`.
   stay `unknown`.
   - REQ-009 adds a dated group to the tested-host record and keeps the
     Issue #77 record word for word; the next re-test trigger compares
-    against these versions (card I132-C1 (a): 「REQ-009照你建議」).
+    against these versions (card I132-C1 (a): 「REQ-009照你建議」). The
+    confirmation of the headless round on the updated version is an
+    inference from the maintainer's message that reported the update.
   - The desktop version source is the Claude Code row of `/status`; the
     maintainer copies only the version, and an agent does not read
     `/status` (card I132-C2 (a): 「明定用 /status (Recommended)」).
@@ -38,7 +40,12 @@ after `v0.3.0`.
   - `.dev/followups.md` adds notes to FU-045, FU-046, FU-047, FU-056 and
     FU-060 (FU-047 and FU-060 by card I132-C4 (a):
     「這個 PR 補註 (Recommended)」); all five stay open. `docs/requirements/log.md` adds
-    a row, and `.dev/issue-132/` holds the records of the work.
+    rows, and `.dev/issue-132/` holds the records of the work.
+  - The FU-045 and FU-056 notes, this entry, the records and the
+    inference wording follow the merge-side findings of PR #133 (the
+    user's answers in the orchestrator session, relayed: 「先補再 merge」
+    and 「選 (a)」). The records of reviews and scans of PR heads are in a
+    PR #133 comment, not in the repository.
 
 ## [0.3.0] - 2026-12-08
 

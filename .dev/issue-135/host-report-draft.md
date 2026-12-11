@@ -38,4 +38,4 @@ Work that waits for the notification stalls with no visible error until someone 
 
 ## Workaround in use
 
-Before the turn ends, the session schedules one one-shot prompt 15 minutes later that tells it to check for the notification, and its last line names what it waits for, so the session that started it can send one message.
+Before the turn ends, the session schedules one one-shot prompt 15 minutes later that tells it to check for the notification, and the first line of its last message names what it waits for, so the session that started it can send one message.

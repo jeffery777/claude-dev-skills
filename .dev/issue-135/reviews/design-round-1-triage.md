@@ -2,8 +2,9 @@
 
 Written per ASD-STE100 principles; full conformance not verified.
 
-Reports: `design-round-1-security.md` (DR-S-01 to DR-S-12) and
-`design-round-1-deep.md` (DR-D-01 to DR-D-11), both in this folder. Both
+Reports: the security report (DR-S-01 to DR-S-12) and the deep report
+(DR-D-01 to DR-D-11); both were removed by card I135-IR1-C1 (b), and this
+triage keeps each finding ID, severity and disposition. Both
 reviews count (read-back `PASS` at `opus`/`xhigh`, `floor=review-scan`;
 `.dev/issue-135/plan.md`, section "Shared design review round 1").
 

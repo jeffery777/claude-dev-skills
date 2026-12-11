@@ -1,6 +1,6 @@
 # Issue #135 決策卡片（第 1 組，共同設計審查第 1 輪之後）
 
-來源：`reviews/design-round-1-security.md`、`reviews/design-round-1-deep.md`，分類見 `reviews/design-round-1-triage.md`。兩份審查都算數（讀回 `PASS`，opus／`xhigh`）。
+來源：`reviews/design-round-1-security.md`、`reviews/design-round-1-deep.md`，分類見 `reviews/design-round-1-triage.md`（兩份報告後來依卡片 I135-IR1-C1 (b) 刪除，finding 由 triage 保留）。兩份審查都算數（讀回 `PASS`，opus／`xhigh`）。
 
 名詞：
 - task notification：主機通知「subagent 已經跑完」的訊息。讀回規則只把它當作跑完的證據（`skills/dev-core/references/readback-gate.md:18`）。

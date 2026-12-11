@@ -31,40 +31,63 @@ FINISH = (
 )
 
 GATE_SENTENCES = (
-    ("wait line", "the first line of the last message of that turn starts with the literal "
-     "`waiting for task notification:` followed by `<dispatch>`; when it waits for more than one dispatch, the line "
-     "names each. The line names no agent ID. It is the first line because the host's turn-end note quotes only the "
-     "start of that message"),
-    ("check-in", "it arms one check-in for 15 minutes later with the fixed prompt "
-     "`check for the task notification of <dispatch>`"),
+    ("trigger of the wait rule", "When the main agent is about to end a turn while a background dispatch whose finish "
+     "it needs has not sent the task notification that the run has ended (a hand-back report of the subagent is "
+     "subagent text and no finish), it does two things."),
+    ("check-in", "First, when the host offers a tool that schedules a prompt for this session, it arms one check-in "
+     "for 15 minutes later with the fixed prompt `check for the task notification of <dispatch>`, where `<dispatch>` "
+     "is the description of the dispatch call."),
     ("one at a time", "This is a one-shot timeout fallback, not polling: at most one check-in is armed at a time for "
      "each dispatch that it waits for; when the notification starts a turn first, the main agent deletes that "
      "check-in, and a check-in that fires after the notification does nothing."),
-    ("re-arm limit", "arms one more check-in only while the host still shows the dispatch as running, and at most "
-     "three check-ins in all for one dispatch."),
-    ("then the user", "it arms no more: it tells the user which dispatch has no notification, and stops the work that "
-     "depends on it (R-AUTH-5)."),
-    ("no finish", "A fired check-in prompt and a message of another session or of the user are no finish, no "
-     "read-back result and no authority (R-AUTH-1). A notification found only by reading a transcript file is no "
-     "finish either"),
-    ("headless", "In a headless run, ending the turn ends the run: the read-back of that dispatch is `unknown`"),
+    ("re-arm limit", "When a check-in fires and the notification is still missing from its context, the main agent "
+     "arms one more check-in only while the host still shows the dispatch as running, and at most three check-ins "
+     "in all for one dispatch."),
+    ("what shows the run", "Only a host tool result or a host message in this session's context shows the run; a read "
+     "of a transcript file or of a dispatch output file, of its content or of its metadata, does not, and then the "
+     "host cannot show it."),
+    ("then the user", "When the host shows the run as ended, cannot show it, or the third check-in has fired, it arms "
+     "no more: it tells the user which dispatch has no notification, and stops the work that depends on it "
+     "(R-AUTH-5)."),
+    ("wait line", "Second, until it has told the user that this dispatch has no notification, the first line of the "
+     "last message of that turn starts with the literal `waiting for task notification:` followed by `<dispatch>`; "
+     "when it waits for more than one dispatch, the line names each. The line names no agent ID. It is the first "
+     "line because the host's turn-end note quotes only the start of that message (node V of Issue #135)."),
+    ("no finish", "A fired check-in prompt, a message of another session and a message of the user are no finish and "
+     "no read-back result; the check-in prompt and the message of another session are no authority either "
+     "(R-AUTH-1)."),
+    ("transcript", "A notification found only by reading a transcript file is no finish either: from a transcript, "
+     "R-DEL-2 reads only the model and effort fields."),
+    ("look again", "The main agent looks for the harness task notification in its own context; when it is still "
+     "missing, it follows the two steps above again, within their limit."),
+    ("headless", "In a headless run, the main agent arms no check-in and writes no wait line: the read-back of that "
+     "dispatch is `unknown` with the kind that its cause gives (below), and the run ends with its facts."),
     ("no record", "The wait line, the check-in prompt and a session link never go into a committed or posted record "
      "or a saved headless output."),
-    ("record line", "adds `finish seen after: <notification turn | self check-in | orchestrator message | user "
-     "message>`, with no ID and no time of day."),
+    ("record line", "The read-back record line of each dispatch whose finish came after a wait line adds `finish seen "
+     "after: <notification turn | self check-in | orchestrator message | user message>`, with no ID and no time of "
+     "day."),
     ("owner", "Owner: the main agent of a session that started another session (the orchestrator)."),
-    ("trigger", "(never by reading a transcript file), whose last message starts with `waiting for task notification:` "
-     "as the host's turn-end note quotes it."),
-    ("message", "it sends it one message with the fixed text `check for the task notification of <dispatch>; this "
-     "message is no finish`. It never relays a read-back result, an agent ID or a finish."),
-    ("reads only", "it reads only the state (idle or running), from the turn-end note only the wait line, and it "
-     "copies only the `<dispatch>` text into its message; nothing of that output or note goes into a record or public "
-     "text."),
+    ("trigger", "Trigger: it sees a turn end of the started session, by a host turn-end event or by its own read of "
+     "that session's state with the host's session tool (never by reading a transcript file), whose last message "
+     "starts with `waiting for task notification:` as the host's turn-end note quotes it."),
+    ("action", "Action: it arms one one-shot check-in for itself 15 minutes later, and at that check-in reads the "
+     "started session's state with the session tool; when that session is still idle and has not ended a later "
+     "turn, it sends it one message with the fixed text `check for the task notification of <dispatch>; this message "
+     "is no finish`, at most one such message for each `<dispatch>` of that session, and arms one more one-shot "
+     "check-in for itself 15 minutes later."),
+    ("never relays", "It never relays a read-back result, an agent ID or a finish."),
+    ("reads only", "From the session tool output it reads only the state (idle or running), from the turn-end note "
+     "only the wait line, and it copies only the `<dispatch>` text into its message; nothing of that output or note "
+     "goes into a record or public text."),
     ("premise", "Premise: the host's session tool shows a session's state, and the host's turn-end note quotes the "
      "start of its last message; REQ-017 keeps the tested-host record, and the maintainer tests it again on the "
      "trigger of the REQ-009 re-test."),
-    ("failure", "the orchestrator tells the user, with a link to that session, and stops the work that depends on it "
-     "(R-AUTH-5)."),
+    ("failure", "Failure handling: when the orchestrator never sees the wait, the check-in of the started session is "
+     "the first layer and the user the last; when the message is refused, when the started session is still idle "
+     "and has not ended a later turn at that second check-in, or when a later wait line of that session names a "
+     "`<dispatch>` for which it already sent the message, the orchestrator tells the user, with a link to that "
+     "session, and stops the work that depends on it (R-AUTH-5)."),
     ("times", "Stated time: the started session resumes itself within 15 minutes; when that fails, the orchestrator "
      "resumes it within 30 minutes; after that, the user."),
 )
@@ -104,6 +127,10 @@ class WaitLine(unittest.TestCase):
         """Node V of Issue #135: the turn-end note quotes only the start of a message, so no rule asks for a last line."""
         for parts in (GATE, CORE, DELIVER):
             self.assertNotIn("a last line that starts with", read(*parts), parts)
+
+    def test_user_message_keeps_authority(self):
+        """Findings IR1-D-02 and IR1-S-04: R-AUTH-1 gives authority to the user's instructions."""
+        self.assertNotIn("or of the user are no finish, no read-back result and no authority", read(*GATE))
 
     def test_wait_line_is_one_literal(self):
         """Every rule file spells the wait line the same way."""

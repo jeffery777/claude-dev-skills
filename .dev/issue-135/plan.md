@@ -316,9 +316,9 @@ the PR is final (no record of a PR head after the PR exists, R-EXH-3).
 
 ## Shared design review round 1 (Issues #134 and #135)
 
-One round covers both plans (orchestrator brief). Reports:
-`reviews/design-round-1-security.md` and `reviews/design-round-1-deep.md`
-(this folder). Triage: `reviews/design-round-1-triage.md`. Cards:
+One round covers both plans (orchestrator brief). Reports: the security
+report and the deep report, removed by card I135-IR1-C1 (b) (see
+"Deviations from R-DEL-2 transcript rule"). Triage: `reviews/design-round-1-triage.md`. Cards:
 `.dev/issue-134/cards-1.md`, `cards-1.md` (this folder).
 
 | Review | Agent | Requested | Recorded (read-back) | Counts |
@@ -339,15 +339,15 @@ R-DEL-2 (`skills/dev-core/SKILL.md:184`): from a transcript, read only the
 model and effort fields, never the message text.
 
 - This session (main agent), 2026-12-11: it read more than these fields from
-  its own session transcript. (1) It saved the two round-1 reports
-  (`reviews/design-round-1-security.md`, `reviews/design-round-1-deep.md`)
-  by extracting the hand-back message text from the transcript with
+  its own session transcript. (1) It saved the two round-1 reports by extracting the hand-back message text from the transcript with
   `python3 -I`, instead of writing them from its own context; the content is
   the hand-back text that was in its context. (2) It read the record fields of
   a task notification (a time and a queue field) and wrote them into this
   plan. Fix: the values are removed from this plan (revision 2, Facts); the
-  two report files keep their content and carry a note that they were
-  extracted. Later reports are written from this session's context only.
+  two report files first kept their content with a note that they were
+  extracted; the fix commit of PR #136 removes them by card I135-IR1-C1 (b)
+  (finding IR1-S-05), and `reviews/design-round-1-triage.md` keeps each
+  finding ID, severity and disposition. Later reports are written from this session's context only.
 - The orchestrator session, 2026-12-11 (its message, relayed): it read this
   session's transcript beyond the model and effort fields and asked for the
   values to be recorded. It now checks this session's state only through the
@@ -368,8 +368,39 @@ model and effort fields, never the message text.
 - Observation for node V (fact from this session's turns, no time of day): the self check-in armed while three dispatches were pending fired and started a turn by itself (the turn opened with its fixed prompt); one dispatch was still running then, and one more check-in was armed and later deleted when that notification came first.
 - Commit scan of node U: read back `PASS` opus/`xhigh` exit 0 after its task notification; `CLEAN` with NIT SCAN135-C-01 (two session-tool field names in this plan), fixed by deleting them; the changed file goes to a new commit scan.
 - Node V, T1 attempt 1 (fact from this session's turns): with the commit scan pending, a 2-minute check-in was armed and the turn ended with the wait line. The hand-back report of the scan started the next turn; its task notification arrived during that turn, so the check-in was deleted before it fired. T1 runs again with the new commit scan.
-- Node V, T1 attempt 2 (fact from this session's turns): with the commit re-scan pending, a 2-minute check-in was armed and the turn ended with the wait line. The next turn was started by the check-in itself (its fixed prompt opened the turn); the task notification of the re-scan was not in context, and the host still showed the dispatch as running (the modification time of its output file only, no content read). One more check-in was armed (second of at most three). T1: a check-in started a turn by itself — pass.
+- Node V, T1 attempt 2 (fact from this session's turns): with the commit re-scan pending, a 2-minute check-in was armed and the turn ended with the wait line. The next turn was started by the check-in itself (its fixed prompt opened the turn); the task notification of the re-scan was not in context, and the main agent took the dispatch as still running from the modification time of its output file only (no content read); the rule as fixed after the implementation review (finding IR1-S-02) does not count that as the host showing the run, so by that rule this was "cannot show it" (deviation; the observations of host behaviour below stay facts). One more check-in was armed (second of at most three). T1: a check-in started a turn by itself — pass.
 - Node V, T2 (fact from this session's turns): the hand-back of the commit re-scan started a turn, which ended with the wait line; the task notification of the re-scan then started no turn; the second check-in opened the next turn, and the notification was in its context (that the notification had arrived some minutes before the check-in is an inference from the order of the turns). The read-back record of the re-scan: `PASS` opus/`xhigh` exit 0, `finish seen after: self check-in`. This reproduced the stall of Issue #135, and the check-in ended it.
 - Node V, T3 (answer of the orchestrator session, its own observation of its tools, relayed 2026-12-11): the host's session tool shows this session's state; it holds no message text. The orchestrator sees the last message only through the app's turn-end note, which quotes its first 400 characters; one report of 447 characters lost the wait line at its end. Recorded as: state visible yes; last line visible only when the whole message fits. Design fix by changing the place (no new rule): the wait line is the first line of the last message (`readback-gate.md`, R-DEL-2 sentence, `dev-deliver` step 3, DL-053, D-034, REQ-017, CHANGELOG, tests; Issue #135 body updated after its text scan).
-- Node V result: pass condition (1) met in T1 attempt 2 and in T2; (2) the `finish seen after:` record line exists (T2); (3) T3 is yes for the state and, after the fix, for the wait line within the quoted start. Node V passes; the PR says `Closes #135`.
+- Node V result: pass condition (1) met in T1 attempt 2 and in T2; (2) the `finish seen after:` record line exists (T2); (3) T3 is yes for the state; for the wait line within the quoted start after the fix, the orchestrator session reported "yes" for five turn-end notes in a row (relayed, unverified here; the orchestrator records its own observation in its merge gate record, card I135-IR1-C2 (a)). Node V passes; the PR says `Closes #135`.
 - Commit 1 of node U: `a5a9fa674c77d7ecb7d808dcdad7773522e5edf3`, tree `615741963674dd0929e8ecb942347211e6eb92e6`, parent the base; author and committer the repository owner's GitHub noreply identity; message equal to the scanned file; no signature.
+
+## PR #136 implementation review round 1 and fix round (2026-12-11)
+
+- Reviews of head `93b6e35444926125d89ce089a9baac1d770ed592` (deep `dev-reviewer`, security `dev-security-reviewer`, both requested opus/`xhigh`): both read back `PASS` opus/`xhigh` exit 0 after their task notifications. Verdict BLOCKED. The reports and the triage are not committed to the PR branch (R-EXH-3); the finding IDs below are enough to follow the fixes.
+- Cards `cards-3.md`: answers 「I135-IR1-C1 b，C2 a，C3 a」 (relayed).
+- Fixes in this commit:
+  - IR1-S-01: the wait line is written only until the main agent has told the user that the dispatch has no notification; the orchestrator sends at most one message for each `<dispatch>`, and a later wait line that names it goes to the user.
+  - IR1-D-04: after its message, the orchestrator arms one more check-in; a session still idle then goes to the user.
+  - IR1-S-02: only a host tool result or a host message in context shows the run; T1 attempt 2 records the deviation.
+  - IR1-S-03: a headless run arms no check-in and writes no wait line; the unsourced "ending the turn ends the run" is removed.
+  - IR1-S-04, IR1-D-02: the user's message keeps its authority.
+  - IR1-D-03: every rule sentence of the three paragraphs has a test entry (`tests/test_wait_line.py`, 8 tests).
+  - IR1-S-05 (card C1 (b)): the two round-1 reports are removed.
+  - IR1-D-01 (card C2 (a)): the T3 result is marked as relayed; the orchestrator keeps its own record.
+  - IR1-D-05 (card C3 (a)): REQ-017 has the host versions from the user and the steps.
+  - IR1-D-06: a `log.md` row; IR1-S-06, IR1-D-07: the host-report draft says the first line.
+  - IR1-D-08: the completeness checks of this commit are recorded below in the form of `dev-plan` step 6.
+  - Records: DL-053, D-034 (zh, en), CHANGELOG.
+- Residual risk added: `<dispatch>` has no length limit (data under R-AUTH-1); a host without a session tool gives no orchestrator layer; with several pending dispatches one check-in names them all; `review-report.md` and `dev-gate` do not name `finish seen after:` (`readback-gate.md` governs); the graph set node U `done` before its implementation review, and commit 2 changed files outside node V `owns` (a fix of the design after T3, recorded here instead of a re-plan).
+- Completeness checks of this commit (`dev-plan` step 6; `git --no-replace-objects --literal-pathspecs -c core.quotePath=false grep --cached -c -F -i -e '<string>' -- .` on the staged tree, each exit 0). Rows give the file, the count and the disposition; files whose hits are other uses or history are grouped:
+  - `one fixed message`: `docs/design-proposal.md` 1, `skills/dev-core/deltas.md` 1: both the new "at most one fixed message per dispatch"; true.
+  - `ending the turn ends the run`: `.dev/issue-135/plan.md` 1: this section, naming the removed text; true.
+  - `of the user are no finish`: `readback-gate.md` 1 (the fixed sentence), `tests/test_wait_line.py` 2 (the test entry and the guard); true.
+  - `shows the run`: `readback-gate.md` 1, `deltas.md` 1, `CHANGELOG.md` 1, `tests/test_wait_line.py` 2 (current text); `.dev/issue-135/plan.md` 3 and `reviews/design-round-2-triage.md` 1 (design history); none untrue.
+  - `last line`: `.dev/issue-135/plan.md` 3 (history of the move to the first line), `tests/test_wait_line.py` 2 (guard); `.dev/issue-120/plan.md` 2, `REQ-011` 1, `push-scan.md` 1, `model_effort_readback.py` 1, `dev-implement/SKILL.md` 1 (other uses); none untrue.
+  - `design-round-1-`: `cards-1.md` 1, `cards-3.md` 3, `plan.md` 3: only the triage file and the removal; no link to a removed file stays.
+  - `no authority`: `readback-gate.md` 1, `tests/test_wait_line.py` 2, `plan.md` 1 (current); `docs/design-proposal.md` 3, `REQ-009` 1, `agents/dev-implementer.md` 1, `decision-card.md` 1, four older `.dev/` files and one `vendor/` file (other uses); none says that a user's message has no authority.
+  - `headless run`: 20 files; outside `readback-gate.md`, `tests/test_wait_line.py` and this plan they are the headless read-back of REQ-009 and its records, which this commit does not change.
+  - Co-change rule 1: REQ-017 changed; `docs/requirements/log.md` has a new row that names it. Rule 2: 「I135-IR1-C1 b，C2 a，C3 a」 appears in `CHANGELOG.md`, `deltas.md`, `docs/design-proposal.md` (zh, en), `log.md` and `cards-3.md`.
+  - `bash scripts/validate.sh`: exit 0, `Ran 439 tests`, `OK (skipped=3)`, `validate.sh: all checks passed` (the plugin validator warns `ICON_MISSING`).
+- Host version note: the user supplied Claude Code 2.1.341 in the desktop app; the REQ-009 re-test reference is desktop 2.1.335, so the REQ-009 re-test trigger holds (offered to the user, not run here).

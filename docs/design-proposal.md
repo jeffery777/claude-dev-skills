@@ -1084,13 +1084,13 @@ D-009 到 D-016 是同一天的決定。D-015 由 PR #5（Issue #4）記錄；D-
 - 問題：child session 在背景派工的 task notification 到達前結束 turn；notification 到了卻沒有開新 turn，session 停住，直到有人傳訊息（Issue #128、#132 的 merge 流程中觀察到，最長約三小時）。
 - 決定：
   1. C1 (a)：finish 規則（DL-042）一字不改；從 transcript 看出 run 已結束，不算 finish。
-  2. C2 (a)：結束 turn 前，主機有排程工具時，設一次 15 分鐘後的 check-in，固定提示 `check for the task notification of <dispatch>`。每個派工同時只有一個；notification 先到就刪掉；只在主機仍顯示派工在跑時重設（只算本 session context 裡主機工具的結果或主機訊息，不讀 transcript 或派工輸出檔），一個派工最多三次，之後告訴使用者並停下相依的工作。告訴使用者之前，那個 turn 最後一則訊息的第一行以 `waiting for task notification:` 開頭，不寫 agent ID（主機的 turn 結束通知只引用訊息開頭，節點 V 的觀察）。
+  2. C2 (a)：結束 turn 前，主機有排程工具時，設一次 15 分鐘後的 check-in，固定提示 `check for the task notification of <dispatch>`。每個派工同時只有一個；notification 先到就刪掉；notification 還沒到就重設（卡片 I135-IR2-C1 (a)；主機顯示派工已結束時停下，只算本 session context 裡主機工具的結果或主機訊息，不讀 transcript 或派工輸出檔），一個派工最多三次，之後告訴使用者並停下相依的工作。告訴使用者之前，那個 turn 最後一則訊息的第一行以 `waiting for task notification:` 開頭，不寫 agent ID（主機的 turn 結束通知只引用訊息開頭，節點 V 中由 orchestrator session 觀察並轉述）。
   3. C3 (a)：orchestrator 職責是管理措施（R-REV-4）：owner、觸發、一次 check-in、每個派工最多一則固定訊息、送出後再一次 check-in、前提（session 工具能看到狀態，turn 結束通知會引用最後一則訊息的開頭；REQ-017 的 tested-host 紀錄）、失敗處理（告訴使用者並停下）。
   4. C4 (b)：merge 前在 child session 做主機測試（節點 V）；通過才關 Issue #135。
   5. C5 (a)：主機回報先寫草稿，管道之後由使用者決定。
 - 與 Core 的差異：DL-053（`tighten`）。
 - 殘餘風險：check-in 能否自己開 turn、session 工具能否看到狀態，都靠主機行為，換主機版本要重測（REQ-017，觸發條件同 REQ-009 重測）。headless 執行不設 check-in、不寫等待行，讀回是 `unknown`。
-- PR #136 實作審查後的修正：使用者的回答「I135-IR1-C1 b，C2 a，C3 a」由 orchestrator session 轉述（2026-12-11，`.dev/issue-135/cards-3.md`）：刪除兩份由 transcript 抽出的第 1 輪報告；T3 的修正後觀察由 orchestrator session 記在它的 merge gate 紀錄；主機版本由使用者提供，寫進 REQ-017。
+- PR #136 實作審查後的修正：使用者的回答「I135-IR1-C1 b，C2 a，C3 a」由 orchestrator session 轉述（2026-12-11，`.dev/issue-135/cards-3.md`）：刪除兩份由 transcript 抽出的第 1 輪報告；T3 的修正後觀察由 orchestrator session 記在它的 merge gate 紀錄；主機版本由使用者提供，寫進 REQ-017。實作審查第 2 輪後，使用者的回答「I135-IR2-C1 a」由 orchestrator session 轉述（`cards-4.md`）：重設 check-in 不再要求主機顯示派工還在跑，因為測試過的主機沒有這樣的顯示，長的審查會在第 15 分鐘停下。
 
 ---
 
@@ -5008,12 +5008,12 @@ Note (Issue #104, D-031): the read-back narrows to the three dispatches before a
 - Problem: a child session ends a turn before the task notification of a background dispatch arrives; the notification then starts no turn, and the session stays idle until someone sends a message (observed in the merge flows of Issues #128 and #132; the longest stall was about three hours).
 - Decisions:
   1. C1 (a): the finish rule (DL-042) stays word for word; a transcript that shows the end of the run is no finish.
-  2. C2 (a): before the turn ends, when the host offers a scheduling tool, one check-in 15 minutes later with the fixed prompt `check for the task notification of <dispatch>`. One at a time per dispatch; deleted when the notification comes first; re-armed only while the host shows the dispatch as running (only a host tool result or host message in this session's context counts; no transcript or dispatch output file is read), at most three per dispatch, then the user is told and the dependent work stops. Until the user is told, the first line of the last message of that turn starts with `waiting for task notification:` and names no agent ID (the host's turn-end note quotes only the start of that message; node V).
+  2. C2 (a): before the turn ends, when the host offers a scheduling tool, one check-in 15 minutes later with the fixed prompt `check for the task notification of <dispatch>`. One at a time per dispatch; deleted when the notification comes first; re-armed while the notification is missing (card I135-IR2-C1 (a); it stops when the host shows the run as ended, where only a host tool result or host message in this session's context counts and no transcript or dispatch output file is read), at most three per dispatch, then the user is told and the dependent work stops. Until the user is told, the first line of the last message of that turn starts with `waiting for task notification:` and names no agent ID (the host's turn-end note quotes only the start of that message; node V, observed by the orchestrator session and relayed).
   3. C3 (a): the orchestrator duty is a management measure (R-REV-4): owner, trigger, one check-in, at most one fixed message per dispatch, one more check-in after it, premise (the session tool shows the state, and the turn-end note quotes the start of the last message; tested-host record in REQ-017), failure handling (tell the user and stop).
   4. C4 (b): a host test in the child session before the merge (node V); Issue #135 closes only when it passes.
   5. C5 (a): a host-report draft first; the user chooses the channel later.
 - Difference from Core: DL-053 (`tighten`).
 - Residual risk: whether a check-in starts a turn by itself and whether the session tool shows the state are host behaviour; a new host version needs a re-test (REQ-017, on the trigger of the REQ-009 re-test). A headless run arms no check-in and writes no wait line, and the read-back is `unknown`.
-- Fixes after the implementation review of PR #136: the user's answers 「I135-IR1-C1 b，C2 a，C3 a」, relayed by the orchestrator session (2026-12-11, `.dev/issue-135/cards-3.md`): the two round-1 reports extracted from a transcript are removed; the orchestrator session records its post-fix T3 observation in its merge gate record; the host versions come from the user and go into REQ-017.
+- Fixes after the implementation review of PR #136: the user's answers 「I135-IR1-C1 b，C2 a，C3 a」, relayed by the orchestrator session (2026-12-11, `.dev/issue-135/cards-3.md`): the two round-1 reports extracted from a transcript are removed; the orchestrator session records its post-fix T3 observation in its merge gate record; the host versions come from the user and go into REQ-017. After implementation review round 2, the user's answer 「I135-IR2-C1 a」, relayed by the orchestrator session (`cards-4.md`): the re-arm no longer needs the host to show the dispatch as running, because the tested host shows no such state and long reviews stopped at 15 minutes.
 
 </details>

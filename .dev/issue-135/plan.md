@@ -103,6 +103,8 @@ C5 (a).
 
 ## Design
 
+This section is the design before the implementation reviews. The rule that ships is `skills/dev-core/references/readback-gate.md`; the changes after review are in the sections "PR #136 implementation review round 1 and fix round" and "PR #136 implementation review round 2 and fix round" (finding IR2-S-02).
+
 ### M1 Wait line and one-shot self check-in (rule, pack text)
 
 When the main agent is about to end a turn while a background dispatch whose
@@ -392,15 +394,32 @@ model and effort fields, never the message text.
   - IR1-D-08: the completeness checks of this commit are recorded below in the form of `dev-plan` step 6.
   - Records: DL-053, D-034 (zh, en), CHANGELOG.
 - Residual risk added: `<dispatch>` has no length limit (data under R-AUTH-1); a host without a session tool gives no orchestrator layer; with several pending dispatches one check-in names them all; `review-report.md` and `dev-gate` do not name `finish seen after:` (`readback-gate.md` governs); the graph set node U `done` before its implementation review, and commit 2 changed files outside node V `owns` (a fix of the design after T3, recorded here instead of a re-plan).
-- Completeness checks of this commit (`dev-plan` step 6; `git --no-replace-objects --literal-pathspecs -c core.quotePath=false grep --cached -c -F -i -e '<string>' -- .` on the staged tree, each exit 0). Rows give the file, the count and the disposition; files whose hits are other uses or history are grouped:
+- Completeness checks of this commit (`dev-plan` step 6; `git --no-replace-objects --literal-pathspecs -c core.quotePath=false grep --cached -c -F -i -e '<string>' -- .` on the staged tree, each exit 0). Rows give the file, the count and the disposition; files whose hits are other uses or history are grouped; the counts of `.dev/issue-135/plan.md` leave out the lines of this record itself (corrected after finding IR2-D-03):
   - `one fixed message`: `docs/design-proposal.md` 1, `skills/dev-core/deltas.md` 1: both the new "at most one fixed message per dispatch"; true.
   - `ending the turn ends the run`: `.dev/issue-135/plan.md` 1: this section, naming the removed text; true.
   - `of the user are no finish`: `readback-gate.md` 1 (the fixed sentence), `tests/test_wait_line.py` 2 (the test entry and the guard); true.
   - `shows the run`: `readback-gate.md` 1, `deltas.md` 1, `CHANGELOG.md` 1, `tests/test_wait_line.py` 2 (current text); `.dev/issue-135/plan.md` 3 and `reviews/design-round-2-triage.md` 1 (design history); none untrue.
   - `last line`: `.dev/issue-135/plan.md` 3 (history of the move to the first line), `tests/test_wait_line.py` 2 (guard); `.dev/issue-120/plan.md` 2, `REQ-011` 1, `push-scan.md` 1, `model_effort_readback.py` 1, `dev-implement/SKILL.md` 1 (other uses); none untrue.
   - `design-round-1-`: `cards-1.md` 1, `cards-3.md` 3, `plan.md` 3: only the triage file and the removal; no link to a removed file stays.
-  - `no authority`: `readback-gate.md` 1, `tests/test_wait_line.py` 2, `plan.md` 1 (current); `docs/design-proposal.md` 3, `REQ-009` 1, `agents/dev-implementer.md` 1, `decision-card.md` 1, four older `.dev/` files and one `vendor/` file (other uses); none says that a user's message has no authority.
+  - `no authority`: `readback-gate.md` 1, `tests/test_wait_line.py` 2, `plan.md` 1 (current); `docs/design-proposal.md` 3, `REQ-009` 1, `agents/dev-implementer.md` 1, `decision-card.md` 1, three older `.dev/` files and one `vendor/` file (other uses); none says that a user's message has no authority.
   - `headless run`: 20 files; outside `readback-gate.md`, `tests/test_wait_line.py` and this plan they are the headless read-back of REQ-009 and its records, which this commit does not change.
   - Co-change rule 1: REQ-017 changed; `docs/requirements/log.md` has a new row that names it. Rule 2: 「I135-IR1-C1 b，C2 a，C3 a」 appears in `CHANGELOG.md`, `deltas.md`, `docs/design-proposal.md` (zh, en), `log.md` and `cards-3.md`.
   - `bash scripts/validate.sh`: exit 0, `Ran 439 tests`, `OK (skipped=3)`, `validate.sh: all checks passed` (the plugin validator warns `ICON_MISSING`).
 - Host version note: the user supplied Claude Code 2.1.341 in the desktop app; the REQ-009 re-test reference is desktop 2.1.335, so the REQ-009 re-test trigger holds (offered to the user, not run here).
+
+## PR #136 implementation review round 2 and fix round (2026-12-11)
+
+- Reviews of head `9c5a41b00f01eaaa8af30c9252e39ab5aebdf660` (deep and security, both requested opus/`xhigh`): both read back `PASS` opus/`xhigh` exit 0 after their task notifications. Security: PASS with NITs IR2-S-01, IR2-S-02. Deep: BLOCKED by IR2-D-01, NITs IR2-D-02 to IR2-D-04. Reports and triage are not committed to the PR branch (R-EXH-3).
+- IR2-D-01 (fact from this session's turns): at one check-in the round-2 deep review had no notification and no host message showed it as running (that it was still running then is an inference from its notification, which came later; card I135-IR2-C1 states it as a fact, and this record corrects that; the card's "10 to 18 minutes" for reviews and scans is an inference from the runs of this work; SCAN135D-03); by the round-1 rule this session told the user and stopped; the notification came about three minutes later and started a turn (`finish seen after: notification turn`). Discover (R-CAP-1, ToolSearch): no host tool reports the state of a background subagent. R-VER-2: the same mechanism had a MUST-FIX in two rounds in a row; card I135-IR2-C1, answer 「I135-IR2-C1 a」 (relayed): the re-arm no longer needs the host to show the run; at most three check-ins; a run that the host shows as ended still stops it, and only a host tool result or host message in context shows that end.
+- NIT fixes: REQ-017 source entries (IR2-D-02); counts in the round-1 fix record (IR2-D-03); the PR body is updated after its text scan (IR2-D-04); a pointer at the start of the Design section (IR2-S-02); "node V" in `readback-gate.md`, D-034 and the Issue body marked as observed by the orchestrator session and relayed; the REQ-017 acceptance item points to `readback-gate.md` for the conditions; "several minutes" removed from the REQ-017 record.
+- IR2-S-01 (retention of the removed round-1 reports): they stay in commits `a5a9fa6` and `93b6e35` of the branch; by inference (not verified) GitHub keeps them on the PR's Commits page after the branch is deleted; only a squash merge keeps them out of `main`. Card C1 (b) said "until the branch is deleted"; this record corrects that statement, and the answered card stays as written.
+- Completeness checks of this commit (`dev-plan` step 6; `git --no-replace-objects --literal-pathspecs -c core.quotePath=false grep --cached -c -F -i -e '<string>' -- .` on the staged tree, each exit 0; the counts of this plan leave out the lines of this record):
+  - `shows the run`: `readback-gate.md` 1, `docs/design-proposal.md` 1 (both "shows the run as ended", current); `tests/test_wait_line.py` 1 (test entry); `.dev/issue-135/plan.md` and `reviews/design-round-2-triage.md` (history); none untrue.
+  - `still shows`: `tests/test_wait_line.py` 1 (the guard of the removed condition); `.dev/issue-135/plan.md` (history); no rule text keeps the condition.
+  - `cannot show`: `readback-gate.md` 1 (`:42`, the read-back script, other use); `model-effort-readback.md` 3, `REQ-009` 2, `docs/design-proposal.md` 1, `.dev/followups.md` 1, `.dev/issue-119/plan.md` 1, `.dev/issue-38-fu004-after-pr4/report.md` 1 (other uses); `.dev/issue-135/plan.md` (history); none untrue.
+  - `several minutes`: `docs/requirements/log.md` 1 (this row names the removed text), `.dev/issue-135/plan.md` (history).
+  - `node V of Issue #135`: `readback-gate.md` 1 (now marked as relayed), `tests/test_wait_line.py` 2.
+  - `I135-IR2-C1`: `cards-4.md`, `CHANGELOG.md`, `docs/design-proposal.md` (zh and en), `REQ-017` (source entry and record), `log.md`, `deltas.md`, `readback-gate.md`, `tests/test_wait_line.py`: co-change rule 2 holds for the quote 「I135-IR2-C1 a」.
+  - `no authority`: as in round 1 (three older `.dev/` files and the other uses); none says that a user's message has no authority.
+  - Co-change rule 1: REQ-017 changed; `docs/requirements/log.md` has a new row that names it.
+  - `bash scripts/validate.sh`: exit 0, `Ran 440 tests`, `OK (skipped=3)`, `validate.sh: all checks passed`.

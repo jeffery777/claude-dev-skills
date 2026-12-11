@@ -25,8 +25,8 @@ after `v0.3.0`.
   background dispatch that it needs has not sent its task notification,
   it arms one one-shot check-in 15 minutes later (one at a time per
   dispatch, deleted when the notification comes first, re-armed only while
-  the host shows the run, at most three, then the user) and ends the turn
-  with the line `waiting for task notification: <dispatch>`. The session
+  the host shows the run, at most three, then the user) and starts the
+  last message of the turn with `waiting for task notification: <dispatch>`. The session
   that started it has an orchestrator duty with an owner, a trigger, one
   fixed message, a premise and failure handling
   (`skills/dev-core/references/readback-gate.md`; R-DEL-2 and

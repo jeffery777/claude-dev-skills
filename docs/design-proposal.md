@@ -1084,8 +1084,8 @@ D-009 到 D-016 是同一天的決定。D-015 由 PR #5（Issue #4）記錄；D-
 - 問題：child session 在背景派工的 task notification 到達前結束 turn；notification 到了卻沒有開新 turn，session 停住，直到有人傳訊息（Issue #128、#132 的 merge 流程中觀察到，最長約三小時）。
 - 決定：
   1. C1 (a)：finish 規則（DL-042）一字不改；從 transcript 看出 run 已結束，不算 finish。
-  2. C2 (a)：結束 turn 前，主機有排程工具時，設一次 15 分鐘後的 check-in，固定提示 `check for the task notification of <dispatch>`。每個派工同時只有一個；notification 先到就刪掉；只在主機仍顯示派工在跑時重設，一個派工最多三次，之後告訴使用者並停下相依的工作。最後一行以 `waiting for task notification:` 開頭，不寫 agent ID。
-  3. C3 (a)：orchestrator 職責是管理措施（R-REV-4）：owner、觸發、一次 check-in、一則固定訊息、前提（session 工具能看到狀態和最後一行，REQ-017 的 tested-host 紀錄）、失敗處理（告訴使用者並停下）。
+  2. C2 (a)：結束 turn 前，主機有排程工具時，設一次 15 分鐘後的 check-in，固定提示 `check for the task notification of <dispatch>`。每個派工同時只有一個；notification 先到就刪掉；只在主機仍顯示派工在跑時重設，一個派工最多三次，之後告訴使用者並停下相依的工作。那個 turn 最後一則訊息的第一行以 `waiting for task notification:` 開頭，不寫 agent ID（主機的 turn 結束通知只引用訊息開頭，節點 V 的觀察）。
+  3. C3 (a)：orchestrator 職責是管理措施（R-REV-4）：owner、觸發、一次 check-in、一則固定訊息、前提（session 工具能看到狀態，turn 結束通知會引用最後一則訊息的開頭；REQ-017 的 tested-host 紀錄）、失敗處理（告訴使用者並停下）。
   4. C4 (b)：merge 前在 child session 做主機測試（節點 V）；通過才關 Issue #135。
   5. C5 (a)：主機回報先寫草稿，管道之後由使用者決定。
 - 與 Core 的差異：DL-053（`tighten`）。
@@ -5007,8 +5007,8 @@ Note (Issue #104, D-031): the read-back narrows to the three dispatches before a
 - Problem: a child session ends a turn before the task notification of a background dispatch arrives; the notification then starts no turn, and the session stays idle until someone sends a message (observed in the merge flows of Issues #128 and #132; the longest stall was about three hours).
 - Decisions:
   1. C1 (a): the finish rule (DL-042) stays word for word; a transcript that shows the end of the run is no finish.
-  2. C2 (a): before the turn ends, when the host offers a scheduling tool, one check-in 15 minutes later with the fixed prompt `check for the task notification of <dispatch>`. One at a time per dispatch; deleted when the notification comes first; re-armed only while the host shows the dispatch as running, at most three per dispatch, then the user is told and the dependent work stops. The last line starts with `waiting for task notification:` and names no agent ID.
-  3. C3 (a): the orchestrator duty is a management measure (R-REV-4): owner, trigger, one check-in, one fixed message, premise (the session tool shows the state and the last line; tested-host record in REQ-017), failure handling (tell the user and stop).
+  2. C2 (a): before the turn ends, when the host offers a scheduling tool, one check-in 15 minutes later with the fixed prompt `check for the task notification of <dispatch>`. One at a time per dispatch; deleted when the notification comes first; re-armed only while the host shows the dispatch as running, at most three per dispatch, then the user is told and the dependent work stops. The first line of the last message of that turn starts with `waiting for task notification:` and names no agent ID (the host's turn-end note quotes only the start of that message; node V).
+  3. C3 (a): the orchestrator duty is a management measure (R-REV-4): owner, trigger, one check-in, one fixed message, premise (the session tool shows the state, and the turn-end note quotes the start of the last message; tested-host record in REQ-017), failure handling (tell the user and stop).
   4. C4 (b): a host test in the child session before the merge (node V); Issue #135 closes only when it passes.
   5. C5 (a): a host-report draft first; the user chooses the channel later.
 - Difference from Core: DL-053 (`tighten`).

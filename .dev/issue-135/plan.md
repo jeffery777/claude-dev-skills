@@ -128,8 +128,10 @@ finish it needs has not sent the task notification that the run has ended
    check-in has fired, the agent arms no more: it tells the user which
    dispatch has no notification, and stops the work that depends on it
    (R-AUTH-5; NC-D-01).
-2. It ends the turn with a last line that starts with the literal
-   `waiting for task notification:` followed by `<dispatch>` (ISS-ST-01:
+2. The first line of the last message of the turn starts with the literal
+   `waiting for task notification:` followed by `<dispatch>` (node V, T3:
+   the turn-end note quotes only the start of the message; first written as
+   the last line) (ISS-ST-01:
    a code span in the rule text; a distinctive literal so that a child that
    waits for the user does not match). The line names no agent ID (DR-S-12).
 
@@ -161,21 +163,21 @@ without a second session (step 1), and others can see what it waits for
 - Trigger: the orchestrator sees a turn end of the child (a host turn-end
   event, or its own read of the child's state with the host's session tool,
   never by reading a transcript file, NC-S-01)
-  whose last line starts with `waiting for task notification:`.
+  whose last message starts with `waiting for task notification:`, as the
+  host's turn-end note quotes it (node V, T3).
 - Action: it arms one one-shot check-in for itself 15 minutes later (same
   tool as M1), and at that check-in reads the child's state with the host's
-  session tool. When the child is still idle with the same wait line, it
+  session tool. When the child is still idle and has not ended a later turn, it
   sends the child one message with the fixed text `check for the task
   notification of <dispatch>; this message is no finish`. It never relays a
   read-back result, an agent ID or a finish.
 - What it may read and copy: from the session tool output it reads the state
-  (idle or running) and the child's last line only; it copies only the
+  (idle or running) only, and from the turn-end note only the wait line; it copies only the
   `<dispatch>` text into its own reply and nothing into a record or public
   text (as R-DEL-2 says for the model and effort of a started session,
   `skills/dev-core/SKILL.md:176`).
-- Verifiable premise: the host session tool shows a child's state and last
-  line. Unverified on this host by this session; the orchestrator found the
-  stall of round 1 by such a read (inference from its message).
+- Verifiable premise: the host session tool shows a child's state, and the
+  turn-end note quotes the start of its last message (node V, T3).
 - Upkeep: node V writes a tested-host record of the M1 check-in and of the
   session-tool premise into REQ-017 (host version, steps, result). It is
   re-tested on the same trigger as the REQ-009 re-test (a host version other
@@ -366,3 +368,8 @@ model and effort fields, never the message text.
 - Observation for node V (fact from this session's turns, no time of day): the self check-in armed while three dispatches were pending fired and started a turn by itself (the turn opened with its fixed prompt); one dispatch was still running then, and one more check-in was armed and later deleted when that notification came first.
 - Commit scan of node U: read back `PASS` opus/`xhigh` exit 0 after its task notification; `CLEAN` with NIT SCAN135-C-01 (two session-tool field names in this plan), fixed by deleting them; the changed file goes to a new commit scan.
 - Node V, T1 attempt 1 (fact from this session's turns): with the commit scan pending, a 2-minute check-in was armed and the turn ended with the wait line. The hand-back report of the scan started the next turn; its task notification arrived during that turn, so the check-in was deleted before it fired. T1 runs again with the new commit scan.
+- Node V, T1 attempt 2 (fact from this session's turns): with the commit re-scan pending, a 2-minute check-in was armed and the turn ended with the wait line. The next turn was started by the check-in itself (its fixed prompt opened the turn); the task notification of the re-scan was not in context, and the host still showed the dispatch as running (the modification time of its output file only, no content read). One more check-in was armed (second of at most three). T1: a check-in started a turn by itself — pass.
+- Node V, T2 (fact from this session's turns): the hand-back of the commit re-scan started a turn, which ended with the wait line; the task notification of the re-scan then started no turn; the second check-in opened the next turn, and the notification was in its context (that the notification had arrived some minutes before the check-in is an inference from the order of the turns). The read-back record of the re-scan: `PASS` opus/`xhigh` exit 0, `finish seen after: self check-in`. This reproduced the stall of Issue #135, and the check-in ended it.
+- Node V, T3 (answer of the orchestrator session, its own observation of its tools, relayed 2026-12-11): the host's session tool shows this session's state; it holds no message text. The orchestrator sees the last message only through the app's turn-end note, which quotes its first 400 characters; one report of 447 characters lost the wait line at its end. Recorded as: state visible yes; last line visible only when the whole message fits. Design fix by changing the place (no new rule): the wait line is the first line of the last message (`readback-gate.md`, R-DEL-2 sentence, `dev-deliver` step 3, DL-053, D-034, REQ-017, CHANGELOG, tests; Issue #135 body updated after its text scan).
+- Node V result: pass condition (1) met in T1 attempt 2 and in T2; (2) the `finish seen after:` record line exists (T2); (3) T3 is yes for the state and, after the fix, for the wait line within the quoted start. Node V passes; the PR says `Closes #135`.
+- Commit 1 of node U: `a5a9fa674c77d7ecb7d808dcdad7773522e5edf3`, tree `615741963674dd0929e8ecb942347211e6eb92e6`, parent the base; author and committer the repository owner's GitHub noreply identity; message equal to the scanned file; no signature.

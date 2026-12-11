@@ -31,9 +31,10 @@ FINISH = (
 )
 
 GATE_SENTENCES = (
-    ("wait line", "it ends the turn with a last line that starts with the literal `waiting for task notification:` "
-     "followed by `<dispatch>`; when it waits for more than one dispatch, the line names each. The line names no "
-     "agent ID."),
+    ("wait line", "the first line of the last message of that turn starts with the literal "
+     "`waiting for task notification:` followed by `<dispatch>`; when it waits for more than one dispatch, the line "
+     "names each. The line names no agent ID. It is the first line because the host's turn-end note quotes only the "
+     "start of that message"),
     ("check-in", "it arms one check-in for 15 minutes later with the fixed prompt "
      "`check for the task notification of <dispatch>`"),
     ("one at a time", "This is a one-shot timeout fallback, not polling: at most one check-in is armed at a time for "
@@ -52,13 +53,16 @@ GATE_SENTENCES = (
     ("record line", "adds `finish seen after: <notification turn | self check-in | orchestrator message | user "
      "message>`, with no ID and no time of day."),
     ("owner", "Owner: the main agent of a session that started another session (the orchestrator)."),
-    ("trigger", "(never by reading a transcript file), whose last line starts with `waiting for task notification:`."),
+    ("trigger", "(never by reading a transcript file), whose last message starts with `waiting for task notification:` "
+     "as the host's turn-end note quotes it."),
     ("message", "it sends it one message with the fixed text `check for the task notification of <dispatch>; this "
      "message is no finish`. It never relays a read-back result, an agent ID or a finish."),
-    ("reads only", "it reads only the state (idle or running) and the last line, and it copies only the `<dispatch>` "
-     "text into its message; nothing of that output goes into a record or public text."),
-    ("premise", "Premise: the host's session tool shows a session's state and last line; REQ-017 keeps the "
-     "tested-host record, and the maintainer tests it again on the trigger of the REQ-009 re-test."),
+    ("reads only", "it reads only the state (idle or running), from the turn-end note only the wait line, and it "
+     "copies only the `<dispatch>` text into its message; nothing of that output or note goes into a record or public "
+     "text."),
+    ("premise", "Premise: the host's session tool shows a session's state, and the host's turn-end note quotes the "
+     "start of its last message; REQ-017 keeps the tested-host record, and the maintainer tests it again on the "
+     "trigger of the REQ-009 re-test."),
     ("failure", "the orchestrator tells the user, with a link to that session, and stops the work that depends on it "
      "(R-AUTH-5)."),
     ("times", "Stated time: the started session resumes itself within 15 minutes; when that fails, the orchestrator "
@@ -77,7 +81,7 @@ class WaitLine(unittest.TestCase):
 
     def test_r_del_2_names_the_duty(self):
         self.assertIn(
-            norm("When a session that it started ends a turn with a last line that starts with "
+            norm("When a session that it started ends a turn with a last message that starts with "
                  "`waiting for task notification:`, the main agent follows the orchestrator duty of "
                  "`references/readback-gate.md` (Issue #135)."),
             read(*CORE),
@@ -86,7 +90,8 @@ class WaitLine(unittest.TestCase):
     def test_dev_deliver_points_to_the_rule(self):
         self.assertIn(
             norm("Before you end a turn while a background dispatch that you need has not sent its task "
-                 "notification, arm one check-in and end with the wait line, as the read-back gate of R-DEL-2 says "
+                 "notification, arm one check-in and start the last message with the wait line, as the read-back "
+                 "gate of R-DEL-2 says "
                  "(Issue #135)."),
             read(*DELIVER),
         )
@@ -94,6 +99,11 @@ class WaitLine(unittest.TestCase):
     def test_records(self):
         self.assertIn("| DL-053 | R-DEL-2 | tighten | Issue #135.", read(*DELTAS))
         self.assertIn("## Tested-host record of the wait rule (Issue #135)", read(*REQ017))
+
+    def test_no_last_line_rule(self):
+        """Node V of Issue #135: the turn-end note quotes only the start of a message, so no rule asks for a last line."""
+        for parts in (GATE, CORE, DELIVER):
+            self.assertNotIn("a last line that starts with", read(*parts), parts)
 
     def test_wait_line_is_one_literal(self):
         """Every rule file spells the wait line the same way."""

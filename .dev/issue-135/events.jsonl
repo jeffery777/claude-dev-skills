@@ -1,0 +1,11 @@
+{"seq": 1, "at": "2026-12-11T02:46:08+00:00", "actor": "main-agent", "node": "DR", "from": "ready", "to": "in_progress", "evidence": "design review rounds 1-2 ran"}
+{"seq": 2, "at": "2026-12-11T02:46:20+00:00", "actor": "main-agent", "node": "DR", "from": "in_progress", "to": "reviewing", "evidence": "design-round-1 and round-2 reports"}
+{"seq": 3, "at": "2026-12-11T02:46:20+00:00", "actor": "main-agent", "node": "DR", "from": "reviewing", "to": "done", "evidence": "file:.dev/issue-135/reviews/design-round-2-triage.md sha256:259b4dd3fbc4904cc628781c598c4ae8c009df67fb227b8fbbc5b84f4894c76a"}
+{"seq": 4, "at": "2026-12-11T02:46:20+00:00", "actor": "main-agent", "node": "U", "from": "planned", "to": "ready", "evidence": "DR done; cards answered"}
+{"seq": 5, "at": "2026-12-11T02:46:20+00:00", "actor": "main-agent", "node": "U", "from": "ready", "to": "in_progress", "evidence": "branch 135-wait-line-resume at 7e94bdbc251830db3481fe539c655a8f73a53ced"}
+{"seq": 6, "at": "2026-12-11T02:46:20+00:00", "actor": "main-agent", "node": "U", "from": "in_progress", "to": "reviewing", "evidence": "validate.sh exit 0; commit scans CLEAN"}
+{"seq": 7, "at": "2026-12-11T02:46:20+00:00", "actor": "main-agent", "node": "U", "from": "reviewing", "to": "done", "evidence": "commit a5a9fa674c77d7ecb7d808dcdad7773522e5edf3"}
+{"seq": 8, "at": "2026-12-11T02:46:20+00:00", "actor": "main-agent", "node": "V", "from": "planned", "to": "ready", "evidence": "U done"}
+{"seq": 9, "at": "2026-12-11T02:46:21+00:00", "actor": "main-agent", "node": "V", "from": "ready", "to": "in_progress", "evidence": "T1 during the commit scan"}
+{"seq": 10, "at": "2026-12-11T02:46:21+00:00", "actor": "main-agent", "node": "V", "from": "in_progress", "to": "reviewing", "evidence": "T1 attempt 2, T2, T3 recorded in plan"}
+{"seq": 11, "at": "2026-12-11T02:46:21+00:00", "actor": "main-agent", "node": "V", "from": "reviewing", "to": "done", "evidence": "plan section Node U record: node V result pass"}

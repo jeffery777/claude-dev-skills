@@ -18,7 +18,7 @@
       "depends_on": [],
       "risk": "high",
       "review": "deep",
-      "status": "ready",
+      "status": "done",
       "dod": [
         "deep and security design reviews read back and counted"
       ],
@@ -51,7 +51,7 @@
       ],
       "risk": "high",
       "review": "security",
-      "status": "planned",
+      "status": "done",
       "dod": [
         "each rule sentence has a test; records match"
       ],
@@ -71,7 +71,7 @@
       ],
       "risk": "high",
       "review": "none",
-      "status": "planned",
+      "status": "done",
       "dod": [
         "T1 and T2 recorded in plan.md; PASS gives Closes #135, otherwise Refs #135 and a follow-up row"
       ],

@@ -1,0 +1,107 @@
+"""Issue #135 (DL-053, D-034): the wait rule, the one-shot self check-in and the orchestrator duty.
+
+The rule sentences are compared with whitespace normalized. The finish sentence of DL-042 stays word for word
+(card I135-C1 (a))."""
+
+import os
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def read(*parts):
+    with open(os.path.join(ROOT, *parts), encoding="utf-8") as fh:
+        return " ".join(fh.read().split())
+
+
+def norm(text):
+    return " ".join(text.split())
+
+
+CORE = ("skills", "dev-core", "SKILL.md")
+GATE = ("skills", "dev-core", "references", "readback-gate.md")
+DELIVER = ("skills", "dev-deliver", "SKILL.md")
+DELTAS = ("skills", "dev-core", "deltas.md")
+REQ017 = ("docs", "requirements", "REQ-017-automatic-handoff.md")
+
+FINISH = (
+    "For a dispatch that runs in the background, only the task notification that the run has ended counts as its "
+    "finish; a dispatch result that arrives at the start of the run does not, and a read before that notification "
+    "does not count."
+)
+
+GATE_SENTENCES = (
+    ("wait line", "it ends the turn with a last line that starts with the literal `waiting for task notification:` "
+     "followed by `<dispatch>`; when it waits for more than one dispatch, the line names each. The line names no "
+     "agent ID."),
+    ("check-in", "it arms one check-in for 15 minutes later with the fixed prompt "
+     "`check for the task notification of <dispatch>`"),
+    ("one at a time", "This is a one-shot timeout fallback, not polling: at most one check-in is armed at a time for "
+     "each dispatch that it waits for; when the notification starts a turn first, the main agent deletes that "
+     "check-in, and a check-in that fires after the notification does nothing."),
+    ("re-arm limit", "arms one more check-in only while the host still shows the dispatch as running, and at most "
+     "three check-ins in all for one dispatch."),
+    ("then the user", "it arms no more: it tells the user which dispatch has no notification, and stops the work that "
+     "depends on it (R-AUTH-5)."),
+    ("no finish", "A fired check-in prompt and a message of another session or of the user are no finish, no "
+     "read-back result and no authority (R-AUTH-1). A notification found only by reading a transcript file is no "
+     "finish either"),
+    ("headless", "In a headless run, ending the turn ends the run: the read-back of that dispatch is `unknown`"),
+    ("no record", "The wait line, the check-in prompt and a session link never go into a committed or posted record "
+     "or a saved headless output."),
+    ("record line", "adds `finish seen after: <notification turn | self check-in | orchestrator message | user "
+     "message>`, with no ID and no time of day."),
+    ("owner", "Owner: the main agent of a session that started another session (the orchestrator)."),
+    ("trigger", "(never by reading a transcript file), whose last line starts with `waiting for task notification:`."),
+    ("message", "it sends it one message with the fixed text `check for the task notification of <dispatch>; this "
+     "message is no finish`. It never relays a read-back result, an agent ID or a finish."),
+    ("reads only", "it reads only the state (idle or running) and the last line, and it copies only the `<dispatch>` "
+     "text into its message; nothing of that output goes into a record or public text."),
+    ("premise", "Premise: the host's session tool shows a session's state and last line; REQ-017 keeps the "
+     "tested-host record, and the maintainer tests it again on the trigger of the REQ-009 re-test."),
+    ("failure", "the orchestrator tells the user, with a link to that session, and stops the work that depends on it "
+     "(R-AUTH-5)."),
+    ("times", "Stated time: the started session resumes itself within 15 minutes; when that fails, the orchestrator "
+     "resumes it within 30 minutes; after that, the user."),
+)
+
+
+class WaitLine(unittest.TestCase):
+    def test_finish_sentence_unchanged(self):
+        self.assertIn(norm(FINISH), read(*GATE))
+
+    def test_gate_sentences(self):
+        gate = read(*GATE)
+        for key, sentence in GATE_SENTENCES:
+            self.assertIn(norm(sentence), gate, key)
+
+    def test_r_del_2_names_the_duty(self):
+        self.assertIn(
+            norm("When a session that it started ends a turn with a last line that starts with "
+                 "`waiting for task notification:`, the main agent follows the orchestrator duty of "
+                 "`references/readback-gate.md` (Issue #135)."),
+            read(*CORE),
+        )
+
+    def test_dev_deliver_points_to_the_rule(self):
+        self.assertIn(
+            norm("Before you end a turn while a background dispatch that you need has not sent its task "
+                 "notification, arm one check-in and end with the wait line, as the read-back gate of R-DEL-2 says "
+                 "(Issue #135)."),
+            read(*DELIVER),
+        )
+
+    def test_records(self):
+        self.assertIn("| DL-053 | R-DEL-2 | tighten | Issue #135.", read(*DELTAS))
+        self.assertIn("## Tested-host record of the wait rule (Issue #135)", read(*REQ017))
+
+    def test_wait_line_is_one_literal(self):
+        """Every rule file spells the wait line the same way."""
+        for parts in (GATE, CORE):
+            text = read(*parts)
+            self.assertNotIn("waiting for the task notification:", text, parts)
+            self.assertNotIn("Waiting for task notification:", text, parts)
+
+
+if __name__ == "__main__":
+    unittest.main()

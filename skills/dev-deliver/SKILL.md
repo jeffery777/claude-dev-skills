@@ -113,6 +113,9 @@ Repeat until the objective is complete or a stop condition holds (R-AUTH-5):
    (`dev-core`). For every subagent dispatch, read the setting back as
    R-DEL-2 says before you use the receipt; a result that does not pass
    stops the node there, and you ask the user without a re-run (R-DEL-2).
+   Before you end a turn while a background dispatch that you need has not
+   sent its task notification, arm one check-in and end with the wait line,
+   as the read-back gate of R-DEL-2 says (Issue #135).
 4. **Verify** on the working tree. Then record the transition with a short
    reference in single quotes, or with `--evidence-file <report in the
    project>`, which records the file's path and SHA-256, not its content:

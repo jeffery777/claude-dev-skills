@@ -18,6 +18,12 @@ sources:
   - type: chat
     locator: "Claude Code session 2026-10-21 (PR-C, Issue #8), user answer to PR-C1 review decision card 1 (REQ-GAP from finding B1-002: once a PR exists, commit the checkpoint to the PR branch or not; options (a) do not commit after a PR exists, (b) commit and accept the new head, (c) defer)"
     quote: "選 a。另外，PR 建立後，checkpoint 的重點改貼成 PR comment（照 REQ-011 先掃描），讓其他 clone 也能接手。"
+  - type: chat
+    locator: "Claude Code session 2026-12-11 (orchestrator relay to the Issue #134/#135 session), user answer to the Issue #135 design cards I135-C1 (a: the finish rule stays), I135-C2 (a: one-shot self check-in), I135-C3 (a: orchestrator duty as a management measure), I135-C4 (b: host test before the merge) and I135-C5 (a: host-report draft, channel later), together with the Issue #134 cards"
+    quote: "全照建議"
+  - type: chat
+    locator: "Claude Code session 2026-12-11 (orchestrator relay to the Issue #134/#135 session), user answer to the R-VER-2 stop card I135-R2-C1 (option c: Issue #135 goes to implementation; Issue #134 gets one more narrow design confirmation)"
+    quote: "I135-R2-C1 c"
 non_goals:
   - A claim that the agent can read its exact context usage
   - Starting a new session without the user's confirmation
@@ -44,6 +50,11 @@ key points go into a PR comment, scanned first, so another clone can take over.
 - `skills/dev-continue/SKILL.md` states the evaluation trigger, the basis, the checkpoint commit (after the R-REV-9 scan), the new-session offer with the brief, the user's confirmation, and that the old session stops writing.
 - No text claims that the agent reads its exact context usage.
 - `docs/design-proposal.md` records D-012 in zh and EN with a Core-feedback note.
+- Issue #135 (DL-053, D-034; cards I135-C1 (a) to I135-C5 (a)): a session that ends a turn while it waits for the task notification of a background dispatch that it needs arms one one-shot check-in (15 minutes) and ends with the wait line `waiting for task notification: <dispatch>`; the session that started it has the orchestrator duty of `skills/dev-core/references/readback-gate.md`. A waiting session resumes itself within 15 minutes, or the orchestrator resumes it within 30 minutes, and the read-back record says which (`finish seen after:`).
+
+## Tested-host record of the wait rule (Issue #135)
+
+A record for maintainers, not a check that an agent runs. Premises: (1) a one-shot check-in that a session schedules for itself starts a turn by itself; (2) the host's session tool shows a started session's state and last line to the session that started it. Trigger and owner: the same as the REQ-009 re-test (a host version other than the tested one; the repository maintainer). Result: see the node V record of `.dev/issue-135/plan.md` until this section names it.
 
 ## Notes
 

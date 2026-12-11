@@ -1,0 +1,105 @@
+{
+  "schema": "claude-dev-graph/v1",
+  "objective": {
+    "id": "issue-135",
+    "title": "Resume a child session that waits for a task notification",
+    "rigor": "strict",
+    "requirements": [
+      "REQ-007",
+      "REQ-009",
+      "REQ-017"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "DR",
+      "title": "Shared design review (#134 and #135)",
+      "kind": "review",
+      "depends_on": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "ready",
+      "dod": [
+        "deep and security design reviews read back and counted"
+      ],
+      "verify": [],
+      "requirements": [],
+      "owns": []
+    },
+    {
+      "id": "U",
+      "title": "Rule text, records and tests",
+      "kind": "implement",
+      "requirements": [
+        "REQ-007",
+        "REQ-009",
+        "REQ-017"
+      ],
+      "depends_on": [
+        {
+          "node": "DR",
+          "consumes": "reviewed design and answered cards"
+        }
+      ],
+      "owns": [
+        "skills/**",
+        "tests/**",
+        "docs/**",
+        "CHANGELOG.md",
+        ".dev/followups.md",
+        ".dev/issue-135/**"
+      ],
+      "risk": "high",
+      "review": "security",
+      "status": "planned",
+      "dod": [
+        "each rule sentence has a test; records match"
+      ],
+      "verify": [
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Host test T1/T2 in this child session (card I135-C4 (b))",
+      "kind": "verify",
+      "depends_on": [
+        {
+          "node": "U",
+          "consumes": "rule text in the working tree"
+        }
+      ],
+      "risk": "high",
+      "review": "none",
+      "status": "planned",
+      "dod": [
+        "T1 and T2 recorded in plan.md; PASS gives Closes #135, otherwise Refs #135 and a follow-up row"
+      ],
+      "verify": [],
+      "requirements": [],
+      "owns": [
+        ".dev/issue-135/**"
+      ]
+    },
+    {
+      "id": "G",
+      "title": "Gate and PR",
+      "kind": "gate",
+      "depends_on": [
+        {
+          "node": "V",
+          "consumes": "host test result"
+        }
+      ],
+      "risk": "high",
+      "review": "none",
+      "status": "planned",
+      "dod": [
+        "PR posted with Closes #135 (T1 PASS) or Refs #135; implementation review of the PR head counts and passes"
+      ],
+      "verify": [],
+      "requirements": [],
+      "owns": []
+    }
+  ]
+}

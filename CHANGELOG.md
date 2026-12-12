@@ -41,7 +41,10 @@ after `v0.3.0`.
   steps 2 and 3, `dev-review` step 6, `review-report.md`.
   - Cards (the user's answers, relayed by the orchestrator session):
     「全照建議」 for I134-C1 (a), C2 (a), C3 (a), C4 (d), C5 (a');
-    「I134-R3-C1 a」; 「I134-R4-C1 a」.
+    「I134-R3-C1 a」; 「I134-R4-C1 a」; after the implementation review,
+    「(b) 刪掉所有 ID」 for I134-IR4-C1 (relayed on 2026-12-12): the
+    R-EXH-3 citations leave the references given to a reviewer (REQ-022
+    acceptance item 2).
   - REQ-012 adds an acceptance item and three source entries;
     `docs/requirements/log.md` adds a row; D-013 item 4 points to D-035,
     and D-021 item 2 marks its "other partial reuse" sentence historical;

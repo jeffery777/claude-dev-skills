@@ -1094,7 +1094,7 @@ D-009 到 D-016 是同一天的決定。D-015 由 PR #5（Issue #4）記錄；D-
 
 ### D-035 修正型新 head 的完整審查：確定性前提與 `fix-delta` 形式（Issue #134）（已決定，2026-12-11）
 
-- 來源：GitHub Issue #134。使用者的回答由 orchestrator session 轉述給 Issue #134／#135 session（2026-12-11）：卡片 I134-C1 到 C5 回答「全照建議」，即 C1 (a)、C2 (a)、C3 (a)、C4 (d)、C5 (a')；「I134-R3-C1 a」；「I134-R4-C1 a」（`.dev/issue-134/cards-1.md` 到 `cards-3.md`）。設計見 `.dev/issue-134/plan.md` 的 D1 與 D2。
+- 來源：GitHub Issue #134。使用者的回答由 orchestrator session 轉述給 Issue #134／#135 session（2026-12-11）：卡片 I134-C1 到 C5 回答「全照建議」，即 C1 (a)、C2 (a)、C3 (a)、C4 (d)、C5 (a')；「I134-R3-C1 a」；「I134-R4-C1 a」（`.dev/issue-134/cards-1.md` 到 `cards-3.md`）。實作審查後，使用者對卡片 I134-IR4-C1 的回答「(b) 刪掉所有 ID」由 orchestrator session 轉述（2026-12-12；卡片不放在 PR 分支上，R-EXH-3）：刪除 `skills/dev-review/references/review-report.md` 與 `skills/dev-gate/references/fix-delta-review.md` 裡對 R-EXH-3 的引用（REQ-022 的第 2 項驗收條件）。設計見 `.dev/issue-134/plan.md` 的 D1 與 D2。
 - 問題：R-EXH-3 要求每個新 head 都做完整的 base 到 head 審查。只修一個字的紀錄 finding 也要一整輪；PR #133 把這類 finding 留成 NIT，不產生新 head（兩者有因果關係是推論：Issue #134 只把這兩個事實並列）。
 - 決定：
   1. C3 (a)：除了 E2（D-021），Merge Review 的部分重用只能走 `fix-delta` 形式，而且要先由本 session 執行 `skills/dev-gate/scripts/fix_delta.py check` 得到 `FIX_DELTA PASS`。前提失敗、指令失敗，或 `F` 的審查不算數、來自別的 session，一律是 `full` 形式。agent 自己的判斷不能當作例外。
@@ -5038,7 +5038,7 @@ Note (Issue #104, D-031): the read-back narrows to the three dispatches before a
 
 ### D-035 The complete review of a fix-only head: a deterministic precondition and form `fix-delta` (Issue #134) (decided, 2026-12-11)
 
-- Origin: GitHub Issue #134. The user's answers, relayed by the orchestrator session to the Issue #134/#135 session (2026-12-11): 「全照建議」 for cards I134-C1 to C5, that is C1 (a), C2 (a), C3 (a), C4 (d), C5 (a'); 「I134-R3-C1 a」; 「I134-R4-C1 a」 (`.dev/issue-134/cards-1.md` to `cards-3.md`). Design: `.dev/issue-134/plan.md`, D1 and D2.
+- Origin: GitHub Issue #134. The user's answers, relayed by the orchestrator session to the Issue #134/#135 session (2026-12-11): 「全照建議」 for cards I134-C1 to C5, that is C1 (a), C2 (a), C3 (a), C4 (d), C5 (a'); 「I134-R3-C1 a」; 「I134-R4-C1 a」 (`.dev/issue-134/cards-1.md` to `cards-3.md`). After the implementation review, the user's answer 「(b) 刪掉所有 ID」 to card I134-IR4-C1, relayed by the orchestrator session (2026-12-12; the card is kept outside the PR branch, R-EXH-3): the R-EXH-3 citations in `skills/dev-review/references/review-report.md` and `skills/dev-gate/references/fix-delta-review.md` are deleted (REQ-022 acceptance item 2). Design: `.dev/issue-134/plan.md`, D1 and D2.
 - Problem: R-EXH-3 asks for a complete base-to-head review of every new head. A one-word record fix still costs a full round; PR #133 kept such findings as NITs without a new head (that the first caused the second is an inference: Issue #134 puts the two facts side by side).
 - Decisions:
   1. C3 (a): apart from E2 (D-021), partial reuse in the Merge Review is allowed only through form `fix-delta`, after `FIX_DELTA PASS` from `skills/dev-gate/scripts/fix_delta.py check`, run in this session. A failed precondition, a failed command, or a review of `F` that did not count or came from another session gives form `full`. An agent's own judgment is never an exemption.

@@ -20,6 +20,30 @@ after `v0.3.0`.
 
 ### Changed
 
+- A session that waits for a task notification resumes (Issue #135;
+  DL-053, D-034; pack behavior). Before the main agent ends a turn while a
+  background dispatch that it needs has not sent its task notification,
+  it arms one one-shot check-in 15 minutes later (one at a time per
+  dispatch, deleted when the notification comes first, re-armed only while
+  the notification is missing, at most three, then the user) and, until it
+  tells the user, starts the last message of the turn with
+  `waiting for task notification: <dispatch>`. The session that started
+  it has an orchestrator duty with an owner, a trigger, at most one fixed
+  message per dispatch, a premise and failure handling
+  (`skills/dev-core/references/readback-gate.md`; R-DEL-2 and
+  `dev-deliver` step 3 point to it). A check-in, a message or a
+  notification found only in a transcript file is no finish; the finish
+  rule of DL-042 stays word for word. The read-back record says
+  `finish seen after:` with one of four values.
+  - Cards (the user's answers, relayed by the orchestrator session):
+    「全照建議」 for I135-C1 (a), C2 (a), C3 (a), C4 (b), C5 (a), and
+    「I135-R2-C1 c」; after the implementation review,
+    「I135-IR1-C1 b，C2 a，C3 a」, and 「I135-IR2-C1 a」.
+  - REQ-017 adds the acceptance item and a section for the tested-host
+    record of the wait rule; REQ-009 notes that the finish rule stays;
+    `docs/requirements/log.md` adds three rows; `tests/test_wait_line.py` checks
+    the rule text; `.dev/issue-135/` holds the plan, the reviews, the cards
+    and the host-report draft.
 - REQ-009 re-test of 2026-12-08 (Issue #132; project records, not pack
   behavior). The maintainer re-test of the Issue #77 and Issue #79 slice A
   procedures passed every step on headless Claude Code 2.1.339 (`claude

@@ -1132,9 +1132,9 @@ D-009 到 D-016 是同一天的決定。D-015 由 PR #5（Issue #4）記錄；D-
   2. 腳本讀每個 push 分支新舊 commit 的 `.dev/config.json` GitHub profile，用 `gh pr list` 問該分支的 open PR；有 open PR 的分支，讀 push 送出的每個非 merge commit 的 diff，遇到兩種新增行就停：`.dev/<objective-id>/reviews/` 下新檔案的新增行（規則 P），以及寫出 PR 或本次 push 某個 commit 開頭（7 到 64 個十六進位字元）的新增行（規則 H）。每筆命中列出 commit、檔案與行號，不印行內容，也不印 gh 輸出。
   3. C1 (a)：沒有 GitHub profile 的分支不適用步驟 4b，結果 `NOT_RUN no-profile`（exit 3），不擋 push gate，也永遠不算通過。
   4. C2 (a)：命中就停下問使用者，agent 不自行改寫歷史；使用者指示改寫時依 R-AUTH-3，整份紀錄（裁決、讀回結果、計數）一起移出，不只移 ID，紀錄不刪。
-  5. C3 (a)：步驟 4b 的結果不是「exit 0 加摘要行」或「exit 3 加唯一一行 `NOT_RUN`」時，任何回答都不能讓這次 push 通過，使用者認為某命中不是紀錄也一樣。
+  5. C2 (a) 與 C3 (a)：步驟 4b 的結果不是「exit 0 加摘要行」或「exit 3 加唯一一行 `NOT_RUN`」時，任何回答都不能讓這次 push 通過，使用者認為某命中不是紀錄也一樣。
   6. C4 (a)：需要的 commit 不在本機時，agent 不執行 `git fetch`；使用者 fetch 或指定確切指令，push 從步驟 1 重來。REQ-011 不變。
-  7. C5 (a)：使用者接受步驟 4b 在步驟 8 掃描之前，把分支名稱與 profile 的 repository 名稱送到 GitHub API 的殘餘風險。
+  7. C5 (a)：使用者接受步驟 4b 在步驟 8 掃描之前，把分支名稱與 profile 的 repository 名稱送到 GitHub API 的殘餘風險；push 送往別的主機時也一樣。
 - 與 Core 的差異：DL-056（`tighten`）。
 - 殘餘風險：步驟 4b 找不到每一種紀錄（不含 ID 的摘要、commit message、merge commit 自己加的行、少於 7 個字元的 ID、fork 來的 PR 等，見 `push-scan.md` 的「Step 4b does not find」）；它的 exit 0 不證明規則有被遵守；誤判（不是紀錄的命中）也會擋 push；push 程序以外的 push 不經過步驟 4b（FU-072）。
 
@@ -5106,9 +5106,9 @@ Note (Issue #104, D-031): the read-back narrows to the three dispatches before a
   2. The script reads the GitHub profile of `.dev/config.json` in the pushed and the old commit of each pushed branch and asks `gh pr list` for the open pull requests of that branch. For a branch with one, it reads the diff of every commit that the push sends, except merge commits, and stops on two kinds of added lines: an added line of a new file under `.dev/<objective-id>/reviews/` (rule P), and an added line that names the start (7 to 64 hexadecimal characters) of a commit of the pull request or of the push (rule H). Each hit names the commit, the file and the line, never the line text or gh output.
   3. C1 (a): step 4b does not apply to a branch without a GitHub profile; the result is `NOT_RUN no-profile` (exit 3), which does not block the push gate and is never a pass.
   4. C2 (a): a hit stops the push for the user, and the agent never rewrites history by itself; when the user directs a rewrite, it follows R-AUTH-3, the whole record (verdicts, read-back results, counts) moves, not only the ID, and the record is not deleted.
-  5. C3 (a): no answer lets a push pass while step 4b gives a result other than exit 0 with the summary line or exit 3 with the one `NOT_RUN` line, also for a hit that the user judges to be no record.
+  5. C2 (a) and C3 (a): no answer lets a push pass while step 4b gives a result other than exit 0 with the summary line or exit 3 with the one `NOT_RUN` line, also for a hit that the user judges to be no record.
   6. C4 (a): when a commit that the check needs is not local, the agent runs no `git fetch`; the user fetches or names the exact command, and the push starts again at step 1. REQ-011 does not change.
-  7. C5 (a): the user accepts the residual risk that step 4b sends the branch name and the repository name of the profile to the GitHub API before the scan of step 8.
+  7. C5 (a): the user accepts the residual risk that step 4b sends the branch name and the repository name of the profile to the GitHub API before the scan of step 8, also when the push goes to another host.
 - Difference from Core: DL-056 (`tighten`).
 - Residual risk: step 4b does not find every record (a summary without an ID, a commit message, lines that a merge commit adds itself, an ID of fewer than 7 characters, a pull request from a fork and others: "Step 4b does not find" in `push-scan.md`); its exit 0 is no evidence that the rule was kept; false positives (hits that are no record) also stop the push; a push made outside the push procedure does not go through step 4b (FU-072).
 

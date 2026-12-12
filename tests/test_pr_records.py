@@ -455,12 +455,12 @@ class GitSettings(Base):
 class ParserForms(Base):
     def test_forms_pass_and_quoted_record_path_hits(self):
         repo, base, head = self.pr_repo()
-        self.commit(repo, {"lines.txt": "- a/x\n+ b/x\nkeep\n", "func.py": "def f():\n    x = 1\n",
+        self.commit(repo, {"lines.txt": "-- a/x\n+ b/x\nkeep\n", "func.py": "def f():\n    x = 1\n",
                            "ü.txt": "u\n", "ä.txt": "gone\n", "mode.sh": "echo\n"})
         self.push(repo, f"{TOPIC}:{TOPIC}")
         head2 = self.head(repo)
         os.chmod(os.path.join(repo, "mode.sh"), 0o755)
-        self.commit(repo, {"lines.txt": "-- a/x\n++ b/x\nkeep",  # `--- a/x`, `+++ b/x` body lines; no newline
+        self.commit(repo, {"lines.txt": "-- a/y\n++ b/x\nkeep",  # body lines `--- a/x` and `+++ b/x`; no newline
                            "func.py": "def f():\n    x = 2\n",  # header with context text
                            "ü.txt": "u2\n", "ä.txt": None,  # quoted modify and delete
                            "dir b/x y.md": "space\n", "q\"uote.txt": "q\n",  # ` b/`, space, TAB; quote
@@ -715,13 +715,14 @@ class RuleText(unittest.TestCase):
             ("skills", "dev-implement", "SKILL.md"): [
                 "`python3 -I ${CLAUDE_SKILL_DIR}/../dev-gate/scripts/push_precheck.py pr-records --dry-run <saved "
                 "dry-run output> --remote-ids <file with the ID list of R-REV-9 step 6>`\n   alone, not in a pipeline,",
-                "exit 0 with its summary line or exit 3 with its one `NOT_RUN no-profile`\n   line continues at the scan; "
-                "any other result stops the push."],
+                "exit 0 whose only line is its summary line, or exit 3 with its one\n   `NOT_RUN no-profile` line, continues "
+                "at the scan; any other result stops the push."],
             ("skills", "dev-gate", "SKILL.md"): [
                 "R-REV-9 push step 4b does not apply to a pushed\n     branch whose pushed and old commits have no "
                 "GitHub profile (card\n     I137-C1 (a)): its `NOT_RUN no-profile` is no blocker and never a pass,"],
             ("skills", "dev-core", "SKILL.md"): [
-                "R-REV-9 push step 4b stops a push that adds such records in two forms (an added line of a new file "
+                "For a branch with a GitHub profile, R-REV-9 push step 4b stops a push that adds such records in two "
+                "forms (an added line of a new file "
                 "under `.dev/<objective-id>/reviews/`, or an added line that names a commit of the open PR or of the "
                 "push); it does not find every record, and its exit 0 is no evidence that this rule was kept (DL-056)."],
             ("skills", "dev-core", "deltas.md"): ["| DL-056 | R-EXH-3, R-REV-9 | tighten | Issue #137."],

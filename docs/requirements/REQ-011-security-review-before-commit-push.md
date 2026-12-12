@@ -358,10 +358,11 @@ committed by default.
   record. Only exit 0 with the summary line or exit 3 with the one
   `NOT_RUN` line continues; a hit goes to the user, and the agent never
   rewrites history by itself (card I137-C2 (a)); no answer lets a push pass
-  while the step gives another result (card I137-C3 (a)); the agent runs no
+  while the step gives another result (cards I137-C2 (a), I137-C3 (a)); the
+  agent runs no
   `git fetch` to get past a stop (card I137-C4 (a)); the step sends the
-  branch and repository names to the GitHub API before the scan of step 8
-  (card I137-C5 (a)). Temporary-repository tests
+  branch and repository names to the GitHub API before the scan of step 8,
+  also when the push goes to another host (card I137-C5 (a)). Temporary-repository tests
   (`tests/test_pr_records.py`, a fake `gh` on a `PATH` that holds only it
   and `git`) show each hit, pass and stop case.
 - REQ-011 has a threat model (user decision on the FU-015 PR-2 threat model

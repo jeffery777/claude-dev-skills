@@ -102,7 +102,8 @@ Review records never create a new head.
   Security Diff Scan. Every Merge Review record has the field `Form: full |
   E2 | fix-delta`.
 - Issue #137 (D-037, DL-056): R-REV-9 push step 4b
-  (`push_precheck.py pr-records`) stops a push that adds records of a head
+  (`push_precheck.py pr-records`) stops, for a branch with a GitHub profile,
+  a push that adds records of a head
   of an open pull request to its branch in two forms: an added line of a
   new file under `.dev/<objective-id>/reviews/`, and an added line that
   names a commit of the pull request or of the push. Each hit names the

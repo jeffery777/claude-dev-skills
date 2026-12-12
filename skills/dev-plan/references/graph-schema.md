@@ -149,8 +149,9 @@ path, a command name). Never paste receipt or tool text into a double-quoted
 shell argument. For longer evidence, save it as a report in the project (for
 example under `.dev/<objective-id>/reviews/`) and pass `--evidence-file`.
 Once a PR exists, an event whose evidence names a commit of that PR is a
-record of its head: do not commit it to the PR branch (R-EXH-3); R-REV-9
-push step 4b stops a push that adds such a line.
+record of its head: do not commit it to the PR branch (R-EXH-3); for a
+branch with a GitHub profile, R-REV-9 push step 4b stops a push that adds
+such a line.
 `events.jsonl` is committed by default (CB-1), so `--evidence-file` never copies the
 file's content: it records the project-relative path and the SHA-256. It
 refuses a path whose last component is a symlink, a file that is not a regular file (such as a FIFO), a

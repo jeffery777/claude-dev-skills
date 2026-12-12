@@ -71,7 +71,11 @@ When the user asked for it, use this order (R-REV-9):
    without substituting them (R-REV-9). Run
    `python3 -I ${CLAUDE_SKILL_DIR}/../dev-gate/scripts/push_precheck.py verify --dry-run <saved dry-run output> --remote-ids <file with the ID list of R-REV-9 step 6>`
    in the worktree of the dry-run; any result other than exit 0 stops the
-   push, and exit 0 replaces no scan (R-REV-9 step 4a). Run step 6a: a Git LFS
+   push, and exit 0 replaces no scan (R-REV-9 step 4a). Run
+   `python3 -I ${CLAUDE_SKILL_DIR}/../dev-gate/scripts/push_precheck.py pr-records --dry-run <saved dry-run output> --remote-ids <file with the ID list of R-REV-9 step 6>`
+   alone, not in a pipeline, in the same worktree (R-REV-9 step 4b, R-EXH-3):
+   exit 0 with its summary line or exit 3 with its one `NOT_RUN no-profile`
+   line continues at the scan; any other result stops the push. Run step 6a: a Git LFS
    pointer line in the commits that the push sends stops the push. Have `dev-security-reviewer` scan
    everything it lists: every commit the remote does not have yet and any
    annotated tag; a signature that R-REV-9 step 8 reports as blocking stops

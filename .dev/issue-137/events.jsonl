@@ -1,0 +1,5 @@
+{"seq": 1, "at": "2026-12-12T14:41:05+00:00", "actor": "main-agent", "node": "DR", "from": "ready", "to": "in_progress", "evidence": "file:.dev/issue-137/reviews/design-round-4.md sha256:826068a77ee44d50242da23707390b1436dc3e3f32760fb31986b90c0f49af51"}
+{"seq": 2, "at": "2026-12-12T14:41:10+00:00", "actor": "main-agent", "node": "DR", "from": "in_progress", "to": "reviewing", "evidence": "file:.dev/issue-137/reviews/design-round-4.md sha256:826068a77ee44d50242da23707390b1436dc3e3f32760fb31986b90c0f49af51"}
+{"seq": 3, "at": "2026-12-12T14:41:10+00:00", "actor": "main-agent", "node": "DR", "from": "reviewing", "to": "done", "evidence": "file:.dev/issue-137/reviews/design-round-4.md sha256:826068a77ee44d50242da23707390b1436dc3e3f32760fb31986b90c0f49af51"}
+{"seq": 4, "at": "2026-12-12T14:41:11+00:00", "actor": "main-agent", "node": "U", "from": "planned", "to": "ready", "evidence": "DR done, plan revision 6"}
+{"seq": 5, "at": "2026-12-12T14:41:11+00:00", "actor": "main-agent", "node": "U", "from": "ready", "to": "in_progress", "evidence": "floor check opus/high pass"}

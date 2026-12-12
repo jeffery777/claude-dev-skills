@@ -1,0 +1,21 @@
+# Issue #137 design review round 2: security
+
+- Target: `.dev/issue-137/plan.md` revision 2, `cards-1.md` (C1-C3), round-1 reports and triage (uncommitted, base `df18622aa38bcbca7d65bb578039eff89bfb3bc4`).
+- Reviewer: `dev-security-reviewer`, requested `opus`/`xhigh` (role `review-security`).
+- Read-back: the copy of `model_effort_readback.py` at the base, `subagent --config-base df18622aa38bcbca7d65bb578039eff89bfb3bc4 --floor review-scan ...` → `PASS model=opus tier=3 effort=xhigh expected=opus/xhigh expected_tier=3 floor=review-scan`, exit 0; finish seen after: notification turn. Counts.
+- Verdict: PASS (security), SHOULD-FIX DR2-S-01 to DR2-S-04, NIT DR2-S-05 to DR2-S-08. Round-1 status: DR-S-01, 02, 04, 05, 06, 08, 09, 10, 11 fixed; DR-S-03, 07, 12 partly (covered by the new findings); DR-S-13 rejected (agreed). The report was written in Traditional Chinese; this is the main agent's English summary.
+
+| ID | Severity | Summary |
+| --- | --- | --- |
+| DR2-S-01 | SHOULD-FIX | Card C3 (b): "could not run" stops end before the rules run, so a user answer could let a rule P/H record through unseen. Fix: when gh cannot answer, still run rule P and rule H on the push's own commits plus the old value; any `pr-record` line takes precedence and no answer passes it; C3 covers a fixed list of reason codes only (not parser STOP, `STOP error`, bad input); the answer binds the dry-run ref lines and IDs; continue at step 6, steps 6-8 run, 4b recorded `NOT_RUN`; the answer is not committed to the PR branch. |
+| DR2-S-02 | SHOULD-FIX | Step 5 says only "remove": keep the record (uncommitted or an authorized PR comment, DL-013), rewrite only commits the remote does not have, by R-AUTH-3 with a backup ref; a hit on a base commit: `git fetch` and start again, never rewrite base commits. |
+| DR2-S-03 | SHOULD-FIX | Mixed push: a branch without a profile is skipped silently under an overall exit 0. Give a result per line; a mix gives no exit 0; all profiled lines must name one repository. |
+| DR2-S-04 | SHOULD-FIX | `profile-differs` stops a push that only adds a profile (old none, new some): every push of a branch after merging main. Stop only when the old commit has a profile and the new has none or another repository. |
+| DR2-S-05 | NIT | Profile details: a non-github provider is a STOP (as `platform_profile.py:81-82`), not `NOT_RUN`; read with `cat-file` from the top level (verified: `ls-tree` from a subfolder prints nothing, exit 0); file missing vs Git failure; not a blob: STOP; the dry-run old value is 7 characters: expand it to one full remote ID or STOP. |
+| DR2-S-06 | NIT | Check `headRefOid`/`baseRefOid` against the object-format ID pattern and use `--end-of-options`; "100 or more"; exit 3 prints exactly one line and step 4b says to continue at step 6 recording `NOT_RUN`; a push of only tags or other refs is exit 0 with 0 branch lines; step 5's first sentence lists 4b; the script writes no file. |
+| DR2-S-07 | NIT | Test isolation: a temporary bin folder with a git symlink only; assert `which gh` is the fake or none; remove `GH_TOKEN`, `GITHUB_TOKEN`, `GH_ENTERPRISE_TOKEN`; empty `GH_CONFIG_DIR`; test `GIT_DIFF_OPTS` (verified: it overrides `-U0`) and a hunk header without counts; escape `\` in output paths. |
+| DR2-S-08 | NIT | "Not covered" of `push-scan.md` claims the user accepted each item; give the card IDs or a separate sentence for step 4b. More misses: fast-forward to commits already on the remote by another ref; PR reopened; PR opened between 4b and step 9; shallow repository (rev-list cut: STOP or NOT_RUN); `-g<hex>` of `git describe`. Exit 0 summary should count skipped cross-repository PRs. |
+
+Suggestion (not a finding, inference): a new ref (no old value) need not call gh, because an open same-repository PR needs its head branch on the remote (unverified).
+
+Verified by the reviewer in temporary repositories: an evil merge adding a file shows `++`; a hand-resolved conflict keeping both sides shows ` +` and `+ `; explicit prefixes override `diff.noprefix`; `GIT_DIFF_OPTS=--unified=3` overrides `-U0`; a path with a space gets a trailing TAB on `+++`; a one-line hunk header omits the count; a clean merge shows no diff; the dry-run shows abbreviated 7-character old and new values.

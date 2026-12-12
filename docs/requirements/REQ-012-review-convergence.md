@@ -48,6 +48,12 @@ sources:
   - type: chat
     locator: "Claude Code session 2026-12-11 (orchestrator relay to the Issue #134/#135 session), first line of the user's message that answers card I134-R4-C1 and the Issue #135 cards (`.dev/issue-134/cards-3.md`)"
     quote: "I135-IR1-C1 b，C2 a，C3 a；I134-R4-C1 a"
+  - type: chat
+    locator: "Claude Code session 2026-12-12 (orchestrator relay to the Issue #137 session), user answers to cards I137-C1 to I137-C3 after design review round 2 (`.dev/issue-137/cards-1.md`)"
+    quote: "C1 a、C2 a、C3 a"
+  - type: chat
+    locator: "Claude Code session 2026-12-12 (orchestrator relay to the Issue #137 session), user answers to cards I137-C4 and I137-C5 after design review round 3 (`.dev/issue-137/cards-1.md`)"
+    quote: "C4 a、C5 a"
 non_goals:
   - D-009 to D-012, the context-cost sentence, CHANGELOG, core-feedback and cleanups (PR-C)
   - Changes to engineering-workflow-core, codex-dev-skills or grok-build-dev-skills
@@ -95,6 +101,14 @@ Review records never create a new head.
   form `full`; this reuse never applies inside an R-REV-9 scan or a required
   Security Diff Scan. Every Merge Review record has the field `Form: full |
   E2 | fix-delta`.
+- Issue #137 (D-037, DL-056): R-REV-9 push step 4b
+  (`push_precheck.py pr-records`) stops a push that adds records of a head
+  of an open pull request to its branch in two forms: an added line of a
+  new file under `.dev/<objective-id>/reviews/`, and an added line that
+  names a commit of the pull request or of the push. Each hit names the
+  commit, the file and the line; the case of PR #133 (MR133B-01) and the
+  case of PR #136 (MR136-01) stop in the tests. Its exit 0 is no evidence
+  that R-EXH-3 was kept.
 - `dev-review` and `dev-gate` apply these rules.
 - `docs/design-proposal.md` records D-013 in zh and EN with a Core-feedback
   note.

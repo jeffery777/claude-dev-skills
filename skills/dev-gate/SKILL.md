@@ -82,7 +82,10 @@ the floor check of R-DEL-2 applies (`dev-core`).
      (R-REV-4);
    - a required independent review, verification or scan that is missing,
      incomplete, failed, has insufficient coverage, or is `NOT_RUN`
-     (R-AUTH-5, R-REV-7);
+     (R-AUTH-5, R-REV-7). R-REV-9 push step 4b does not apply to a pushed
+     branch whose pushed and old commits have no GitHub profile (card
+     I137-C1 (a)): its `NOT_RUN no-profile` is no blocker and never a pass,
+     and the push gate record gives the step 4b result as its own line;
    - a missing R-REV-9 scan, or one that does not match the current staged
      content, commit identity and message, or commit range (R-REV-9);
    - a required review or scan that does not count by R-DEL-2 (`unknown` and

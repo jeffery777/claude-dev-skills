@@ -1,0 +1,85 @@
+{
+  "schema": "claude-dev-graph/v1",
+  "objective": {
+    "id": "issue-137",
+    "title": "Deterministic check that stops a push of PR-head review records",
+    "rigor": "strict",
+    "requirements": [
+      "REQ-006",
+      "REQ-007",
+      "REQ-011",
+      "REQ-012"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "DR",
+      "title": "Design review (deep and security)",
+      "kind": "review",
+      "depends_on": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "done",
+      "dod": [
+        "deep and security design reviews read back and counted; cards answered"
+      ],
+      "verify": [],
+      "requirements": [],
+      "owns": []
+    },
+    {
+      "id": "U",
+      "title": "Script pr-records, rule text, records and tests",
+      "kind": "implement",
+      "requirements": [
+        "REQ-006",
+        "REQ-007",
+        "REQ-011",
+        "REQ-012"
+      ],
+      "depends_on": [
+        {
+          "node": "DR",
+          "consumes": "reviewed design and answered cards"
+        }
+      ],
+      "owns": [
+        "skills/**",
+        "tests/**",
+        "docs/**",
+        "CHANGELOG.md",
+        ".dev/issue-137/**",
+        ".dev/followups.md"
+      ],
+      "risk": "high",
+      "review": "security",
+      "status": "in_progress",
+      "dod": [
+        "MR133B-01 and MR136-01 fixtures stop with file and line; clean push and push without open PR pass; rule text and records match"
+      ],
+      "verify": [
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "G",
+      "title": "Implementation review of the PR head",
+      "kind": "gate",
+      "requirements": [],
+      "depends_on": [
+        {
+          "node": "U",
+          "consumes": "PR head"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "planned",
+      "dod": [
+        "implementation reviews (deep and security) of the PR head count and pass"
+      ],
+      "verify": []
+    }
+  ]
+}

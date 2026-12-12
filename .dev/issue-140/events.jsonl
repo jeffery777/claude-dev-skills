@@ -1,0 +1,7 @@
+{"seq": 1, "at": "2026-12-12T09:26:13+00:00", "actor": "main-agent", "node": "DR", "from": "planned", "to": "ready", "evidence": "plan revision 1"}
+{"seq": 2, "at": "2026-12-12T09:26:13+00:00", "actor": "main-agent", "node": "DR", "from": "ready", "to": "in_progress", "evidence": "deep and security design reviews dispatched"}
+{"seq": 3, "at": "2026-12-12T09:42:36+00:00", "actor": "main-agent", "node": "DR", "from": "in_progress", "to": "reviewing", "evidence": "design reviews counted; cards-1 answered"}
+{"seq": 4, "at": "2026-12-12T09:42:36+00:00", "actor": "main-agent", "node": "DR", "from": "reviewing", "to": "done", "evidence": "file:.dev/issue-140/cards-1.md sha256:0e1dd4d07b333bd8a2cb099b4087a4829ce4e3b4a3f368a84d35498b30083721"}
+{"seq": 5, "at": "2026-12-12T09:42:37+00:00", "actor": "main-agent", "node": "U", "from": "planned", "to": "ready", "evidence": "DR done"}
+{"seq": 6, "at": "2026-12-12T09:42:37+00:00", "actor": "main-agent", "node": "U", "from": "ready", "to": "in_progress", "evidence": "plan revision 2, answers C1 a C2 a C3 a"}
+{"seq": 7, "at": "2026-12-12T09:47:01+00:00", "actor": "main-agent", "node": "U", "from": "in_progress", "to": "reviewing", "evidence": "node U record in plan; validate.sh exit 0"}

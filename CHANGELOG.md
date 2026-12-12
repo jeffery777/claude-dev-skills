@@ -52,12 +52,47 @@ after `v0.3.0`.
     command and the rule text; FU-071 points to the follow-up Issue for the
     run form in other projects; `.dev/issue-134/` holds the plan, the
     design reviews and the cards.
+- A session that waits for a task notification checks again sooner
+  (Issue #140; DL-055, D-036; pack behavior). The self check-in is armed
+  for the first whole minute at least 5 minutes later (was 15) and
+  re-armed in the same way while the notification is missing, at most nine
+  for one dispatch (was three); its fixed prompt is
+  `check for the task notification of <dispatch> (check-in <n> of 9)`,
+  where `<n>` is one more than the highest `<n>` for that dispatch in
+  context and can only end the check-ins early; when the agent would arm a
+  tenth or cannot tell `<n>`, it arms no more and tells the user. The
+  orchestrator duty arms its check-ins at least 10 minutes after the turn
+  end that it sees (was 15), twice the interval of the started session, so
+  that the started session's own check-in fires first; the equal intervals
+  before could let the orchestrator message first and then stop the work
+  for no reason (inference). Its premise adds that the scheduling tool
+  works in whole minutes and fires a one-shot job at most 90 seconds
+  early. Stated time: the started session resumes itself 5 to 6 minutes
+  after its wait line; when its check-in fails, the orchestrator resumes
+  it 10 to 11 minutes and, when that fails too, tells the user 20 to 22
+  minutes after it sees that turn end (was 30);
+  when the notification never comes, the started session tells the user
+  45 to about 54 minutes after its first wait line. Each dispatch can now
+  have up to nine check-in turns instead of three. The wait line, the
+  orchestrator message and the finish rule of DL-042 do not change.
+  - Cards (the user's answer, relayed by the orchestrator session):
+    「C1 a、C2 a、C3 a」 for I140-C1 (a), C2 (a) (no counting duty for the
+    orchestrator) and C3 (a) (`.dev/issue-135/host-report-draft.md` stays
+    as history). The rise from three to nine check-ins loosens the pack
+    tightening DL-053; the user confirmed it in their own message:
+    「確認 I140-C1 a，同意把 DL-053 的上限從三次放寬為九次；IR1-C2 a」 (cards I140-IR1-C1 (a), IR1-C2 (a)).
+  - REQ-017 changes the acceptance item and adds premise (3) to the
+    tested-host record and two source entries; `docs/requirements/log.md`
+    adds two rows; DL-053 and D-034 point to the new records;
+    `tests/test_wait_line.py` pins the new numbers; `.dev/issue-140/` holds
+    the plan, the design reviews and the cards.
 - A session that waits for a task notification resumes (Issue #135;
   DL-053, D-034; pack behavior). Before the main agent ends a turn while a
   background dispatch that it needs has not sent its task notification,
-  it arms one one-shot check-in 15 minutes later (one at a time per
-  dispatch, deleted when the notification comes first, re-armed only while
-  the notification is missing, at most three, then the user) and, until it
+  it arms one one-shot check-in (one at a time per dispatch, deleted when
+  the notification comes first, re-armed only while the notification is
+  missing, then the user; interval and limit in the Issue #140 entry
+  above) and, until it
   tells the user, starts the last message of the turn with
   `waiting for task notification: <dispatch>`. The session that started
   it has an orchestrator duty with an owner, a trigger, at most one fixed

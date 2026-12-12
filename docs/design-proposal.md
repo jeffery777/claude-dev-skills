@@ -1091,6 +1091,7 @@ D-009 到 D-016 是同一天的決定。D-015 由 PR #5（Issue #4）記錄；D-
 - 與 Core 的差異：DL-053（`tighten`）。
 - 殘餘風險：check-in 能否自己開 turn、session 工具能否看到狀態，都靠主機行為，換主機版本要重測（REQ-017，觸發條件同 REQ-009 重測）。headless 執行不設 check-in、不寫等待行，讀回是 `unknown`。
 - PR #136 實作審查後的修正：使用者的回答「I135-IR1-C1 b，C2 a，C3 a」由 orchestrator session 轉述（2026-12-11，`.dev/issue-135/cards-3.md`）：刪除兩份由 transcript 抽出的第 1 輪報告；T3 的修正後觀察由 orchestrator session 記在它的 merge gate 紀錄；主機版本由使用者提供，寫進 REQ-017。實作審查第 2 輪後，使用者的回答「I135-IR2-C1 a」由 orchestrator session 轉述（`cards-4.md`）：重設 check-in 不再要求主機顯示派工還在跑，因為測試過的主機沒有這樣的顯示，長的審查會在第 15 分鐘停下。
+- Issue #140（D-036，2026-12-12）：C2 (a) 的 check-in 間隔、上限與提示，以及 C3 (a) 的 orchestrator 間隔與對外說明的時間已改；本節的 15 分鐘、最多三次是當時的決定。
 
 ### D-035 修正型新 head 的完整審查：確定性前提與 `fix-delta` 形式（Issue #134）（已決定，2026-12-11）
 
@@ -1107,6 +1108,20 @@ D-009 到 D-016 是同一天的決定。D-015 由 PR #5（Issue #4）記錄；D-
 - 與 Core 的差異：DL-054（`tighten`）。Core 回饋：不需要（推論：這個設計套用 Core `wf-capability` 第 4 項，並把重用收窄）。
 - 規則文字：`skills/dev-core/SKILL.md` R-EXH-3、`skills/dev-gate/SKILL.md` step 2 與 3、`skills/dev-gate/references/fix-delta-review.md`、`skills/dev-review/SKILL.md` step 6、`skills/dev-review/references/review-report.md` 的 `Form:` 欄位。
 - 殘餘風險：行範圍與 finding 的對應由主代理寫，script 只檢查形式與大小，對應由審查者檢查；位元組上限只有 script 檢查。節省的是一次審查的時間與 token，派工次數不變；`B` 移動後（平行 merge）不能用 `fix-delta`（推論）。
+
+### D-036 等待 task notification 時，check-in 改為較短的間隔（Issue #140）（已決定，2026-12-12）
+
+- 來源：GitHub Issue #140。使用者的回答由 orchestrator session 逐字轉述給 Issue #140 session（2026-12-12）：「C1 a、C2 a、C3 a」（`.dev/issue-140/cards-1.md`）。
+- 問題：notification 沒有開出 turn 時，等待時間由 check-in 間隔決定，不由派工時間決定；D-034 的 15 分鐘間隔讓每個這樣的派工最多閒置 15 分鐘，一個 PR 流程可能損失一到兩小時（Issue #140 的推論；Issue #134 session 的轉述未驗證）。
+- 決定：
+  1. C1 (a)：自我 check-in 排在至少 5 分鐘後的第一個整分鐘；notification 還沒到就用同樣方式再排，同一派工最多九次（之前 15 分鐘、最多三次）。固定提示加上次數：`check for the task notification of <dispatch> (check-in <n> of 9)`；`<n>` 是 context 中該派工最大的 `<n>` 加 1，只能讓 check-in 提早停；會排第十次或看不出 `<n>` 時就不再排，告訴使用者。orchestrator 的 check-in 排在看到 turn 結束後至少 10 分鐘，是 started session 間隔的兩倍，讓 started session 自己的 check-in 先觸發；兩個間隔不可改成相同。等待行與 orchestrator 訊息不變，也不加次數。
+  2. C2 (a)：orchestrator 不加計算等待行的職責；計數遺失而 agent 沒有發現的自我迴圈列為殘餘風險。
+  3. C3 (a)：`.dev/issue-135/host-report-draft.md` 保留為歷史紀錄，第 41 行描述的是 Issue #135 的做法。使用者要的新舊對照已加在實際送出的主機回報 `anthropics/claude-code#116573`（orchestrator session 轉述，本 session 未驗證）。
+- 餘裕計算（推論，依本 session 讀到的排程工具說明：只排整分鐘；排在 `:00` 或 `:30` 的一次性工作最多早 90 秒；只在 session 閒置時觸發）：started session 的 check-in 在排定後 5 到 6 分鐘觸發，最早 3.5 分鐘；orchestrator 的在看到 turn 結束後至少 8.5 分鐘觸發；餘裕至少 2.5 分鐘。間隔相同時沒有餘裕，orchestrator 可能先送訊息，之後同一派工的等待行讓它停工；D-034 的 15／15 也有這個競爭（推論）。
+- 對外說明的時間：started session 在等待行後 5 到 6 分鐘自己恢復；check-in 失敗時，orchestrator 在看到 turn 結束後 10 到 11 分鐘叫醒它；再失敗時，在看到 turn 結束後 20 到 22 分鐘告訴使用者；notification 一直沒來時，started session 在第一次等待行後 45 到約 54 分鐘告訴使用者（之前約 45 到 48 分鐘）。
+- 前提：主機的排程工具只排整分鐘，一次性工作最多早 90 秒（來自工具說明，未做主機測試；Issue #135 節點 V 的 T1 觀察到 2 分鐘後的 check-in 自己開出 turn）。維護方式同 REQ-009 重測的觸發條件（REQ-017 前提 (3)）。
+- 與 Core 的差異：DL-055（`tighten`）。這放寬了 pack 的收緊 DL-053：每個派工的 check-in turn 上限從三次變九次，started session 告訴使用者的時間從約 45 到 48 分鐘變成 45 到約 54 分鐘。轉述的回答不涵蓋放寬（`.dev/issue-135/cards-1.md` 的判讀），使用者已在 Issue #140 session 親自確認：「確認 I140-C1 a，同意把 DL-053 的上限從三次放寬為九次；IR1-C2 a」（卡片 I140-IR1-C1 (a)；IR1-C2 (a)：push 前漏做的窄範圍確認，由 PR #143 的完整實作審查事後補上，記為偏差）。
+- 殘餘風險：check-in 變多，其中某次沒開 turn 的機會變大；orchestrator 送出訊息後派工仍在跑時，下一行等待行會讓它停工（規則不變，機會變大，屬安全的停止）；兩個 session 都有更多使用者沒啟動的 turn；機器睡眠後兩邊逾時的工作可能任意順序觸發（安全的停止）；orchestrator 自己的 check-in 沒有固定提示。
 
 ---
 
@@ -5035,6 +5050,7 @@ Note (Issue #104, D-031): the read-back narrows to the three dispatches before a
 - Difference from Core: DL-053 (`tighten`).
 - Residual risk: whether a check-in starts a turn by itself and whether the session tool shows the state are host behaviour; a new host version needs a re-test (REQ-017, on the trigger of the REQ-009 re-test). A headless run arms no check-in and writes no wait line, and the read-back is `unknown`.
 - Fixes after the implementation review of PR #136: the user's answers 「I135-IR1-C1 b，C2 a，C3 a」, relayed by the orchestrator session (2026-12-11, `.dev/issue-135/cards-3.md`): the two round-1 reports extracted from a transcript are removed; the orchestrator session records its post-fix T3 observation in its merge gate record; the host versions come from the user and go into REQ-017. After implementation review round 2, the user's answer 「I135-IR2-C1 a」, relayed by the orchestrator session (`cards-4.md`): the re-arm no longer needs the host to show the dispatch as running, because the tested host shows no such state and long reviews stopped at 15 minutes.
+- Issue #140 (D-036, 2026-12-12) changed the check-in interval, limit and prompt of C2 (a), and the orchestrator interval and stated time of C3 (a); the 15 minutes and at most three of this section are the decision of that time.
 
 ### D-035 The complete review of a fix-only head: a deterministic precondition and form `fix-delta` (Issue #134) (decided, 2026-12-11)
 
@@ -5051,5 +5067,19 @@ Note (Issue #104, D-031): the read-back narrows to the three dispatches before a
 - Difference from Core: DL-054 (`tighten`). Core feedback: none needed (inference: the design applies Core `wf-capability` item 4 and narrows the reuse).
 - Rule text: `skills/dev-core/SKILL.md` R-EXH-3, `skills/dev-gate/SKILL.md` steps 2 and 3, `skills/dev-gate/references/fix-delta-review.md`, `skills/dev-review/SKILL.md` step 6, the `Form:` field of `skills/dev-review/references/review-report.md`.
 - Residual risk: the main agent writes the ranges and the finding mapping; the script checks only their form and size, and the reviewer checks the mapping; only the script checks the byte caps. The saving is the time and tokens of one review, not the number of dispatches; after `B` moves (parallel merges) form `fix-delta` is not available (inference).
+
+### D-036 A shorter check-in interval while waiting for a task notification (Issue #140) (decided, 2026-12-12)
+
+- Origin: GitHub Issue #140. The user's answer, relayed word for word by the orchestrator session to the Issue #140 session (2026-12-12): 「C1 a、C2 a、C3 a」 (`.dev/issue-140/cards-1.md`).
+- Problem: when a notification starts no turn, the wait is set by the check-in interval, not by the run time; the 15-minute interval of D-034 lets each such dispatch idle up to 15 minutes, and one PR flow can lose one to two hours (an inference of Issue #140; the Issue #134 session reports are relayed and not verified).
+- Decisions:
+  1. C1 (a): the self check-in is armed for the first whole minute at least 5 minutes later and re-armed in the same way while the notification is missing, at most nine for one dispatch (before: 15 minutes, at most three). The fixed prompt adds the count: `check for the task notification of <dispatch> (check-in <n> of 9)`; `<n>` is one more than the highest `<n>` for that dispatch in context and can only end the check-ins early; when the agent would arm a tenth or cannot tell `<n>`, it arms no more and tells the user. The orchestrator arms its check-ins at least 10 minutes after the turn end that it sees, twice the interval of the started session, so that the started session's own check-in fires first; the two intervals are never made equal. The wait line and the orchestrator message do not change and have no count.
+  2. C2 (a): the orchestrator gets no duty to count wait lines; a self-loop whose count is lost without the agent noticing is a residual risk.
+  3. C3 (a): `.dev/issue-135/host-report-draft.md` stays as history; its line 41 describes the Issue #135 workaround. The comparison of old and new behaviour that the user asked for was added to the host report that was posted, `anthropics/claude-code#116573` (relayed by the orchestrator session, not verified in this session).
+- Margin (inference from the scheduling-tool description read in this session: whole minutes; a one-shot job on `:00` or `:30` fires up to 90 seconds early; jobs fire only while the session is idle): the started session's check-in fires 5 to 6 minutes after it is armed, at the earliest 3.5; the orchestrator's fires at least 8.5 minutes after the turn end that it sees; margin at least 2.5 minutes. With equal intervals there is no margin: the orchestrator can message first, and the next wait line of the same dispatch makes it stop the work; the 15/15 intervals of D-034 have the same race (inference).
+- Stated time: the started session resumes itself 5 to 6 minutes after its wait line; when its check-in fails, the orchestrator resumes it 10 to 11 minutes after it sees that turn end and, when that fails too, tells the user 20 to 22 minutes after it sees that turn end; when the notification never comes, the started session tells the user 45 to about 54 minutes after its first wait line (before: about 45 to 48).
+- Premise: the host's scheduling tool works in whole minutes and fires a one-shot job at most 90 seconds early (from the tool description, not host-tested; T1 of Issue #135 node V saw a check-in armed 2 minutes ahead start a turn by itself). Upkeep: the trigger of the REQ-009 re-test (REQ-017 premise (3)).
+- Difference from Core: DL-055 (`tighten`). It loosens the pack tightening DL-053: the bound on check-in turns per dispatch grows from three to nine, and the started session tells the user later (45 to about 54 minutes instead of about 45 to 48). A relayed answer does not cover a loosening (the reading in `.dev/issue-135/cards-1.md`); the user confirmed it in their own message in the Issue #140 session: 「確認 I140-C1 a，同意把 DL-053 的上限從三次放寬為九次；IR1-C2 a」 (card I140-IR1-C1 (a); IR1-C2 (a): the narrow confirmation that was missed before the push is replaced after the fact by the complete implementation review of PR #143, recorded as a deviation).
+- Residual risk: more check-ins give more chances for one to start no turn; when the orchestrator messages after a failed check-in and the run still runs, the next wait line makes it stop the work (rule unchanged, more likely, a safe stop); both sessions get more turns that the user did not start; after the machine sleeps, overdue jobs of both sessions can fire in any order (a safe stop); the orchestrator's own check-in has no fixed prompt.
 
 </details>

@@ -20,4 +20,4 @@ in the requirements? then the smallest fix, deletion first.
 | S-1 (deep) | n/a | n/a | fact for this session: the main agent read the `CronCreate` description in this session (2026-12-12) | facts |
 | S-2 (deep) | no | no | no change: cost line only; not verified | none |
 | S-3, S-4 (deep) | yes (host sleep; orchestrator mix-up) | none (safe stops) | record as residual risk | residual risk |
-| Host-report draft line 41 stale; 「回報草稿也補上對照」 | n/a | Issue scope item 3 keeps the draft as history | no change to the draft; D-036 notes that its workaround text describes Issue #135; the second part of the maintainer's request is asked of the orchestrator session (question Q1 in `cards-1.md`) | D-036; cards Q1 |
+| Host-report draft line 41 stale; 「回報草稿也補上對照」 | n/a | Issue scope item 3 keeps the draft as history | no change to the draft; D-036 notes that its workaround text describes Issue #135; the second part of the maintainer's request became card I140-C3 in `cards-1.md` | D-036; card I140-C3 |

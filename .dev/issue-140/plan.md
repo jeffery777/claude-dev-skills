@@ -242,8 +242,8 @@ Completeness checks (dev-plan step 6, Issue #101):
   orchestrator and the user stay the next layers for that case.
 - A self-loop whose count is lost and not noticed by the agent: the
   orchestrator does not stop it, because each loop turn ends a later turn
-  (D140-S-02). The stop rule of M1 is the only layer; card I140-C2 asks
-  whether the orchestrator counts wait lines too.
+  (D140-S-02). The stop rule of M1 is the only layer; card I140-C2 (a)
+  decided that the orchestrator does not count wait lines.
 - When the orchestrator sends its message after a failed check-in and the
   run is still running, the next wait line of that dispatch makes the
   orchestrator tell the user and stop (rule unchanged). With nine

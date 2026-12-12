@@ -150,8 +150,8 @@ class WaitLine(unittest.TestCase):
                  "least 5 minutes later and re-armed while the notification is missing, at most nine for one "
                  "dispatch, with the count in its prompt; the orchestrator arms its check-ins at least 10 minutes "
                  "after the turn end that it sees. A waiting session resumes itself 5 to 6 minutes after its wait "
-                 "line, or the orchestrator resumes it 10 to 11 minutes after it sees that turn end and tells the "
-                 "user 20 to 22 minutes after it; when the notification never comes, the waiting session tells the "
+                 "line, or, when its check-in fails, the orchestrator resumes it 10 to 11 minutes after it sees that "
+                 "turn end and, when that fails too, tells the user 20 to 22 minutes after it sees that turn end; when the notification never comes, the waiting session tells the "
                  "user 45 to about 54 minutes after its first wait line; the read-back record says which (`finish "
                  "seen after:`)."),
             read(*REQ017),
@@ -176,8 +176,7 @@ class WaitLine(unittest.TestCase):
         gate = read(*GATE)
         self.assertIn("the literal `waiting for task notification:` followed by `<dispatch>`;", gate)
         self.assertIn("`check for the task notification of <dispatch>; this message is no finish`", gate)
-        self.assertNotIn("waiting for task notification: <dispatch> (check-in", gate)
-        self.assertNotIn("no finish (check-in", gate)
+        self.assertEqual(gate.count("(check-in"), 1)
 
     def test_no_last_line_rule(self):
         """Node V of Issue #135: the turn-end note quotes only the start of a message, so no rule asks for a last line."""

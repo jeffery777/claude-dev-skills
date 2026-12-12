@@ -68,8 +68,9 @@ after `v0.3.0`.
   for no reason (inference). Its premise adds that the scheduling tool
   works in whole minutes and fires a one-shot job at most 90 seconds
   early. Stated time: the started session resumes itself 5 to 6 minutes
-  after its wait line; the orchestrator resumes it 10 to 11 minutes and
-  tells the user 20 to 22 minutes after it sees that turn end (was 30);
+  after its wait line; when its check-in fails, the orchestrator resumes
+  it 10 to 11 minutes and, when that fails too, tells the user 20 to 22
+  minutes after it sees that turn end (was 30);
   when the notification never comes, the started session tells the user
   45 to about 54 minutes after its first wait line. Each dispatch can now
   have up to nine check-in turns instead of three. The wait line, the
@@ -77,7 +78,9 @@ after `v0.3.0`.
   - Cards (the user's answer, relayed by the orchestrator session):
     「C1 a、C2 a、C3 a」 for I140-C1 (a), C2 (a) (no counting duty for the
     orchestrator) and C3 (a) (`.dev/issue-135/host-report-draft.md` stays
-    as history).
+    as history). The rise from three to nine check-ins loosens the pack
+    tightening DL-053; the user confirmed it in their own message:
+    「確認 I140-C1 a，同意把 DL-053 的上限從三次放寬為九次；IR1-C2 a」 (cards I140-IR1-C1 (a), IR1-C2 (a)).
   - REQ-017 changes the acceptance item and adds premise (3) to the
     tested-host record and a source entry; `docs/requirements/log.md` adds
     a row; DL-053 and D-034 point to the new records;

@@ -137,7 +137,8 @@ secret or private identifier they report (R-REV-8).
    under the R-DEL-2 floor itself, the floor check of `dev-deliver` step 2
    runs first. Before a push, an independent
    reviewer confirms the fixes in a narrow review. Apply the re-assessment
-   and the re-evaluation of R-VER-2.
+   and the re-evaluation of R-VER-2. For the complete review of a new head,
+   `dev-gate` step 3 gives the forms `full` and `fix-delta`.
 
 ## Output
 

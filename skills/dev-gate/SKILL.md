@@ -54,14 +54,18 @@ the floor check of R-DEL-2 applies (`dev-core`).
    commits, equal trees one by one), that content evidence may be reused as
    R-EXH-3 says, when the other R-CAP-3 conditions above still match and the
    review records the tree comparison as the reason and the coverage; other
-   partial reuse follows R-CAP-3 above. A previous
+   partial reuse is allowed only through form `fix-delta` (step 3). A previous
    head's verdict is never reused (Issue #68, E2). The evidence of a review
    that does not count by R-DEL-2 is never reused.
 3. For merge readiness, run or dispatch the complete base-to-head review:
    - `dev-review` in deep mode over `base...head`. The review covers the
-     whole range; parts that are provably unaffected by every change since an
-     earlier review may reuse its evidence when the review records the reason and the coverage
-     (R-EXH-3);
+     whole range; it reuses evidence of an earlier review only as E2 (step 2)
+     or in form `fix-delta`, when the review records the reason and the
+     coverage (R-EXH-3). The forms `full` and `fix-delta`, the precondition
+     command `fix_delta.py check` and the record fields are in
+     `references/fix-delta-review.md` (Issue #134); a failed precondition
+     gives form `full`, and this reuse never applies inside an R-REV-9 scan or
+     a required Security Diff Scan;
    - the deterministic repo checks;
    - the code ↔ docs coherence checks (R-EXH-2).
 

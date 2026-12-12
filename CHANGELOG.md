@@ -20,6 +20,38 @@ after `v0.3.0`.
 
 ### Changed
 
+- The complete Merge Review of a fix-only head can reuse evidence through
+  form `fix-delta` (Issue #134; DL-054, D-035; pack behavior). Apart from
+  Issue #68 E2, partial reuse of evidence in the Merge Review is allowed
+  only after `FIX_DELTA PASS` from the new precondition command
+  `skills/dev-gate/scripts/fix_delta.py check`, run in this session as the
+  copy at the merge-base: the same base and merge-base as the last `full`
+  review, only modified `.md` files of `.dev/<objective-id>/` (not cards,
+  not reviews), each hunk inside a range that names a finding, at most 5
+  removed and 5 added lines per hunk and 20 lines and 4,096 bytes in all
+  from that review, no changed line above 400 bytes. The independent
+  reviewer checks the values, the hunks and the finding mapping and gives
+  its own verdict; a failed precondition gives form `full`; the reuse never
+  applies inside an R-REV-9 scan or a required Security Diff Scan. Every
+  Merge Review record has the field `Form: full | E2 | fix-delta`. Where
+  the script lies outside the repository of the change (other projects, a
+  plugin-cache load), only E2 and form `full` stay; in practice those
+  sessions ran `full` before too (inference). Rule text:
+  `skills/dev-gate/references/fix-delta-review.md`, R-EXH-3, `dev-gate`
+  steps 2 and 3, `dev-review` step 6, `review-report.md`.
+  - Cards (the user's answers, relayed by the orchestrator session):
+    「全照建議」 for I134-C1 (a), C2 (a), C3 (a), C4 (d), C5 (a');
+    「I134-R3-C1 a」; 「I134-R4-C1 a」; after the implementation review,
+    「(b) 刪掉所有 ID」 for I134-IR4-C1 (relayed on 2026-12-12): the
+    R-EXH-3 citations leave the references given to a reviewer (REQ-022
+    acceptance item 2).
+  - REQ-012 adds an acceptance item and three source entries;
+    `docs/requirements/log.md` adds a row; D-013 item 4 points to D-035,
+    and D-021 item 2 marks its "other partial reuse" sentence historical;
+    `tests/test_fix_delta.py` and `tests/test_fix_delta_rules.py` test the
+    command and the rule text; FU-071 points to the follow-up Issue for the
+    run form in other projects; `.dev/issue-134/` holds the plan, the
+    design reviews and the cards.
 - A session that waits for a task notification resumes (Issue #135;
   DL-053, D-034; pack behavior). Before the main agent ends a turn while a
   background dispatch that it needs has not sent its task notification,

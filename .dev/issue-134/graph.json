@@ -1,0 +1,83 @@
+{
+  "schema": "claude-dev-graph/v1",
+  "objective": {
+    "id": "issue-134",
+    "title": "Reuse inside the complete review of a fix-only head",
+    "rigor": "strict",
+    "requirements": [
+      "REQ-007",
+      "REQ-011",
+      "REQ-012"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "DR",
+      "title": "Shared design review (#134 and #135)",
+      "kind": "review",
+      "depends_on": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "done",
+      "dod": [
+        "deep and security design reviews read back and counted"
+      ],
+      "verify": [],
+      "requirements": [],
+      "owns": []
+    },
+    {
+      "id": "U",
+      "title": "Rule text, records and tests",
+      "kind": "implement",
+      "requirements": [
+        "REQ-007",
+        "REQ-011",
+        "REQ-012"
+      ],
+      "depends_on": [
+        {
+          "node": "DR",
+          "consumes": "reviewed design and answered cards"
+        }
+      ],
+      "owns": [
+        "skills/**",
+        "tests/**",
+        "docs/**",
+        "CHANGELOG.md",
+        ".dev/followups.md",
+        ".dev/issue-134/**"
+      ],
+      "risk": "high",
+      "review": "security",
+      "status": "in_progress",
+      "dod": [
+        "each rule sentence has a test; records match"
+      ],
+      "verify": [
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "G",
+      "title": "Gate and PR",
+      "kind": "gate",
+      "depends_on": [
+        {
+          "node": "U",
+          "consumes": "reviewed head"
+        }
+      ],
+      "risk": "high",
+      "review": "none",
+      "status": "planned",
+      "dod": [
+        "PR posted with Closes #134 only; implementation review of the PR head counts and passes"
+      ],
+      "verify": [],
+      "requirements": [],
+      "owns": []
+    }
+  ]
+}

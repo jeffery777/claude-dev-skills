@@ -39,6 +39,15 @@ sources:
   - type: issue
     locator: "GitHub Issue #104 body, Decisions Q1 (a) and Scope (the R-REV-4 order, an accepted residual risk), relayed by the orchestrator session; confirmed by the user's own message in the Issue #104 session, card I104-C2 (`.dev/issue-104/cards-1.md`)"
     quote: "「C1 a，C2 a」"
+  - type: chat
+    locator: "Claude Code session 2026-12-11 (orchestrator relay to the Issue #134/#135 session), user answer to cards I134-C1 to C5 after the shared design review round 1 (C1 (a), C2 (a), C3 (a), C4 (d), C5 (a'); `.dev/issue-134/cards-1.md`)"
+    quote: "全照建議"
+  - type: chat
+    locator: "Claude Code session 2026-12-11 (orchestrator relay to the Issue #134/#135 session), user answer to card I134-R3-C1 (`.dev/issue-134/cards-2.md`)"
+    quote: "I134-R3-C1 a"
+  - type: chat
+    locator: "Claude Code session 2026-12-11 (orchestrator relay to the Issue #134/#135 session), first line of the user's message that answers card I134-R4-C1 and the Issue #135 cards (`.dev/issue-134/cards-3.md`)"
+    quote: "I135-IR1-C1 b，C2 a，C3 a；I134-R4-C1 a"
 non_goals:
   - D-009 to D-012, the context-cost sentence, CHANGELOG, core-feedback and cleanups (PR-C)
   - Changes to engineering-workflow-core, codex-dev-skills or grok-build-dev-skills
@@ -75,10 +84,17 @@ Review records never create a new head.
   match and the review records the tree comparison as the reason and the
   coverage (review round 4, R4-002); `git range-diff` is only a view. Other
   partial reuse follows the existing R-CAP-3 sentence (review round 1,
-  R1-004). The new review still binds the exact
+  R1-004; narrowed by Issue #134, below). The new review still binds the exact
   base, head and merge-base and gives its own verdict; this is reuse inside
   a complete review, never a skipped review. `dev-gate` never reuses a
   previous head's verdict. D-021 records the decision.
+- Issue #134 (D-035, DL-054) narrows item 4 (card I134-C3 (a)): apart from
+  E2, partial reuse of evidence in the Merge Review is allowed only through
+  form `fix-delta` of `dev-gate`, after `FIX_DELTA PASS` from
+  `skills/dev-gate/scripts/fix_delta.py check`; a failed precondition gives
+  form `full`; this reuse never applies inside an R-REV-9 scan or a required
+  Security Diff Scan. Every Merge Review record has the field `Form: full |
+  E2 | fix-delta`.
 - `dev-review` and `dev-gate` apply these rules.
 - `docs/design-proposal.md` records D-013 in zh and EN with a Core-feedback
   note.

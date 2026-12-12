@@ -1,0 +1,132 @@
+"""Issue #134 (DL-054, D-035): the rule text of the Merge Review forms `full` and `fix-delta`.
+
+Rule sentences are compared with whitespace normalized (ISS-RF3-03; `.dev/issue-134/plan.md`, section Tests)."""
+
+import os
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def read(*parts):
+    with open(os.path.join(ROOT, *parts), encoding="utf-8") as fh:
+        return " ".join(fh.read().split())
+
+
+CORE = ("skills", "dev-core", "SKILL.md")
+GATE = ("skills", "dev-gate", "SKILL.md")
+FORMS = ("skills", "dev-gate", "references", "fix-delta-review.md")
+REVIEW = ("skills", "dev-review", "SKILL.md")
+REPORT = ("skills", "dev-review", "references", "review-report.md")
+DELTAS = ("skills", "dev-core", "deltas.md")
+REQ012 = ("docs", "requirements", "REQ-012-review-convergence.md")
+DESIGN = ("docs", "design-proposal.md")
+
+NO_SCAN_REUSE = "this reuse never applies inside an R-REV-9 scan or a required Security Diff Scan"
+
+
+class RuleText(unittest.TestCase):
+    def test_no_general_partial_reuse_sentence(self):
+        """R-1: neither R-EXH-3 nor `dev-gate` keeps "other partial reuse follows R-CAP-3"."""
+        self.assertNotIn("Other partial reuse follows the R-CAP-3 sentence above", read(*CORE))
+        self.assertNotIn("partial reuse follows R-CAP-3 above", read(*GATE))
+        self.assertIn("Other partial reuse is allowed only through form `fix-delta` of `dev-gate`, after "
+                      "`FIX_DELTA PASS`", read(*CORE))
+        self.assertIn("partial reuse is allowed only through form `fix-delta` (step 3)", read(*GATE))
+
+    def test_core_reuse_only_in_two_cases(self):
+        self.assertIn("may reuse its evidence, only in the two cases below, when the review records the reason "
+                      "and the coverage (R-CAP-3)", read(*CORE))
+
+    def test_no_reuse_inside_scans(self):
+        for path in (CORE, GATE):
+            with self.subTest(path[-1]):
+                self.assertIn(NO_SCAN_REUSE, read(*path))
+        self.assertIn("This reuse never applies inside an R-REV-9 scan or a required Security Diff Scan (R-REV-7).",
+                      read(*FORMS))
+
+    def test_gate_step_3_points_to_e2_and_fix_delta(self):
+        """S-8: the general reuse sentence of `dev-gate` step 3 points to E2 and `fix-delta`."""
+        text = read(*GATE)
+        self.assertIn("it reuses evidence of an earlier review only as E2 (step 2) or in form `fix-delta`", text)
+        self.assertIn("`references/fix-delta-review.md`", text)
+        self.assertNotIn("parts that are provably unaffected by every change since an earlier review may reuse its "
+                         "evidence when the review records the reason and the coverage (R-EXH-3)", text)
+
+    def test_failed_precondition_gives_full(self):
+        self.assertIn("a failed precondition gives form `full`", read(*GATE))
+        self.assertIn("a failed precondition gives form `full`", read(*CORE))
+        self.assertIn("A failed precondition, a failed command, a review of `F` that did not count by R-DEL-2, a "
+                      "review of `F` from another session, or a script outside the repository of the change gives "
+                      "form `full`. An agent's own judgment is never an exemption.", read(*FORMS))
+
+    def test_outside_repository_gives_full(self):
+        self.assertIn("When the copy on the skill path lies outside the repository of the change (another project, "
+                      "or a session of this repository that loads the pack from the plugin cache), the form is "
+                      "`full` (card I134-C5 (a'); FU-071).", read(*FORMS))
+
+    def test_run_form_and_output(self):
+        text = read(*FORMS)
+        self.assertIn("git --no-replace-objects cat-file blob <full M0>:skills/dev-gate/scripts/fix_delta.py | "
+                      "python3 -I -B - check …", text)
+        self.assertIn("Every other outcome is FAIL: no output (an empty script exits 0 with no output, for example "
+                      "on a base without the script)", text)
+        self.assertIn("A record keeps the stdout line only, never stderr.", text)
+
+    def test_record_fields(self):
+        """Acceptance 1: precondition result, chosen form, reason and coverage; R4-D-03: `Form:` field."""
+        self.assertIn("Every Merge Review record has the field `Form: full | E2 | fix-delta`", read(*FORMS))
+        self.assertIn("gives the precondition result (the stdout line), the chosen form, the reason and the "
+                      "coverage of the reused evidence", read(*FORMS))
+        self.assertIn("- Form (every Merge Review record; `dev-gate` step 3): full | E2 | fix-delta", read(*REPORT))
+
+    def test_chaining_against_f(self):
+        self.assertIn("Each later head is checked against `F`, so the caps apply to the cumulative change, and the "
+                      "reused evidence always comes from the review of `F`.", read(*FORMS))
+
+    def test_reviewer_does_not_run_precondition(self):
+        text = read(*FORMS)
+        self.assertIn("It does not run the precondition command and does not count bytes.", text)
+        self.assertIn("A report of `F` with `Form: fix-delta` or no `Form:` field, or any mismatch, makes the form "
+                      "`full`", text)
+
+    def test_reviewer_step_1_checks(self):
+        """Step 1: command text, `<id>` against the report of `F`, header lines, ancestry; R3-D-01."""
+        text = read(*FORMS)
+        for fragment in ("It compares the command text of the brief with the brief values",
+                         "and `<id>` with the objective that the report of `F` names",
+                         "a line other than `diff --git`, `index`, `---`, `+++`, `@@`, `+`, `-` and `\\`, a path "
+                         "without hunks, or no hunk at all is a mismatch",
+                         "`git diff --name-only <M0> <F> -- .dev/<id>/` lists at least one path",
+                         "`git log --merges --format=%H F..H1` and `git log --format=%H H1..F` both print nothing",
+                         "It confirms that the report of `F` records `Form: full`, or `Form: E2` on top of a `full` "
+                         "review whose report the brief gives."):
+            with self.subTest(fragment[:40]):
+                self.assertIn(fragment, text)
+
+    def test_fallback_of_step_4_and_dependents(self):
+        text = read(*FORMS)
+        self.assertIn("when it cannot bound the parts that a string may affect, the form is `full`", text)
+        self.assertIn("A changed line that changes a requirement, a DoD, an acceptance or a card answer makes every "
+                      "part that depends on it not reusable; when the reviewer cannot bound those parts, the form "
+                      "is `full`.", text)
+
+    def test_review_step_6_points_to_gate(self):
+        self.assertIn("For the complete review of a new head, `dev-gate` step 3 gives the forms `full` and "
+                      "`fix-delta`.", read(*REVIEW))
+
+    def test_records(self):
+        self.assertIn("| DL-054 | R-EXH-3 | tighten | Issue #134.", read(*DELTAS))
+        self.assertIn("other partial reuse follows R-CAP-3 (since Issue #134, only through form `fix-delta`: "
+                      "DL-054)", read(*DELTAS))
+        self.assertIn("Issue #134 (D-035, DL-054) narrows item 4 (card I134-C3 (a))", read(*REQ012))
+        self.assertIn('quote: "I134-R3-C1 a"', read(*REQ012))
+        design = read(*DESIGN)
+        self.assertIn("### D-035 修正型新 head 的完整審查", design)
+        self.assertIn("### D-035 The complete review of a fix-only head", design)
+        self.assertIn("(`historical`: superseded by D-035,", design)
+        self.assertIn("（`historical`：由 D-035 取代", design)
+
+
+if __name__ == "__main__":
+    unittest.main()

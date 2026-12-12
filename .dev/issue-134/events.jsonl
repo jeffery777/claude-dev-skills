@@ -1,0 +1,5 @@
+{"seq": 1, "at": "2026-12-12T02:14:05+00:00", "actor": "main-agent", "node": "DR", "from": "ready", "to": "in_progress", "evidence": "file:.dev/issue-134/reviews/design-round-4-triage.md sha256:62f6aa5a205c42bd2d136d42866320e55c2ca2b8e982807735470e921f362f63"}
+{"seq": 2, "at": "2026-12-12T02:14:09+00:00", "actor": "main-agent", "node": "DR", "from": "in_progress", "to": "reviewing", "evidence": "file:.dev/issue-134/reviews/design-round-4-triage.md sha256:62f6aa5a205c42bd2d136d42866320e55c2ca2b8e982807735470e921f362f63"}
+{"seq": 3, "at": "2026-12-12T02:14:09+00:00", "actor": "main-agent", "node": "DR", "from": "reviewing", "to": "done", "evidence": "file:.dev/issue-134/reviews/design-round-4-triage.md sha256:62f6aa5a205c42bd2d136d42866320e55c2ca2b8e982807735470e921f362f63"}
+{"seq": 4, "at": "2026-12-12T02:14:09+00:00", "actor": "main-agent", "node": "U", "from": "planned", "to": "ready", "evidence": "DR done; card I134-R4-C1 a"}
+{"seq": 5, "at": "2026-12-12T02:14:10+00:00", "actor": "main-agent", "node": "U", "from": "ready", "to": "in_progress", "evidence": "branch 134-fix-delta-review at ecc2815"}

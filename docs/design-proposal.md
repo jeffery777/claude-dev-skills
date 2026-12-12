@@ -367,7 +367,7 @@ Phase 1 之後新增的技能（不屬於 D-008 的 Phase 1 範圍）：
   1. 嚴重度門檻：MUST-FIX 只限 Core 的阻擋項；判斷不出是不是阻擋項時，算 MUST-FIX。SHOULD-FIX 必須有可重現的失敗，並影響需求、DoD 或文件寫明的行為。NIT 只限這次變更造成的回歸，或不實的文件內容。其餘列為剩餘風險（residual risk），不列為 finding。
   2. 修補前先分類：每個 finding 判讀為必要修正、值得改善、維持現狀或需要人類決策。修補要在需求範圍內；需求沒考量到的缺陷，先交給使用者決定（見 D-016）。Core 的阻擋項例外：先修正。管理措施（流程、文件、人工檢查）是有效的修補方式，但要寫明責任人、可驗證的前提與失效時的處理。
   3. 新增機制前，要說明它的獨特作用，以及對應哪一條需求；說不出來就列為 SCOPE-CREEP。`dev-core` R-RIG-3 已經有這條規則，所以本次不改。
-  4. 修正後、push 前，由獨立 reviewer 做窄範圍的確認。完整 Merge Review 仍涵蓋整個 base..head 範圍；可證未受之後任何變更影響的部分，可以重用先前的證據，但要寫明理由與覆蓋範圍。自 D-021（Issue #68，E2）起，可重用的內容證據綁定 tree 與 diff，重用條件見 D-021。
+  4. 修正後、push 前，由獨立 reviewer 做窄範圍的確認。完整 Merge Review 仍涵蓋整個 base..head 範圍；可證未受之後任何變更影響的部分，可以重用先前的證據，但要寫明理由與覆蓋範圍。自 D-021（Issue #68，E2）起，可重用的內容證據綁定 tree 與 diff，重用條件見 D-021。自 D-035（Issue #134）起，E2 以外的部分重用只能走 `fix-delta` 形式，條件見 D-035。
   5. 連續兩輪 review 仍出現新的阻擋項，或同一個機制連續兩輪修了又出新問題時，停止修正循環，不進入下一輪修正。先重新評估規格、驗收標準與做法；範圍問題用決策卡片（D-014）交給使用者。第二個條件由使用者在 PR-B 的決策卡片 1 加入。
   6. PR 建立後，這個 head 的審查與 gate 紀錄不 commit 到 PR 分支。commit 會產生新的 head，新的 head 又需要一次完整審查，這就是結構性的循環。使用者授權貼 comment 時，紀錄寫成 PR comment（貼出前先做 R-REV-9 掃描）；沒有授權時，紀錄不 commit，放進給使用者的報告。
 - 與 Core 的差異：Core 沒有定義嚴重度門檻；Core 把連續兩輪未完成的 review 視為重新評估的時機，而不是停止。這些都是收緊，記錄在 `skills/dev-core/deltas.md` 的 DL-011、DL-012、DL-013。Core 的阻擋項一律保留為 MUST-FIX。
@@ -490,7 +490,7 @@ D-009 到 D-016 是同一天的決定。D-015 由 PR #5（Issue #4）記錄；D-
 - 問題：R-REV-9 push 的第 8 步由 reviewer 再掃描一次遠端還沒有的每個 commit，即使 commit 時的掃描已經涵蓋同一個 commit（main 7c5af9a）。內容沒變的 commit 被 AI 重複掃描。
 - 使用者決定的內容：
   1. E1 A：commit 時的掃描通過後寫入一筆紀錄；push 前，主代理用確定性的 script 比對每個要送出的 commit 和它的紀錄；沒有觸發時，不派 reviewer 做 push 掃描。
-  2. E2：可重用的內容證據綁定 tree 與 diff，不綁 commit ID。新的 head 仍做完整的 Merge Review：綁定精確的 base、head 與 merge-base，並給出自己的結論。新的 head 和審查過的 head 只差在身分或訊息時（base 相同、commit 數相同，而且 `git rev-list --reverse <base>..<head>` 中每個 commit 的 tree（`git rev-parse <commit>^{tree}`）依序相同），可以重用審查過的 head 的內容證據；`git range-diff` 只當參考，變了的身分或訊息照 R-REV-9 掃描。其他部分重用照 R-CAP-3 原有的句子。這是完整審查內的重用，不是略過審查（R-EXH-3）。
+  2. E2：可重用的內容證據綁定 tree 與 diff，不綁 commit ID。新的 head 仍做完整的 Merge Review：綁定精確的 base、head 與 merge-base，並給出自己的結論。新的 head 和審查過的 head 只差在身分或訊息時（base 相同、commit 數相同，而且 `git rev-list --reverse <base>..<head>` 中每個 commit 的 tree（`git rev-parse <commit>^{tree}`）依序相同），可以重用審查過的 head 的內容證據；`git range-diff` 只當參考，變了的身分或訊息照 R-REV-9 掃描。其他部分重用照 R-CAP-3 原有的句子（`historical`：由 D-035 取代，E2 以外的部分重用只能走 `fix-delta` 形式）。這是完整審查內的重用，不是略過審查（R-EXH-3）。
   3. 卡片：I68-C1a，紀錄放在 Git 的共用目錄；I68-C2a，用 script 做紀錄與比對，並用暫存 repo 測試；I68-C3a，任何觸發都由 reviewer 掃描這次 push 送出的全部內容；I68-C4a，沒有觸發時，step 7 的來源檢查由主代理用 script 執行，不再由獨立 reviewer 重做（使用者在不退化定義下核准的放寬）；I68-C5b，merge readiness 不改，維持全量 range 掃描；I68-C6a，commit 掃描的 brief 帶這個 commit 要推到的 branch，名稱存入紀錄；I68-C7a，不退化定義（見下面「送出的內容」第 1 項）。
   4. I68-R1-C1a：push step 8 與 merge readiness 的 range 掃描的 `log -p` 指令加上 `--ignore-submodules=none`。I68-R1-C2c 加 b：step 4b，在規則文字裡（不在 script 裡）檢查要送出的 commit 是否改了 script 或它的測試，並在「不涵蓋」記下執行中的那一份 script。
   5. I68-R2-C1a：見上面來源第 4 項。
@@ -1091,6 +1091,22 @@ D-009 到 D-016 是同一天的決定。D-015 由 PR #5（Issue #4）記錄；D-
 - 與 Core 的差異：DL-053（`tighten`）。
 - 殘餘風險：check-in 能否自己開 turn、session 工具能否看到狀態，都靠主機行為，換主機版本要重測（REQ-017，觸發條件同 REQ-009 重測）。headless 執行不設 check-in、不寫等待行，讀回是 `unknown`。
 - PR #136 實作審查後的修正：使用者的回答「I135-IR1-C1 b，C2 a，C3 a」由 orchestrator session 轉述（2026-12-11，`.dev/issue-135/cards-3.md`）：刪除兩份由 transcript 抽出的第 1 輪報告；T3 的修正後觀察由 orchestrator session 記在它的 merge gate 紀錄；主機版本由使用者提供，寫進 REQ-017。實作審查第 2 輪後，使用者的回答「I135-IR2-C1 a」由 orchestrator session 轉述（`cards-4.md`）：重設 check-in 不再要求主機顯示派工還在跑，因為測試過的主機沒有這樣的顯示，長的審查會在第 15 分鐘停下。
+
+### D-035 修正型新 head 的完整審查：確定性前提與 `fix-delta` 形式（Issue #134）（已決定，2026-12-11）
+
+- 來源：GitHub Issue #134。使用者的回答由 orchestrator session 轉述給 Issue #134／#135 session（2026-12-11）：卡片 I134-C1 到 C5 回答「全照建議」，即 C1 (a)、C2 (a)、C3 (a)、C4 (d)、C5 (a')；「I134-R3-C1 a」；「I134-R4-C1 a」（`.dev/issue-134/cards-1.md` 到 `cards-3.md`）。設計見 `.dev/issue-134/plan.md` 的 D1 與 D2。
+- 問題：R-EXH-3 要求每個新 head 都做完整的 base 到 head 審查。只修一個字的紀錄 finding 也要一整輪；PR #133 把這類 finding 留成 NIT，不產生新 head（兩者有因果關係是推論：Issue #134 只把這兩個事實並列）。
+- 決定：
+  1. C3 (a)：除了 E2（D-021），Merge Review 的部分重用只能走 `fix-delta` 形式，而且要先由本 session 執行 `skills/dev-gate/scripts/fix_delta.py check` 得到 `FIX_DELTA PASS`。前提失敗、指令失敗，或 `F` 的審查不算數、來自別的 session，一律是 `full` 形式。agent 自己的判斷不能當作例外。
+  2. C1 (a)：只允許本 PR 的 `.dev/<objective-id>/` 裡修改的 `.md` 檔，不含 `cards-*.md`，不含 `reviews/` 底下的檔案。
+  3. C2 (a)：每段 hunk 最多刪 5 行、加 5 行；全部最多 20 行、4,096 bytes；任何一行超過 400 bytes 就失敗。每段 hunk 都要落在一個指名 finding 的行範圍內。
+  4. C4 (d)：上限套用在從最後一次 `full` 審查的 head `F`（或建立在 `full` 上的 E2）起的累計 diff；可以連續多輪 `fix-delta`，直到超過上限。
+  5. C5 (a')：只在 script 位於變更所在 repository 時執行，而且執行 merge-base 那一份；其他專案和從 plugin cache 載入的 session 只能用 E2 和 `full`。另開 follow-up Issue 處理其他專案的執行方式，FU-071 指向它。
+- 審查者：仍是獨立的 `dev-reviewer`（role `review-deep`），檢查 brief 的值與指令文字、hunk 與行數上限、finding 對應、受影響的相依部分，並給出自己綁定 `B`、`H1`、`M` 的結論；它不執行前提指令，也不數 bytes。
+- 不變：每次 commit、push、貼文的 R-REV-9 掃描；merge readiness 掃描的完整範圍；必要的 Security Diff Scan；每份審查與掃描都要讀回。這種重用從不用在 R-REV-9 掃描或必要的 Security Diff Scan 裡面。
+- 與 Core 的差異：DL-054（`tighten`）。Core 回饋：不需要（推論：這個設計套用 Core `wf-capability` 第 4 項，並把重用收窄）。
+- 規則文字：`skills/dev-core/SKILL.md` R-EXH-3、`skills/dev-gate/SKILL.md` step 2 與 3、`skills/dev-gate/references/fix-delta-review.md`、`skills/dev-review/SKILL.md` step 6、`skills/dev-review/references/review-report.md` 的 `Form:` 欄位。
+- 殘餘風險：行範圍與 finding 的對應由主代理寫，script 只檢查形式與大小，對應由審查者檢查；位元組上限只有 script 檢查。節省的是一次審查的時間與 token，派工次數不變；`B` 移動後（平行 merge）不能用 `fix-delta`（推論）。
 
 ---
 
@@ -1857,7 +1873,9 @@ Note (Issue #104, D-031): the stop of item 5 is gone; R-VER-2 is back at the Cor
      whole base..head range. Parts that are provably unaffected by every later
      change may reuse earlier evidence when the review records the reason and the coverage.
      Since D-021 (Issue #68, E2), reusable content evidence is bound to the
-     tree and the diff; D-021 gives the reuse condition.
+     tree and the diff; D-021 gives the reuse condition. Since D-035
+     (Issue #134), partial reuse other than E2 is allowed only through form
+     `fix-delta`; D-035 gives its condition.
   5. When two consecutive review rounds still report new blockers, or the
      same mechanism needed fixes and produced new problems in two
      consecutive rounds, stop the fix loop and do not start the next fix
@@ -2384,7 +2402,9 @@ records D-009 to D-012.
      `git rev-list --reverse <base>..<head>`), the content evidence of the
      reviewed head may be reused; `git range-diff` is only a view, and the
      changed identities or messages get the R-REV-9 scans. Other partial
-     reuse follows the existing R-CAP-3 sentence. This is reuse inside a
+     reuse follows the existing R-CAP-3 sentence (`historical`: superseded
+     by D-035, where partial reuse other than E2 is allowed only through
+     form `fix-delta`). This is reuse inside a
      complete review, never a skipped review (R-EXH-3).
   3. Cards: I68-C1a, the record file in the Git common directory; I68-C2a,
      a script for the records and the check, with temporary-repository
@@ -5015,5 +5035,21 @@ Note (Issue #104, D-031): the read-back narrows to the three dispatches before a
 - Difference from Core: DL-053 (`tighten`).
 - Residual risk: whether a check-in starts a turn by itself and whether the session tool shows the state are host behaviour; a new host version needs a re-test (REQ-017, on the trigger of the REQ-009 re-test). A headless run arms no check-in and writes no wait line, and the read-back is `unknown`.
 - Fixes after the implementation review of PR #136: the user's answers 「I135-IR1-C1 b，C2 a，C3 a」, relayed by the orchestrator session (2026-12-11, `.dev/issue-135/cards-3.md`): the two round-1 reports extracted from a transcript are removed; the orchestrator session records its post-fix T3 observation in its merge gate record; the host versions come from the user and go into REQ-017. After implementation review round 2, the user's answer 「I135-IR2-C1 a」, relayed by the orchestrator session (`cards-4.md`): the re-arm no longer needs the host to show the dispatch as running, because the tested host shows no such state and long reviews stopped at 15 minutes.
+
+### D-035 The complete review of a fix-only head: a deterministic precondition and form `fix-delta` (Issue #134) (decided, 2026-12-11)
+
+- Origin: GitHub Issue #134. The user's answers, relayed by the orchestrator session to the Issue #134/#135 session (2026-12-11): 「全照建議」 for cards I134-C1 to C5, that is C1 (a), C2 (a), C3 (a), C4 (d), C5 (a'); 「I134-R3-C1 a」; 「I134-R4-C1 a」 (`.dev/issue-134/cards-1.md` to `cards-3.md`). Design: `.dev/issue-134/plan.md`, D1 and D2.
+- Problem: R-EXH-3 asks for a complete base-to-head review of every new head. A one-word record fix still costs a full round; PR #133 kept such findings as NITs without a new head (that the first caused the second is an inference: Issue #134 puts the two facts side by side).
+- Decisions:
+  1. C3 (a): apart from E2 (D-021), partial reuse in the Merge Review is allowed only through form `fix-delta`, after `FIX_DELTA PASS` from `skills/dev-gate/scripts/fix_delta.py check`, run in this session. A failed precondition, a failed command, or a review of `F` that did not count or came from another session gives form `full`. An agent's own judgment is never an exemption.
+  2. C1 (a): only modified `.md` files of `.dev/<objective-id>/` of this PR; not `cards-*.md`; not under `reviews/`.
+  3. C2 (a): at most 5 removed and 5 added lines per hunk; at most 20 lines and 4,096 bytes in all; any line above 400 bytes fails. Each hunk lies inside a line range that names a finding.
+  4. C4 (d): the caps apply to the cumulative diff from the head `F` of the last `full` review (or E2 on `full`); consecutive `fix-delta` rounds until the caps are exceeded.
+  5. C5 (a'): the command runs only when the script lies inside the repository of the change, and only as the copy at the merge-base; other projects and sessions that load the pack from the plugin cache keep only E2 and form `full`. A follow-up Issue covers the run form for other projects, and FU-071 points to it.
+- Reviewer: still the independent `dev-reviewer` (role `review-deep`); it checks the brief values and the command text, the hunks and line caps, the finding mapping and the dependents, and gives its own verdict that binds `B`, `H1` and `M`; it does not run the precondition command and does not count bytes.
+- Unchanged: the R-REV-9 scan of each commit, push and post; the full scope of the merge readiness scan; a required Security Diff Scan; the read-back of every review and scan. This reuse never applies inside an R-REV-9 scan or a required Security Diff Scan.
+- Difference from Core: DL-054 (`tighten`). Core feedback: none needed (inference: the design applies Core `wf-capability` item 4 and narrows the reuse).
+- Rule text: `skills/dev-core/SKILL.md` R-EXH-3, `skills/dev-gate/SKILL.md` steps 2 and 3, `skills/dev-gate/references/fix-delta-review.md`, `skills/dev-review/SKILL.md` step 6, the `Form:` field of `skills/dev-review/references/review-report.md`.
+- Residual risk: the main agent writes the ranges and the finding mapping; the script checks only their form and size, and the reviewer checks the mapping; only the script checks the byte caps. The saving is the time and tokens of one review, not the number of dispatches; after `B` moves (parallel merges) form `fix-delta` is not available (inference).
 
 </details>

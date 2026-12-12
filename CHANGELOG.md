@@ -82,8 +82,8 @@ after `v0.3.0`.
     tightening DL-053; the user confirmed it in their own message:
     「確認 I140-C1 a，同意把 DL-053 的上限從三次放寬為九次；IR1-C2 a」 (cards I140-IR1-C1 (a), IR1-C2 (a)).
   - REQ-017 changes the acceptance item and adds premise (3) to the
-    tested-host record and a source entry; `docs/requirements/log.md` adds
-    a row; DL-053 and D-034 point to the new records;
+    tested-host record and two source entries; `docs/requirements/log.md`
+    adds two rows; DL-053 and D-034 point to the new records;
     `tests/test_wait_line.py` pins the new numbers; `.dev/issue-140/` holds
     the plan, the design reviews and the cards.
 - A session that waits for a task notification resumes (Issue #135;

@@ -90,11 +90,12 @@ stdout line, the output of the deterministic checks of the repository at
    report of `F`; the run form above), the IDs with the report of `F` and the
    gate binding, and `<id>` with the objective that the report of `F` names.
    Then, one command at a time, each with `git --no-replace-objects`, it runs
-   `git diff` for `F H1` in the form of the precondition (`-U0`,
-   `--inter-hunk-context=0`, `--diff-algorithm=myers`,
-   `--no-indent-heuristic`, `--no-renames`, `--no-ext-diff`,
-   `--no-textconv`, `--no-relative`, `--no-color`, `--src-prefix=a/`,
-   `--dst-prefix=b/`): each hunk lies inside the ranges and the line caps; a
+   `git diff` for `F H1` in the form of the precondition (`-c
+   core.quotePath=false`, `-U0`, `--inter-hunk-context=0`,
+   `--diff-algorithm=myers`, `--no-indent-heuristic`, `--no-renames`,
+   `--no-ext-diff`, `--no-textconv`, `--no-relative`, `--no-color`,
+   `--ignore-submodules=none`, `--src-prefix=a/`, `--dst-prefix=b/`, and
+   `--` after the IDs): each hunk lies inside the ranges and the line caps; a
    line other than `diff --git`, `index`, `---`, `+++`, `@@`, `+`, `-` and
    `\`, a path without hunks, or no hunk at all is a mismatch. It checks that
    `git diff --name-only <M0> <F> -- .dev/<id>/` lists at least one path, and

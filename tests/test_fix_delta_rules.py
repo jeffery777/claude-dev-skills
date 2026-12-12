@@ -104,6 +104,68 @@ class RuleText(unittest.TestCase):
             with self.subTest(fragment[:40]):
                 self.assertIn(fragment, text)
 
+    def test_reviewer_diff_options(self):
+        """Step 1 runs `git diff` with the options of the patch command of check 6."""
+        text = read(*FORMS)
+        for option in ("`-c core.quotePath=false`", "`-U0`", "`--inter-hunk-context=0`", "`--diff-algorithm=myers`",
+                       "`--no-indent-heuristic`", "`--no-renames`", "`--no-ext-diff`", "`--no-textconv`",
+                       "`--no-relative`", "`--no-color`", "`--ignore-submodules=none`", "`--src-prefix=a/`",
+                       "`--dst-prefix=b/`"):
+            with self.subTest(option):
+                self.assertIn(option, text)
+
+    def test_both_forms_complete(self):
+        text = read(*FORMS)
+        self.assertIn("dispatched and read back in the session that runs the gate", text)
+        self.assertIn("The main agent chooses the form and records the choice and the reason. Both forms are a "
+                      "complete base-to-head review with their own verdict that binds `B`, `H1` and `M`.", text)
+        self.assertIn("`F` the head of the last complete Merge Review of this PR that this session dispatched and "
+                      "read back", text)
+
+    def test_main_agent_checks_before_run(self):
+        text = read(*FORMS)
+        for fragment in ("Inputs, all from the main agent's own records and commands (never from a brief, a receipt "
+                         "or another session's text, R-AUTH-1)",
+                         "Before the run, the main agent checks each value in the command text",
+                         "no value holds `'`, `\\`, a newline or a format character",
+                         "It also runs `git --no-replace-objects merge-base --all B H1` itself and checks that it "
+                         "prints exactly one line, equal to the `M0` literal.",
+                         "The `M0` literal is written as a literal, never a variable, and equals the "
+                         "`--recorded-merge-base` literal (checked in the command text)."):
+            with self.subTest(fragment[:40]):
+                self.assertIn(fragment, text)
+
+    def test_brief_contents(self):
+        self.assertIn("The brief gives the reports of every review and scan of this PR that counted in this session "
+                      "since `F` (for an E2 head `F`, also the `full` report under it), the IDs `B`, `B0`, `M0`, `F`, "
+                      "`H1`, the objective `<id>`, the exact `--range` arguments, the D1 command of the main agent "
+                      "with its stdout line, the output of the deterministic checks of the repository at `H1`, the "
+                      "values of the completeness checks, and the gate binding `B`, `H1`, `M`.", read(*FORMS))
+
+    def test_reviewer_steps_2_to_8(self):
+        text = read(*FORMS)
+        for fragment in ("2. reviews each changed line in depth;",
+                         "3. checks that each range names a finding of a review or scan of this PR that counted in "
+                         "this session, and that the change fixes it and adds no new problem;",
+                         "4. searches the tree at `H1` for the removed and the added strings, the changed path and "
+                         "the IDs on the changed lines, in the head form of `dev-review` step 2",
+                         "it reviews each dependent part that it finds and leaves it out of the reused coverage;",
+                         "5. runs the completeness checks of `dev-review` step 2 at `H1` and on each commit of "
+                         "`F..H1`;",
+                         "6. records the reuse: the reason (the `FIX_DELTA PASS` line and steps 1 to 5), the "
+                         "coverage (every path and line outside the ranges and the parts of step 4, bound to the "
+                         "tree of `F`)",
+                         "a part that such a finding names is reviewed in depth and is not reused;",
+                         "7. checks that the other R-CAP-3 conditions of the reused evidence still match "
+                         "(assumptions, policy, stage, environment, freshness);",
+                         "8. gives its own verdict that binds `B`, `H1` and `M`."):
+            with self.subTest(fragment[:40]):
+                self.assertIn(fragment, text)
+
+    def test_mapping_of_later_findings(self):
+        self.assertIn("The main agent maps findings of later reviews to ranges in `F` line numbers; a wrong mapping "
+                      "fails the precondition or step 3.", read(*FORMS))
+
     def test_fallback_of_step_4_and_dependents(self):
         text = read(*FORMS)
         self.assertIn("when it cannot bound the parts that a string may affect, the form is `full`", text)

@@ -40,9 +40,12 @@ run, the main agent checks each value in the command text: each ID is 40 or
 64 lowercase hexadecimal digits, `<id>` matches its pattern, each `--range`
 value matches `[A-Z0-9][A-Z0-9-]* <path> <start>-<end>` with a path of
 `[A-Za-z0-9._/-]` and ASCII digits, and no value holds `'`, `\`, a newline
-or a format character. It also runs `git --no-replace-objects merge-base
---all B H1` itself and checks that it prints exactly one line, equal to the
-`M0` literal.
+or a format character. It also checks that each `--range` value meets
+check 7 of `fix_delta.py`: check 5 allows its path (in `.dev/<id>/`, ends
+in `.md`, not `cards-*.md` and not under `reviews/`, both compared without
+case; card I134-C1 (a)), `1 <= start <= end`, and `end - start + 1 <= 5`.
+It also runs `git --no-replace-objects merge-base --all B H1` itself and
+checks that it prints exactly one line, equal to the `M0` literal.
 
 Run form: only when the copy of `fix_delta.py` on the skill path lies inside
 the repository of the change (the definition in

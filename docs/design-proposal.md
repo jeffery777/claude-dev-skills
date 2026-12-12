@@ -1120,7 +1120,7 @@ D-009 到 D-016 是同一天的決定。D-015 由 PR #5（Issue #4）記錄；D-
 - 餘裕計算（推論，依本 session 讀到的排程工具說明：只排整分鐘；排在 `:00` 或 `:30` 的一次性工作最多早 90 秒；只在 session 閒置時觸發）：started session 的 check-in 在排定後 5 到 6 分鐘觸發，最早 3.5 分鐘；orchestrator 的在看到 turn 結束後至少 8.5 分鐘觸發；餘裕至少 2.5 分鐘。間隔相同時沒有餘裕，orchestrator 可能先送訊息，之後同一派工的等待行讓它停工；D-034 的 15／15 也有這個競爭（推論）。
 - 對外說明的時間：started session 在等待行後 5 到 6 分鐘自己恢復；check-in 失敗時，orchestrator 在看到 turn 結束後 10 到 11 分鐘叫醒它；再失敗時，在看到 turn 結束後 20 到 22 分鐘告訴使用者；notification 一直沒來時，started session 在第一次等待行後 45 到約 54 分鐘告訴使用者（之前約 45 到 48 分鐘）。
 - 前提：主機的排程工具只排整分鐘，一次性工作最多早 90 秒（來自工具說明，未做主機測試；Issue #135 節點 V 的 T1 觀察到 2 分鐘後的 check-in 自己開出 turn）。維護方式同 REQ-009 重測的觸發條件（REQ-017 前提 (3)）。
-- 與 Core 的差異：DL-055（`tighten`）。這放寬了 pack 的收緊 DL-053：每個派工的 check-in turn 上限從三次變九次，started session 告訴使用者的時間從約 45 到 48 分鐘變成 45 到約 54 分鐘。轉述的回答不涵蓋放寬（`.dev/issue-135/cards-1.md` 的判讀），使用者已在 Issue #140 session 親自確認：「確認 I140-C1 a，同意把 DL-053 的上限從三次放寬為九次；IR1-C2 a」（卡片 I140-IR1-C1 (a)；IR1-C2 (a)：push 前漏做的窄範圍確認，以 PR #143 的完整實作審查事後確認，記為偏差）。
+- 與 Core 的差異：DL-055（`tighten`）。這放寬了 pack 的收緊 DL-053：每個派工的 check-in turn 上限從三次變九次，started session 告訴使用者的時間從約 45 到 48 分鐘變成 45 到約 54 分鐘。轉述的回答不涵蓋放寬（`.dev/issue-135/cards-1.md` 的判讀），使用者已在 Issue #140 session 親自確認：「確認 I140-C1 a，同意把 DL-053 的上限從三次放寬為九次；IR1-C2 a」（卡片 I140-IR1-C1 (a)；IR1-C2 (a)：push 前漏做的窄範圍確認，由 PR #143 的完整實作審查事後補上，記為偏差）。
 - 殘餘風險：check-in 變多，其中某次沒開 turn 的機會變大；orchestrator 送出訊息後派工仍在跑時，下一行等待行會讓它停工（規則不變，機會變大，屬安全的停止）；兩個 session 都有更多使用者沒啟動的 turn；機器睡眠後兩邊逾時的工作可能任意順序觸發（安全的停止）；orchestrator 自己的 check-in 沒有固定提示。
 
 ---

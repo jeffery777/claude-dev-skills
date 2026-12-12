@@ -1,0 +1,82 @@
+{
+  "schema": "claude-dev-graph/v1",
+  "objective": {
+    "id": "issue-140",
+    "title": "Shorter check-in interval while waiting for a task notification",
+    "rigor": "strict",
+    "requirements": [
+      "REQ-007",
+      "REQ-009",
+      "REQ-017"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "DR",
+      "title": "Design review (deep and security)",
+      "kind": "review",
+      "depends_on": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "done",
+      "dod": [
+        "deep and security design reviews read back and counted; cards answered"
+      ],
+      "verify": [],
+      "requirements": [],
+      "owns": []
+    },
+    {
+      "id": "U",
+      "title": "Rule text, records and tests",
+      "kind": "implement",
+      "requirements": [
+        "REQ-007",
+        "REQ-009",
+        "REQ-017"
+      ],
+      "depends_on": [
+        {
+          "node": "DR",
+          "consumes": "reviewed design and answered cards"
+        }
+      ],
+      "owns": [
+        "skills/**",
+        "tests/**",
+        "docs/**",
+        "CHANGELOG.md",
+        ".dev/issue-140/**"
+      ],
+      "risk": "high",
+      "review": "security",
+      "status": "reviewing",
+      "dod": [
+        "each changed rule sentence has a test; records match"
+      ],
+      "verify": [
+        "scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "G",
+      "title": "Implementation review of the PR head",
+      "kind": "gate",
+      "requirements": [],
+      "depends_on": [
+        {
+          "node": "U",
+          "consumes": "PR head"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "planned",
+      "dod": [
+        "implementation review of the PR head counts and passes"
+      ],
+      "verify": []
+    }
+  ]
+}

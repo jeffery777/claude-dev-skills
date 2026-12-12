@@ -50,8 +50,10 @@ Tokens (each names a check, never content):
   INTERNAL    any other exception
 
 Every git call is `git --no-replace-objects ...` without a shell, with
-GIT_DIFF_OPTS and GIT_EXTERNAL_DIFF removed from its environment, from the
-top of the worktree, inside one time budget. Lines count as bytes as git
+GIT_DIFF_OPTS and GIT_EXTERNAL_DIFF removed from its environment, inside one
+time budget. The first call, `rev-parse --show-toplevel`, runs from the
+directory of the caller; every later call runs from the top of the worktree
+that the first call prints. Lines count as bytes as git
 prints them (never decoded; a CR is one byte), without the `+` or `-` prefix
 and without the newline.
 """

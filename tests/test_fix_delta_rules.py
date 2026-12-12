@@ -29,10 +29,10 @@ NO_SCAN_REUSE = "this reuse never applies inside an R-REV-9 scan or a required S
 RULE_SENTENCES = (
     "The Merge Review of a new head `H1` is a deep review by `dev-reviewer` (role `review-deep`, floor "
     "`review-scan`), dispatched and read back in the session that runs the gate.",
-    "It has one of two forms.",
+    "Apart from E2 of R-EXH-3, it has one of two forms.",
     "The main agent chooses the form and records the choice and the reason.",
     "Both forms are a complete base-to-head review with their own verdict that binds `B`, `H1` and `M`.",
-    "- Form `full`: the complete review with no partial reuse other than E2 of R-EXH-3.",
+    "- Form `full`: the complete review with no partial reuse.",
     "- Form `fix-delta`: only after `FIX_DELTA PASS` from the run of this session (below).",
     "Apart from E2, partial reuse of evidence is allowed only through this form.",
     "This reuse never applies inside an R-REV-9 scan or a required Security Diff Scan (R-REV-7).",
@@ -121,6 +121,8 @@ RULE_SENTENCES = (
     "## Record",
     "Every Merge Review record has the field `Form: full | E2 | fix-delta` "
     "(`dev-review/references/review-report.md`).",
+    "A Merge Review that reuses evidence by E2 of R-EXH-3 records `Form: E2` and names the form of the review under "
+    "it.",
     "A `fix-delta` record also gives the precondition result (the stdout line), the chosen form, the reason and "
     "the coverage of the reused evidence.",
     "## When the form is `full`",
@@ -190,6 +192,17 @@ class RuleText(unittest.TestCase):
         self.assertIn("gives the precondition result (the stdout line), the chosen form, the reason and the "
                       "coverage of the reused evidence", read(*FORMS))
         self.assertIn("- Form (every Merge Review record; `dev-gate` step 3): full | E2 | fix-delta", read(*REPORT))
+
+    def test_e2_is_never_form_full(self):
+        """Issue #134: `full` has no partial reuse; an E2 review records `Form: E2` and the form under it, so the
+        cumulative caps of card I134-C4 (d) hold."""
+        forms = read(*FORMS)
+        self.assertIn("- Form `full`: the complete review with no partial reuse.", forms)
+        self.assertNotIn("no partial reuse other than E2", forms)
+        self.assertIn("A Merge Review that reuses evidence by E2 of R-EXH-3 records `Form: E2` and names the form of "
+                      "the review under it.", forms)
+        self.assertIn("full | E2 | fix-delta; `full`: no partial reuse; `E2`: evidence reused by E2 of R-EXH-3, also "
+                      "the form of the review under it; for `fix-delta`, also the precondition result", read(*REPORT))
 
     def test_chaining_against_f(self):
         self.assertIn("Each later head is checked against `F`, so the caps apply to the cumulative change, and the "

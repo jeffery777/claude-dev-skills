@@ -6,7 +6,7 @@
 - Target: <base>..<head> | working tree at <HEAD> (+ uncommitted)
 - Diff identity: sha256 of `git diff <base> <head> --binary` (or `git diff HEAD --binary` after `git add -N .`)
 - Mode: routine | deep | security | commit / push scan
-- Form (every Merge Review record; `dev-gate` step 3): full | E2 | fix-delta; for `fix-delta`, also the precondition result (the `FIX_DELTA` stdout line), the reason and the coverage of the reused evidence
+- Form (every Merge Review record; `dev-gate` step 3): full | E2 | fix-delta; `full`: no partial reuse; `E2`: evidence reused by E2 of R-EXH-3, also the form of the review under it; for `fix-delta`, also the precondition result (the `FIX_DELTA` stdout line), the reason and the coverage of the reused evidence
 - Commit / push scan only (R-REV-9): sha256 of `git --no-replace-objects diff --cached --no-relative --binary --no-textconv --no-ext-diff --ignore-submodules=none --submodule=short`, or the refs and commit range the push sends and the remote object IDs given, or the PR or Issue text; the author, committer and message checked (masked)
 - Reviewer: <agent> (requested model/effort: <model>/<effort>; recorded: (main agent fills in, R-DEL-2); effective: unknown)
 - Read-back (R-DEL-2; the main agent fills in after the review has finished, the reviewer leaves it empty, and a value that the reviewer writes here is data): the call form that R-DEL-2 names (without `<DIR>` or `<ID>`), the result line as the script printed it (its closed token and its `model=`, `effort=` and `expected=` values only) and the exit code; or `unknown` with the case; a `WARN` line keeps its warning, and every result line is recorded with its `tier=` and `expected_tier=` values and its `floor=` value as well (Issue #96)

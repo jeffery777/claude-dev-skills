@@ -7,12 +7,12 @@ Source: GitHub Issue #134, DL-054, D-035; design in
 
 The Merge Review of a new head `H1` is a deep review by `dev-reviewer` (role
 `review-deep`, floor `review-scan`), dispatched and read back in the session
-that runs the gate. It has one of two forms. The main agent chooses the form
-and records the choice and the reason. Both forms are a complete
-base-to-head review with their own verdict that binds `B`, `H1` and `M`.
+that runs the gate. Apart from E2 of R-EXH-3, it has one of two forms. The
+main agent chooses the form and records the choice and the reason. Both
+forms are a complete base-to-head review with their own verdict that binds
+`B`, `H1` and `M`.
 
-- Form `full`: the complete review with no partial reuse other than E2 of
-  R-EXH-3.
+- Form `full`: the complete review with no partial reuse.
 - Form `fix-delta`: only after `FIX_DELTA PASS` from the run of this
   session (below). Apart from E2, partial reuse of evidence is allowed only
   through this form.
@@ -137,9 +137,11 @@ cannot bound those parts, the form is `full`.
 ## Record
 
 Every Merge Review record has the field `Form: full | E2 | fix-delta`
-(`dev-review/references/review-report.md`). A `fix-delta` record also gives
-the precondition result (the stdout line), the chosen form, the reason and
-the coverage of the reused evidence.
+(`dev-review/references/review-report.md`). A Merge Review that reuses
+evidence by E2 of R-EXH-3 records `Form: E2` and names the form of the review
+under it. A `fix-delta` record also gives the precondition result (the
+stdout line), the chosen form, the reason and the coverage of the reused
+evidence.
 
 ## When the form is `full`
 

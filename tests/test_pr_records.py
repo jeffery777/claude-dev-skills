@@ -677,6 +677,80 @@ class InputStops(Base):
         self.assertEqual(found, repo_re(os.path.join(ROOT, "skills", "dev-gate", "scripts", "platform_profile.py")))
 
 
+def load_script():
+    """The script as a module, in this process, without bytecode."""
+    import importlib.util
+    old = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    try:
+        spec = importlib.util.spec_from_file_location("push_precheck_under_test", SCRIPT)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    finally:
+        sys.dont_write_bytecode = old
+    return mod
+
+
+class LogStops(Base):
+    """A malformed diff and a failing `git log` stop step 4b."""
+    C = b"\0commit " + b"a" * 40 + b"\n"
+    HEAD = C + b"diff --git a/x b/x\n--- a/x\n+++ b/x\n"
+    MALFORMED = {
+        "binary": C + b"diff --git a/x b/x\nindex 1111111..2222222 100644\nBinary files a/x and b/x differ\n",
+        "too few lines": HEAD + b"@@ -1,2 +1,2 @@\n-a\n+b\n",
+        "too many lines": HEAD + b"@@ -1 +1 @@\n-a\n+b\n+c\n",
+        "lone no-newline": C + b"\\ No newline at end of file\n",
+        "no-newline after header": HEAD + b"\\ No newline at end of file\n",
+        "similarity index": C + b"diff --git a/x b/y\nsimilarity index 90%\nrename from x\nrename to y\n",
+        "missing last newline": HEAD + b"@@ -1 +1 @@\n-a\n+b",
+        "line before the first commit": b"diff --git a/x b/x\n",
+        "unknown header": C + b"diff --git a/x b/x\ncopy from y\n",
+        "bad hunk header": HEAD + b"@@ -1 +1\n-a\n+b\n",
+        "bad quoted path": C + b"diff --git a/x b/x\n--- a/x\n+++ \"b/x\n@@ -0,0 +1 @@\n+b\n",
+    }
+
+    def test_scan_diff_parse_stops(self):
+        mod = load_script()
+        for name, out in self.MALFORMED.items():
+            with self.subTest(name):
+                with self.assertRaises(mod.Stop) as ctx:
+                    mod.scan_diff(out, [])
+                self.assertEqual(str(ctx.exception), "parse")
+
+    def wrapped(self, patch, repo):
+        wrap = ("import importlib.util, sys\n"
+                "spec = importlib.util.spec_from_file_location('push_precheck', sys.argv[1])\n"
+                "m = importlib.util.module_from_spec(spec)\n"
+                "spec.loader.exec_module(m)\n"
+                f"{patch}"
+                "sys.exit(m.main(sys.argv[2:]))\n")
+        dry, rem = self.inputs(repo, f"{TOPIC}:{TOPIC}")
+        p = subprocess.run([sys.executable, "-I", "-B", "-c", wrap, SCRIPT, "pr-records", "--dry-run", dry,
+                            "--remote-ids", rem], cwd=repo, env=self.senv, capture_output=True)
+        return self.check_output(p)
+
+    def test_malformed_log_output_prints_stop_parse(self):
+        repo, base, head = self.pr_repo()
+        self.commit(repo, {"b.txt": "b\n"})
+        self.open_pr(head, base)
+        patch = ("real = m.git\n"
+                 "def fake(*args, **kw):\n"
+                 "    out = real(*args, **kw)\n"
+                 "    if args == m.LOG_ARGS:\n"
+                 "        return out.split(b'\\n', 1)[0] + b'\\nBinary files a/b.txt and b/b.txt differ\\n'\n"
+                 "    return out\n"
+                 "m.git = fake\n")
+        self.assert_stop(*self.wrapped(patch, repo), "parse")
+
+    def test_failing_git_log_stops(self):
+        repo, base, head = self.pr_repo()
+        self.commit(repo, {"b.txt": "b\n"})
+        self.open_pr(head, base)
+        rc, out = self.wrapped("m.LOG_ARGS = m.LOG_ARGS + ('--no-such-option-for-the-test',)\n", repo)
+        self.assertEqual(rc, 2, out)
+        self.assertRegex(out, rf"\A{re.escape(P4B)} STOP git -c failed \(exit [0-9]+\)\n\Z")
+
+
 def read(*parts):
     with open(os.path.join(ROOT, *parts), encoding="utf-8") as fh:
         return fh.read()

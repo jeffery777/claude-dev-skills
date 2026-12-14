@@ -1123,6 +1123,21 @@ D-009 到 D-016 是同一天的決定。D-015 由 PR #5（Issue #4）記錄；D-
 - 與 Core 的差異：DL-055（`tighten`）。這放寬了 pack 的收緊 DL-053：每個派工的 check-in turn 上限從三次變九次，started session 告訴使用者的時間從約 45 到 48 分鐘變成 45 到約 54 分鐘。轉述的回答不涵蓋放寬（`.dev/issue-135/cards-1.md` 的判讀），使用者已在 Issue #140 session 親自確認：「確認 I140-C1 a，同意把 DL-053 的上限從三次放寬為九次；IR1-C2 a」（卡片 I140-IR1-C1 (a)；IR1-C2 (a)：push 前漏做的窄範圍確認，由 PR #143 的完整實作審查事後補上，記為偏差）。
 - 殘餘風險：check-in 變多，其中某次沒開 turn 的機會變大；orchestrator 送出訊息後派工仍在跑時，下一行等待行會讓它停工（規則不變，機會變大，屬安全的停止）；兩個 session 都有更多使用者沒啟動的 turn；機器睡眠後兩邊逾時的工作可能任意順序觸發（安全的停止）；orchestrator 自己的 check-in 沒有固定提示。
 
+### D-037 push 前用確定性檢查擋下 PR head 審查紀錄（Issue #137）（已決定，2026-12-12）
+
+- 來源：GitHub Issue #137。使用者的回答由 orchestrator session 逐字轉述給 Issue #137 session（2026-12-12）：「C1 a、C2 a、C3 a」與「C4 a、C5 a」（`.dev/issue-137/cards-1.md`）。
+- 問題：R-EXH-3 與 DL-013 規定 PR 開出後，PR head 的審查、掃描與 gate 紀錄不進 PR 分支的 commit；這條規則只靠 agent 判斷，已被違反兩次：PR #133 在 PR 開出後 commit 了 `.dev/issue-132/reviews/` 的審查報告（MR133B-01），PR #136 在 plan 與卡片檔 commit 了 head 審查的摘要（MR136-01）。
+- 決定：
+  1. R-REV-9 push 程序加步驟 4b，在 4a 之後、掃描之前執行 `skills/dev-gate/scripts/push_precheck.py pr-records`；不用 Git hook（pack 不裝 hook，dry-run 用 `--no-verify`），也不用 CI（CI 在新 head 產生後才跑，且只保護本 repository）。這個步驟 4b 和 D-021（Issue #68）記錄中從未啟用的「step 4b」不是同一個步驟。
+  2. 腳本讀每個 push 分支新舊 commit 的 `.dev/config.json` GitHub profile，用 `gh pr list` 問該分支的 open PR；有 open PR 的分支，讀 push 為該分支送出的每個非 merge commit 的 diff，遇到兩種新增行就停：`.dev/<objective-id>/reviews/` 下新檔案的新增行（規則 P），以及寫出 PR 的某個 commit 開頭或 push 為該分支送出的某個 commit 開頭（7 到 64 個十六進位字元）的新增行（規則 H）。每筆命中列出 commit、檔案與行號，不印行內容，也不印 gh 輸出。
+  3. C1 (a)：沒有 GitHub profile 的分支不適用步驟 4b，結果 `NOT_RUN no-profile`（exit 3），不擋 push gate，也永遠不算通過。
+  4. C2 (a)：命中就停下問使用者，agent 不自行改寫歷史；使用者指示改寫時依 R-AUTH-3，整份紀錄（裁決、讀回結果、計數）一起移出，不只移 ID，紀錄不刪。
+  5. C2 (a) 與 C3 (a)：步驟 4b 的結果不是「exit 0 且摘要行是唯一一行」或「exit 3 加唯一一行 `NOT_RUN`」時，任何回答都不能讓這次 push 通過，使用者認為某命中不是紀錄也一樣。
+  6. C4 (a)：需要的 commit 不在本機時，agent 不執行 `git fetch`；使用者 fetch 或指定確切指令，push 從步驟 1 重來。REQ-011 不 fetch 的規定不變。
+  7. C5 (a)：使用者接受步驟 4b 在步驟 8 掃描之前，把分支名稱與 profile 的 repository 名稱送到 GitHub API 的殘餘風險；push 送往別的主機時也一樣。
+- 與 Core 的差異：DL-056（`tighten`）。
+- 殘餘風險：步驟 4b 找不到每一種紀錄（不含 ID 的摘要、commit message、merge commit 自己加的行、少於 7 個字元的 ID、fork 來的 PR 等，見 `push-scan.md` 的「Step 4b does not find」）；它的 exit 0 不證明規則有被遵守；誤判（不是紀錄的命中）也會擋 push；push 程序以外的 push 不經過步驟 4b（FU-072）。
+
 ---
 
 <a id="english"></a>
@@ -5081,5 +5096,20 @@ Note (Issue #104, D-031): the read-back narrows to the three dispatches before a
 - Premise: the host's scheduling tool works in whole minutes and fires a one-shot job at most 90 seconds early (from the tool description, not host-tested; T1 of Issue #135 node V saw a check-in armed 2 minutes ahead start a turn by itself). Upkeep: the trigger of the REQ-009 re-test (REQ-017 premise (3)).
 - Difference from Core: DL-055 (`tighten`). It loosens the pack tightening DL-053: the bound on check-in turns per dispatch grows from three to nine, and the started session tells the user later (45 to about 54 minutes instead of about 45 to 48). A relayed answer does not cover a loosening (the reading in `.dev/issue-135/cards-1.md`); the user confirmed it in their own message in the Issue #140 session: 「確認 I140-C1 a，同意把 DL-053 的上限從三次放寬為九次；IR1-C2 a」 (card I140-IR1-C1 (a); IR1-C2 (a): the narrow confirmation that was missed before the push is replaced after the fact by the complete implementation review of PR #143, recorded as a deviation).
 - Residual risk: more check-ins give more chances for one to start no turn; when the orchestrator messages after a failed check-in and the run still runs, the next wait line makes it stop the work (rule unchanged, more likely, a safe stop); both sessions get more turns that the user did not start; after the machine sleeps, overdue jobs of both sessions can fire in any order (a safe stop); the orchestrator's own check-in has no fixed prompt.
+
+### D-037 A deterministic check stops a push of PR-head review records (Issue #137) (decided, 2026-12-12)
+
+- Origin: GitHub Issue #137. The user's answers, relayed word for word by the orchestrator session to the Issue #137 session (2026-12-12): 「C1 a、C2 a、C3 a」 and 「C4 a、C5 a」 (`.dev/issue-137/cards-1.md`).
+- Problem: R-EXH-3 and DL-013 say that, once a PR exists, the records of a review, scan or gate of its head never go into a commit on the PR branch. The rule relied on the agent's judgment and was broken twice: PR #133 committed review reports under `.dev/issue-132/reviews/` after the PR existed (MR133B-01), and PR #136 committed summaries of the reviews of its head in plan and card files (MR136-01).
+- Decisions:
+  1. The R-REV-9 push procedure gets step 4b, `skills/dev-gate/scripts/push_precheck.py pr-records`, after step 4a and before the scan. Not a Git hook (the pack installs no hooks, and the dry-run uses `--no-verify`); not CI (CI runs after the new head exists and guards only this repository). This step 4b is not the never-enabled "step 4b" of the D-021 (Issue #68) record.
+  2. The script reads the GitHub profile of `.dev/config.json` in the pushed and the old commit of each pushed branch and asks `gh pr list` for the open pull requests of that branch. For a branch with one, it reads the diff of every commit that the push sends for that branch, except merge commits, and stops on two kinds of added lines: an added line of a new file under `.dev/<objective-id>/reviews/` (rule P), and an added line that names the start (7 to 64 hexadecimal characters) of a commit of the pull request or of a commit that the push sends for that branch (rule H). Each hit names the commit, the file and the line, never the line text or gh output.
+  3. C1 (a): step 4b does not apply to a branch without a GitHub profile; the result is `NOT_RUN no-profile` (exit 3), which does not block the push gate and is never a pass.
+  4. C2 (a): a hit stops the push for the user, and the agent never rewrites history by itself; when the user directs a rewrite, it follows R-AUTH-3, the whole record (verdicts, read-back results, counts) moves, not only the ID, and the record is not deleted.
+  5. C2 (a) and C3 (a): no answer lets a push pass while step 4b gives a result other than exit 0 whose only line is its summary line or exit 3 with the one `NOT_RUN` line, also for a hit that the user judges to be no record.
+  6. C4 (a): when a commit that the check needs is not local, the agent runs no `git fetch`; the user fetches or names the exact command, and the push starts again at step 1. REQ-011's no-fetch rule does not change.
+  7. C5 (a): the user accepts the residual risk that step 4b sends the branch name and the repository name of the profile to the GitHub API before the scan of step 8, also when the push goes to another host.
+- Difference from Core: DL-056 (`tighten`).
+- Residual risk: step 4b does not find every record (a summary without an ID, a commit message, lines that a merge commit adds itself, an ID of fewer than 7 characters, a pull request from a fork and others: "Step 4b does not find" in `push-scan.md`); its exit 0 is no evidence that the rule was kept; false positives (hits that are no record) also stop the push; a push made outside the push procedure does not go through step 4b (FU-072).
 
 </details>

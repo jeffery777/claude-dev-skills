@@ -102,6 +102,12 @@ sources:
   - type: chat
     locator: "Claude Code session 2026-12-07 (Issue #128 session), user answer to card I128-C2 (a): every R-REV-9 scan is read back again, and a scan that does not count is no scan (`.dev/issue-128/cards-1.md`)"
     quote: "C1 a，C2 a，C3 a，C4 a。C3 a：我接受 child session 的 model／effort 在 FU-067 完成前可能仍放寬 Core 的風險。"
+  - type: chat
+    locator: "Claude Code session 2026-12-12 (orchestrator relay to the Issue #137 session), user answers to cards I137-C1 to I137-C3 after design review round 2 (`.dev/issue-137/cards-1.md`)"
+    quote: "C1 a、C2 a、C3 a"
+  - type: chat
+    locator: "Claude Code session 2026-12-12 (orchestrator relay to the Issue #137 session), user answers to cards I137-C4 and I137-C5 after design review round 3 (`.dev/issue-137/cards-1.md`)"
+    quote: "C4 a、C5 a"
 non_goals:
   - Installing gitleaks or Git hooks without the user's approval
   - Review convergence, decision cards and REQ-GAP (PR-B, D-013, D-014, D-016)
@@ -313,7 +319,7 @@ committed by default.
   is a commit) with `git --no-replace-objects`, no shell and an exit-code
   check for every Git call. It exits 0 (the checks passed) or 2
   (`STOP <reason>`, also for a Git error or an unexpected error, without a
-  traceback); its output carries no identity and no path; it keeps no
+  traceback); the output of `verify` carries no identity and no path; it keeps no
   record and writes no file. Any result other than exit 0 stops the push;
   exit 0 replaces no scan, and steps 6 to 8 always run.
   Temporary-repository tests (`tests/test_push_precheck.py`, subprocesses
@@ -330,6 +336,35 @@ committed by default.
   option hides. Not enabled (fallback (c)): commit-time scan records, the
   binding of the commit scan report, and a push without a reviewer scan
   (E1 A).
+- Issue #137 (DL-056, D-037): push step 4b runs
+  `skills/dev-gate/scripts/push_precheck.py pr-records --dry-run <file> --remote-ids <file>`
+  alone, not in a pipeline, in the worktree of the dry-run, after step 4a.
+  It runs the checks of `verify`, reads the GitHub profile of
+  `.dev/config.json` in the pushed and the old commit of each pushed
+  branch, asks `gh pr list` (empty input, captured output, a time limit,
+  an environment without `GH_HOST`, `GH_REPO`, `GH_DEBUG`, `DEBUG`,
+  `GH_FORCE_TTY` and `CLICOLOR_FORCE`) for the open pull requests of the
+  branch, and, for a branch with one, reads the diff of every commit that
+  the push sends for that branch, except merge commits. Exit 2: a `pr-record` line for each
+  added line of a new file under `.dev/<objective-id>/reviews/` and each
+  added line that names the start of a commit of the pull request or of a
+  commit that the push sends for that branch, with the commit, the escaped file path and the line number, never
+  the line text or gh output; or `STOP <code>` for any failure (gh missing,
+  exit, time-out, output or limit; a shallow repository, an old value that
+  is not the pull request head, missing objects; a bad profile, branch name
+  or diff line). Exit 3: `NOT_RUN no-profile`, the step does not apply to a
+  branch without a GitHub profile; it is no blocker and never a pass (card
+  I137-C1 (a)). Exit 0: no hit, which is no evidence that the push holds no
+  record. Only exit 0 whose only line is its summary line or exit 3 with the one
+  `NOT_RUN` line continues; a hit goes to the user, and the agent never
+  rewrites history by itself (card I137-C2 (a)); no answer lets a push pass
+  while the step gives another result (cards I137-C2 (a), I137-C3 (a)); the
+  agent runs no
+  `git fetch` to get past a stop (card I137-C4 (a)); the step sends the
+  branch and repository names to the GitHub API before the scan of step 8,
+  also when the push goes to another host (card I137-C5 (a)). Temporary-repository tests
+  (`tests/test_pr_records.py`, a fake `gh` on a `PATH` that holds only it
+  and `git`) show each hit, pass and stop case.
 - REQ-011 has a threat model (user decision on the FU-015 PR-2 threat model
   proposal): R-REV-9 addresses accidental leaks under legitimate
   configuration, within the coverage it states; deliberately malicious

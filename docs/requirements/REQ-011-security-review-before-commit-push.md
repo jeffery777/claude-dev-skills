@@ -345,17 +345,17 @@ committed by default.
   an environment without `GH_HOST`, `GH_REPO`, `GH_DEBUG`, `DEBUG`,
   `GH_FORCE_TTY` and `CLICOLOR_FORCE`) for the open pull requests of the
   branch, and, for a branch with one, reads the diff of every commit that
-  the push sends, except merge commits. Exit 2: a `pr-record` line for each
+  the push sends for that branch, except merge commits. Exit 2: a `pr-record` line for each
   added line of a new file under `.dev/<objective-id>/reviews/` and each
-  added line that names the start of a commit of the pull request or of the
-  push, with the commit, the escaped file path and the line number, never
+  added line that names the start of a commit of the pull request or of a
+  commit that the push sends for that branch, with the commit, the escaped file path and the line number, never
   the line text or gh output; or `STOP <code>` for any failure (gh missing,
   exit, time-out, output or limit; a shallow repository, an old value that
   is not the pull request head, missing objects; a bad profile, branch name
   or diff line). Exit 3: `NOT_RUN no-profile`, the step does not apply to a
   branch without a GitHub profile; it is no blocker and never a pass (card
   I137-C1 (a)). Exit 0: no hit, which is no evidence that the push holds no
-  record. Only exit 0 with the summary line or exit 3 with the one
+  record. Only exit 0 whose only line is its summary line or exit 3 with the one
   `NOT_RUN` line continues; a hit goes to the user, and the agent never
   rewrites history by itself (card I137-C2 (a)); no answer lets a push pass
   while the step gives another result (cards I137-C2 (a), I137-C3 (a)); the

@@ -19,11 +19,11 @@ verify output carries only counts and reason codes.
 pr-records (step 4b, DL-056) runs the same checks, then, for each pushed
 branch whose pushed or old commit has a GitHub profile in .dev/config.json,
 asks `gh pr list` for the open pull requests of that branch. For a branch
-with one, it reads the diff of every commit that the push sends, except
-merge commits, and reports each added line of a new file under
+with one, it reads the diff of every commit that the push sends for that
+branch, except merge commits, and reports each added line of a new file under
 .dev/<objective-id>/reviews/ (rule P) and each added line that names the start
-(7 to 64 hexadecimal characters) of a commit of the pull request or of the
-push (rule H). Its output carries counts, reason codes, and for each hit the
+(7 to 64 hexadecimal characters) of a commit of the pull request or of a
+commit that the push sends for that branch (rule H). Its output carries counts, reason codes, and for each hit the
 commit, the file path (escaped) and the line number; never the text of a
 line and never gh output. Every output line starts with `R-REV-9 step 4b:`.
 

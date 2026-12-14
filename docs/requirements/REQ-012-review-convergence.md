@@ -106,7 +106,8 @@ Review records never create a new head.
   a push that adds records of a head
   of an open pull request to its branch in two forms: an added line of a
   new file under `.dev/<objective-id>/reviews/`, and an added line that
-  names a commit of the pull request or of the push. Each hit names the
+  names a commit of the pull request or a commit that the push sends for
+  that branch. Each hit names the
   commit, the file and the line; the case of PR #133 (MR133B-01) and the
   case of PR #136 (MR136-01) stop in the tests. Its exit 0 is no evidence
   that R-EXH-3 was kept.

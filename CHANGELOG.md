@@ -24,9 +24,10 @@ after `v0.3.0`.
   pull request to its branch (Issue #137; DL-056, D-037; pack behavior).
   The new subcommand `skills/dev-gate/scripts/push_precheck.py pr-records`
   asks `gh pr list` for the open pull requests of each pushed branch that
-  has a GitHub profile, and reads the commits that the push sends: an added
+  has a GitHub profile, and reads the commits that the push sends for a
+  branch with an open pull request: an added
   line of a new file under `.dev/<objective-id>/reviews/`, or an added line
-  that names a commit of the pull request or of the push, stops the push
+  that names a commit of the pull request or one of those commits, stops the push
   for the user. A branch without a GitHub profile gives `NOT_RUN
   no-profile`. Exit 0 is no evidence that the push holds no record.
 

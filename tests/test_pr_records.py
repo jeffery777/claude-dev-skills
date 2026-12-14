@@ -723,8 +723,8 @@ class RuleText(unittest.TestCase):
             ("skills", "dev-core", "SKILL.md"): [
                 "For a branch with a GitHub profile, R-REV-9 push step 4b stops a push that adds such records in two "
                 "forms (an added line of a new file "
-                "under `.dev/<objective-id>/reviews/`, or an added line that names a commit of the open PR or of the "
-                "push); it does not find every record, and its exit 0 is no evidence that this rule was kept (DL-056)."],
+                "under `.dev/<objective-id>/reviews/`, or an added line that names a commit of the open PR or a commit "
+                "that the push sends for that branch); it does not find every record, and its exit 0 is no evidence that this rule was kept (DL-056)."],
             ("skills", "dev-core", "deltas.md"): ["| DL-056 | R-EXH-3, R-REV-9 | tighten | Issue #137."],
             ("skills", "dev-plan", "references", "graph-schema.md"): [
                 "Once a PR exists, an event whose evidence names a commit of that PR is a\nrecord of its head:"],

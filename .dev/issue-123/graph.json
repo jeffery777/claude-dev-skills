@@ -1,0 +1,86 @@
+{
+  "schema": "claude-dev-graph/v1",
+  "objective": {
+    "id": "issue-123",
+    "title": "The orchestrator decides model and effort down to the floor; a faithful relay counts",
+    "rigor": "strict",
+    "requirements": [
+      "REQ-003",
+      "REQ-007",
+      "REQ-009",
+      "REQ-018"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "DR",
+      "title": "Design review (deep and security)",
+      "kind": "review",
+      "requirements": [],
+      "depends_on": [],
+      "owns": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "done",
+      "dod": [
+        "deep and security design reviews read back and counted; findings have dispositions"
+      ],
+      "verify": []
+    },
+    {
+      "id": "U",
+      "title": "Rule text, records and tests",
+      "kind": "implement",
+      "requirements": [
+        "REQ-003",
+        "REQ-007",
+        "REQ-009",
+        "REQ-018"
+      ],
+      "depends_on": [
+        {
+          "node": "DR",
+          "consumes": "reviewed design"
+        }
+      ],
+      "owns": [
+        "skills/**",
+        "tests/**",
+        "docs/**",
+        "README.md",
+        "CHANGELOG.md",
+        ".dev/issue-123/**",
+        ".dev/followups.md"
+      ],
+      "risk": "high",
+      "review": "security",
+      "status": "reviewing",
+      "dod": [
+        "acceptance items of Issue #123 are met; R-DEL-2 is shorter than at the base; rule text and records match"
+      ],
+      "verify": [
+        "bash scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "G",
+      "title": "Implementation review, scans and gate",
+      "kind": "gate",
+      "requirements": [],
+      "depends_on": [
+        {
+          "node": "U",
+          "consumes": "candidate diff"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "planned",
+      "dod": [
+        "implementation reviews (deep and security) and the R-REV-9 scans count and pass"
+      ],
+      "verify": []
+    }
+  ]
+}

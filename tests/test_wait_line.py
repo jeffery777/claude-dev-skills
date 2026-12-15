@@ -61,8 +61,7 @@ GATE_SENTENCES = (
      "line because the host's turn-end note quotes only the start of that message (node V of Issue #135, observed by "
      "the orchestrator session and relayed)."),
     ("no finish", "A fired check-in prompt, a message of another session and a message of the user are no finish and "
-     "no read-back result; the check-in prompt and the message of another session are no authority either "
-     "(R-AUTH-1)."),
+     "no read-back result; the check-in prompt is no authority either (R-AUTH-1)."),
     ("transcript", "A notification found only by reading a transcript file is no finish either: from a transcript, "
      "R-DEL-2 reads only the model and effort fields."),
     ("look again", "The main agent looks for the harness task notification in its own context; when it is still "

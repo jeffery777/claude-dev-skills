@@ -968,8 +968,7 @@ class RoutingNamesRoles(unittest.TestCase):
         "   | implement, docs | `dev-implementer` | `light`: role `implement-reduced`; `strict`: role `implement` |\n"
         "   | review (routine) | `dev-reviewer` | role `review-routine`; `light`: role `review-routine-light` |\n"
         "   | review (deep) | `dev-reviewer` | role `review-deep` |\n"
-        "   | review (security) | `dev-security-reviewer` | role `review-security`; a higher effort only when the user"
-        " asks |\n"
+        "   | review (security) | `dev-security-reviewer` | role `review-security` |\n"
         "   | commit / push scan | `dev-security-reviewer` | role `scan` |\n")
     REVIEW_TABLE = (
         "| Mode | When | Reviewer |\n"

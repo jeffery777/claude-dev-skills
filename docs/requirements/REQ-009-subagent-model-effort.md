@@ -198,6 +198,24 @@ sources:
   - type: chat
     locator: "Claude Code session 2026-12-07 (Issue #128 session), user answer to cards I128-C1 (a) (DL-049 item (2) relaxes Core under that reading) and I128-C2 (a) (read back each subagent dispatch again) (`.dev/issue-128/cards-1.md`)"
     quote: "C1 a，C2 a，C3 a，C4 a。C3 a：我接受 child session 的 model／effort 在 FU-067 完成前可能仍放寬 Core 的風險。"
+  - type: issue
+    locator: "GitHub Issue #123 body, User decisions (quoted): the user's words in the Issue #122 session, 2026-11-30"
+    quote: "我認為在有需要的狀況下，orchestrator可以要求不同的推理程度"
+  - type: issue
+    locator: "GitHub Issue #123 body, User decisions (quoted): the user's words in the orchestrator session, 2026-12-15, on the orchestrator's own judgment"
+    quote: "Orchestrator判定模型要上調、effort要上調、或二者都要上調，經過這一段時間的開發過程，我為不用再經過我同意"
+  - type: issue
+    locator: "GitHub Issue #123 body, User decisions (quoted): the user's words in the orchestrator session, 2026-12-15, on a started session that wants to raise a setting itself"
+    quote: "先問Orchestrator，Orchestrator同意就上調，除非Orchestrator無法判斷，再問我，但要提出建議說明理由"
+  - type: issue
+    locator: "GitHub Issue #123 body, User decisions (quoted): the user's words in the orchestrator session, 2026-12-15, on where the rule applies and on a lower setting"
+    quote: "但我希望這不是只在這個session有效，而是要落實到技能包。下調我認為規則比照上調。因為Orchestrator已經是照我訂的規則判斷任務的複雜度了"
+  - type: issue
+    locator: "GitHub Issue #123 body, User decisions (quoted): the user's words in the orchestrator session, 2026-12-15, after the question whether a lower setting may go below the floors (the line break shown as a space)"
+    quote: "工作流程和技能包最終的目的是要自動化，但要減少風險所以需要人工決策，但不該有太多的人工決策，這是我的想法。 安全審查的標準維持不變"
+  - type: issue
+    locator: "GitHub Issue #123 body, User decisions (quoted): the user's words in the orchestrator session, 2026-12-15, on consent that the orchestrator relays"
+    quote: "轉述的同意，我也認為算。只是，要忠實轉述。但Orchestrator在轉述前可以判斷決策內容，若發現語意不清，其實可以先澄清"
   - type: chat
     locator: "Claude Code session 2026-12-07 (Issue #128 session), user answer to card I128-R1-C1 (a): every subagent dispatch is gated, and a result whose read-back does not pass is unreviewed input (`.dev/issue-128/cards-2.md`)"
     quote: "R1-C1 a，R1-C2 a"
@@ -435,6 +453,13 @@ Re-test of 2026-12-08 (Issue #132; the user's own messages in the re-test sessio
 - FU-046 stays open: how a later result changes the record, what a failed step changes, who changes it and what agents do until then, when a void run stops being run again, and how the trigger changes when only one surface is re-tested.
 
 Issue #135 (DL-053, D-034; card I135-C1 (a)): the finish rule of DL-042 stays word for word. The wait rule, the self check-in and the orchestrator duty are in REQ-017; the maintainer tests the REQ-017 tested-host record again on the trigger of this re-test.
+
+Issue #123 (D-038, DL-057): the orchestrator decides model and effort, and a faithful relay counts. This item overrides the items above where they differ.
+
+- The orchestrator may raise or lower the model, the effort or both for a dispatch or a session, down to each floor that applies, without the user's approval; it tells the user the value and the reason. A started session that gets this setting or this agreement from the session that started it dispatches without a stop for the user and records who decided and why. With no orchestrator, or no answer before the dispatch, the row value stays.
+- A user decision that the orchestrator relays faithfully (the exact words, the question with its options, the date) counts in the started session without a second confirmation, for decisions in general; the record gives the quote, the question and the date as a relay. R-AUTH-1 gives the conditions and the exceptions.
+- No request, agreement, relay or confirmation goes below a floor or lowers an escalated setting.
+- The floors, the read-back of each dispatch, the floor check of the main session and the confirmation before a new session starts do not change.
 
 ## Notes
 

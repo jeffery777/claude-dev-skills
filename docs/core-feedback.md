@@ -179,6 +179,7 @@
 
 - 來源：D-025（Issue #78，卡片 I78-D4 (a)）；`dev-core` R-DEL-2 的「Relayed answers」；FU-041；設計審查 finding DS1-06、DS2-02、DS3-05。
 - 問題：Core `auth-scope`（`authorization-and-stops.md:11`）規定授權要追溯到有效的使用者指示或適用的核可平台機制，但沒有定義什麼算使用者的確認。另一個 session、agent、hook、工具或背景工作加進 session 的文字，host 可能顯示成使用者的訊息。
+- 註記（Issue #123，D-038）：本專案的規則改在 R-AUTH-1；啟動本 session 的 orchestrator 忠實轉述的使用者決定算數，其他來源的文字仍不算。下一行是舊規則。
 - 本專案的規則（只用在 R-DEL-2 的 model 與 effort 選擇）：確認是使用者在本 session 自己的訊息；另一個 session、agent、hook、工具、排程或背景工作加進本 session 的文字，即使 host 顯示成使用者的訊息，也不是確認；本 session 分不出是不是使用者自己的訊息時，當成轉述。
 - 證據：沒有實際發生的實例。host 怎麼顯示其他來源加進 session 的文字沒有驗證（D-025 殘餘風險 6、FU-041 第 (2) 項）。DS1-06、DS2-02、DS3-05 是設計審查推論出的風險。
 - 提議的 Core 修改：在 `auth-scope` 的伴讀說明中寫明這個定義，適用於所有需要使用者確認的地方。
@@ -191,7 +192,7 @@
 - 來源：D-023（Issue #75 第 5 項；卡片 I75-D2 (a)、I75-R1-C3 (b)）；delta DL-039；`dev-core` R-RIG-2；FU-040。
 - 問題：Core `review-risk-timing`（`review-and-security.md:33`）要求任務開始時判定風險，範圍或設計改變時重評，資訊不足時不能默認低風險；`authorization-and-stops.md:9` 也要求執行前核對當前來源。所以開始時重新判定已經隱含在 Core 裡（推論）。Core 沒有明說的是：在任務開始之前寫好的風險或分級（例如寫在 Issue 或 brief 裡）只是輸入，以及調低它需要誰的決定。
 - 證據：Issue #73 照 Issue 的 Process 行規劃為 `standard`，但它的 plan 已寫出這項變更修改 pack 公開的規則，依 R-RIG-1 是 `strict`；實作前的早期設計審查因此沒有做（MR73D-003）。根因（推論）：沿用事先寫好的分級，沒有在 Discover 重新評估。
-- 本專案的規則（R-RIG-2）：Discover 之前寫好的分級是提議，Discover 時重新評估並寫進 plan；重新評估可以調高；要調低事先寫好的分級，需要使用者的決定，plan 記錄理由；轉述的調低決定，要等使用者在本 session 確認後才算數。還沒解決的（FU-040）：Discover 之後的重新評估調低分級時，是否也需要使用者決定。
+- 本專案的規則（R-RIG-2）：Discover 之前寫好的分級是提議，Discover 時重新評估並寫進 plan；重新評估可以調高；要調低事先寫好的分級，需要使用者的決定，plan 記錄理由；轉述的調低決定依 R-AUTH-1 算數（Issue #123，D-038）。還沒解決的（FU-040）：Discover 之後的重新評估調低分級時，是否也需要使用者決定。
 - 提議的 Core 修改：在 `review-risk-timing` 寫明：任務開始之前寫好的風險判定是輸入，開始時重新判定；調低需要記錄的使用者決定。
 - 類型：修改型（收緊）。
 - 對其他專案的影響：Codex 與 Grok 的規劃步驟要把 Issue 或 brief 中的分級當成提議。
@@ -792,6 +793,10 @@ adopt it and the other two projects can re-pin it themselves (REQ-019).
   what counts as the user's confirmation. The host can show text that
   another session, an agent, a hook, a tool or a background task adds to a
   session as a message of the user.
+- Note (Issue #123, D-038): this project's rule is now in R-AUTH-1; a user
+  decision that the session which started this one relays faithfully counts,
+  and text of every other source still does not. The next item is the old
+  rule.
 - This project's rule (used only for the model and effort choices of
   R-DEL-2): a confirmation is the user's own message in this session; text
   that another session, an agent, a hook, a tool, or a scheduled or
@@ -837,7 +842,7 @@ adopt it and the other two projects can re-pin it themselves (REQ-019).
   proposal; Discover re-assesses it and writes the result into the plan;
   the re-assessment may raise it; to lower a tier written in advance needs
   the user's decision, with the reason in the plan; a relayed decision to
-  lower it counts only after the user confirms it in this session. Still
+  lower it counts by R-AUTH-1 (Issue #123, D-038). Still
   open (FU-040): whether a re-assessment after Discover that lowers the tier
   also needs the user's decision.
 - Proposed Core change: in `review-risk-timing`, a risk assessment written

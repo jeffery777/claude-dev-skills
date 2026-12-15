@@ -1,0 +1,7 @@
+{"seq": 1, "at": "2026-12-15T06:07:39+00:00", "actor": "main-agent", "node": "DR", "from": "planned", "to": "ready", "evidence": "plan.md revision 1"}
+{"seq": 2, "at": "2026-12-15T06:07:39+00:00", "actor": "main-agent", "node": "DR", "from": "ready", "to": "in_progress", "evidence": "dispatch of both design reviews"}
+{"seq": 3, "at": "2026-12-15T06:21:57+00:00", "actor": "main-agent", "node": "DR", "from": "in_progress", "to": "reviewing", "evidence": "reviews/design-round-1.md"}
+{"seq": 4, "at": "2026-12-15T06:21:58+00:00", "actor": "main-agent", "node": "DR", "from": "reviewing", "to": "done", "evidence": "reviews/design-round-1.md"}
+{"seq": 5, "at": "2026-12-15T06:21:58+00:00", "actor": "main-agent", "node": "U", "from": "planned", "to": "ready", "evidence": "plan.md revision 2"}
+{"seq": 6, "at": "2026-12-15T06:21:58+00:00", "actor": "main-agent", "node": "U", "from": "ready", "to": "in_progress", "evidence": "plan.md revision 2"}
+{"seq": 7, "at": "2026-12-15T06:41:59+00:00", "actor": "main-agent", "node": "U", "from": "in_progress", "to": "reviewing", "evidence": "reviews/impl-round-1.md, reviews/impl-round-2.md"}

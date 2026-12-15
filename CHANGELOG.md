@@ -33,6 +33,22 @@ after `v0.3.0`.
 
 ### Changed
 
+- The orchestrator decides model and effort, and a faithful relay of a user
+  decision counts (Issue #123; DL-057, D-038; pack behavior). R-DEL-2: the
+  orchestrator may raise or lower the model, the effort or both, down to
+  each floor that applies, and tells the user without waiting; a started
+  session asks the session that started it, not the user. R-AUTH-1: a user
+  decision that the orchestrator relays in its own message, with the exact
+  words, the question with its options and the date, counts in the started
+  session without a second confirmation. Exceptions: the confirmation of an
+  irreversible deletion, the confirmation before a new session starts, a
+  decision that loosens a floor and a decision that
+  `reviewer-acceptance.md` asks for. The "Relayed answers" bullet of
+  R-DEL-2 is gone; what protects the floors stays in "Own reading and
+  order". This loosens project tightenings (D-038 lists the cards); the
+  floors, an escalated setting, the read-back of each dispatch, the floor
+  check of the main session and the confirmation of `dev-retro` do not
+  change. Words of the user: Issue #123, "User decisions (quoted)".
 - The complete Merge Review of a fix-only head can reuse evidence through
   form `fix-delta` (Issue #134; DL-054, D-035; pack behavior). Apart from
   Issue #68 E2, partial reuse of evidence in the Merge Review is allowed

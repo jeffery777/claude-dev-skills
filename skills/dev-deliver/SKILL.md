@@ -91,7 +91,7 @@ Repeat until the objective is complete or a stop condition holds (R-AUTH-5):
    | implement, docs | `dev-implementer` | `light`: role `implement-reduced`, or role `implement` for a cross-module or unclear slice; `standard`: role `implement`, or role `implement-reduced` for a mechanical, clearly bounded slice in one module; `strict`: role `implement`; role `implement` whenever the R-DEL-2 floor applies |
    | review (routine) | `dev-reviewer` | role `review-routine`; `light`: role `review-routine-light` unless an escalation trigger in `dev-review` applies |
    | review (deep) | `dev-reviewer` | role `review-deep` |
-   | review (security) | `dev-security-reviewer` | role `review-security`; a higher effort only when the user asks |
+   | review (security) | `dev-security-reviewer` | role `review-security` |
    | commit / push scan, and the merge readiness scan (R-REV-9) | `dev-security-reviewer` | role `scan` |
 
    The table names a role of `skills/dev-core/model-config.json` for each

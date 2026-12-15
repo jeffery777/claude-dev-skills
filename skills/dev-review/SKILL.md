@@ -22,7 +22,7 @@ Review stays read-only unless the user asks for fixes (R-REV-1).
 | --- | --- | --- |
 | routine | low or medium risk | `dev-reviewer`, role `review-routine`; at the `light` tier, role `review-routine-light` unless an escalation trigger below applies |
 | deep | high or unknown risk, cross-module contracts, packaging, migrations, integrations (R-REV-6) | `dev-reviewer`, role `review-deep` |
-| security | trust boundaries, auth, permissions, sensitive data, dependencies, installers (R-REV-7) | `dev-security-reviewer`, role `review-security` (a higher effort only when the user asks, R-DEL-2) |
+| security | trust boundaries, auth, permissions, sensitive data, dependencies, installers (R-REV-7) | `dev-security-reviewer`, role `review-security` |
 | commit / push scan | before every commit and every push, and at merge readiness, at any tier (R-REV-9) | `dev-security-reviewer`, role `scan` |
 
 Escalation triggers for `light` routine review (Issue #73, C4). Decide them
@@ -99,7 +99,7 @@ secret or private identifier they report (R-REV-8).
    `gitnexus detect-changes` to map the hunks to affected symbols and flows,
    and label it advisory (CB-3).
 3. Dispatch the reviewer subagent with a brief (R-DEL-1). Pass the model
-   and the effort of the mode table in the dispatch call; the values of
+   and the effort in the dispatch call; the values of
    that call are the expected values of the read-back (R-DEL-2). Give the target, the
    context paths, the mode, and the output format in
    `${CLAUDE_SKILL_DIR}/references/review-report.md`. Never review your own

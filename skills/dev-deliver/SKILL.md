@@ -112,7 +112,8 @@ Repeat until the objective is complete or a stop condition holds (R-AUTH-5):
    for work under the R-DEL-2 floor, the floor check of R-DEL-2 applies
    (`dev-core`). For every subagent dispatch, read the setting back as
    R-DEL-2 says before you use the receipt; a result that does not pass
-   stops the node there, and you ask the user without a re-run (R-DEL-2).
+   stops the node there, and R-DEL-2 says whether you dispatch it once
+   more or ask the user.
    Before you end a turn while a background dispatch that you need has not
    sent its task notification, arm one check-in and start the last message
    with the wait line, as the read-back gate of R-DEL-2 says (Issue #135).

@@ -33,6 +33,20 @@ after `v0.3.0`.
 
 ### Changed
 
+- Causes of rule growth that no requirement asks for are removed (Issue #148;
+  DL-058, D-039; pack behavior). R-REV-4: a wording edge of this pack that
+  no realistic agent or host error reaches is residual risk, never for a
+  finding of a security review or scan, and the user is asked only for a
+  `gap`. R-RIG-3: a stop, check, script or record
+  field needs a requirement or a Core safety obligation as its source, also
+  when it fixes a finding. R-RIG-4 states when to stop improving. When the
+  read-back of a review, scan or explore does not pass, the main agent
+  dispatches it once more without a question; a result that does not pass
+  still never counts, and a dispatch that can write still stops at once.
+  `dev-plan` step 6 no longer asks for the quote of a user decision in every
+  record. R-AUTH-1: a relay may hold words that the user gave without a
+  question. `deltas.md` has the type `loosen`. The security reviews, the
+  scans and the floors do not change.
 - The orchestrator decides model and effort, and a faithful relay of a user
   decision counts (Issue #123; DL-057, D-038; pack behavior). R-DEL-2: the
   orchestrator may raise or lower the model, the effort or both, down to

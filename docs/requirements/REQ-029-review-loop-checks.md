@@ -57,6 +57,9 @@ sources:
   - type: chat
     locator: "Claude Code session 2026-11-05 (orchestrator session, relayed to the Issue #101 session), user answer to the card of `.dev/issue-101/cards-15.md` (SHA-256 fd717b67…2922): card I101-U3B-C1 (a), one bounded fix of the dispositions, a narrow confirmation, then the U3b commit, the push and the PR"
     quote: "U3B-C1 a"
+  - type: chat
+    locator: "Claude Code session 2026-12-16 (orchestrator session, relayed to the Issue #148 session), user answer to card I148-C1 (`.dev/issue-148/cards-1.md`), question: whether the user agrees with items A to F (all / all but named items / none); items B to F agreed; for this requirement item D"
+    quote: "B~F同意，但A是只對本專案有效？還是對本專案的技能部署之後使用技能的專案也有效？"
 non_goals:
   - The review roles, floors and efforts do not change, and adversarial review stays as it is (Issue #101 body, Scope, Out).
   - No new script and no configuration (card I101-C2 (a); Issue #101 body, Where the setting lives, first choice).
@@ -81,8 +84,11 @@ Issue #101 body, Problem). This requirement covers two of them.
    command on the index before a commit. Co-change rules: each write node
    and each fix round that changes a requirement file adds its own
    `log.md` row, which the reviewer checks by reading
-   the node's diff or the fix diff; a recorded user decision is quoted in every record that lists
-   the decisions of the change, checked by reading. The commands are rule
+   the node's diff or the fix diff. The second co-change rule (a quote of
+   each user decision in every record that lists the decisions of the
+   change) is gone since Issue #148 (card I148-C1, item D): the quote goes
+   into the `sources` of each requirement that the decision changes, or into
+   the plan. The commands are rule
    text, with no script (card I101-C2 (a)); only the commands of the
    search list and co-change rule 1 remain (card I101-R2-C1 (a)). They run
    before a commit and in the Merge Review, and their values are checked
@@ -155,10 +161,9 @@ Issue #101 body, Problem). This requirement covers two of them.
   the objective's own record folder) and its limit; the co-change rules,
   rule 1 (each write node and each fix round adds its own row, and the
   reviewer checks this by reading) with its two `git diff --cached` forms,
-  its check of the `+|` and `-|` lines of `log.md` and its limit, rule 2 by
-  reading; the results: a
+  its check of the `+|` and `-|` lines of `log.md` and its limit; the results: a
   check that did not run stops the dependent work (R-AUTH-5), and a wrong
-  or missing row, quote or log line is at least a `NIT`, a `SHOULD-FIX`
+  or missing row or log line is at least a `NIT`, a `SHOULD-FIX`
   when it leaves a place that the change made false without a disposition
   (R-REV-3).
 - `skills/dev-deliver/SKILL.md` step 7: for a commit at `standard` and
@@ -253,9 +258,8 @@ Issue #101 body, Problem). This requirement covers two of them.
   sentence without a source or a mark goes to residual risk and that a false
   one is a finding.
 - `skills/dev-plan/references/requirements-wiki.md` says "In a REQ file, the
-  quotes are the originals and live only in `sources`", because co-change
-  rule 2 also puts quotes into other records (finding DR2-14 of
-  `.dev/issue-101/reviews/design-round-2.md`).
+  quotes are the originals and live only in `sources`", and names the one
+  place of the quote of a user decision (Issue #148).
 - `tests/test_review_loop_rules.py` pins that R-EVD-3 is defined once in
   `skills/dev-core/SKILL.md`, the Never commit sentence of R-AUTH-7, the word-for-word
   sentences in `task-brief.md`, `agents/dev-implementer.md` and

@@ -162,6 +162,8 @@ text that their copies lacked (FU-016, card PR2-C1 (a)).
     persistent state must trace to a requirement (`REQ-…`) and state the
     protection it alone provides. Anything else is a `SCOPE-CREEP` finding
     (R-RIG-3)."
+    Issue #148 (DL-058) changed the first sentence in `dev-core` and in this
+    copy alike; the quote above is the text of PR-2.
   - The title and the Need of this requirement name the FU-016 rule text;
     the REQ-024 line of `docs/requirements/index.md` has the same title
     (card PR2-C1 (a)).

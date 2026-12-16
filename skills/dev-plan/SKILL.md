@@ -173,17 +173,12 @@ the floor check of R-DEL-2 applies (`dev-core`).
         Limit: the commands see one row for the whole commit, so a second
         change of one requirement file in one commit without its own row
         is found only by reading.
-     2. Each user decision that a write node records is quoted, in the
-        same node, in every record of the project that lists the decisions
-        of the change. The plan names those records. The reviewer checks
-        this by reading, not by a command. A confidential quote follows
-        `${CLAUDE_SKILL_DIR}/references/requirements-wiki.md`.
    - Results and severity. A check that did not run (a value that fails
      the value rule, a wrong working directory, an exit code other than
      the ones above) is a required verification that did not run: the
      dependent work stops (R-AUTH-5). A row whose count or
-     file is wrong, a file with hits but no row, a missing co-change row
-     or quote, or a `-|` log line is a finding: at least `NIT` (a false
+     file is wrong, a file with hits but no row, a missing co-change
+     row, or a `-|` log line is a finding: at least `NIT` (a false
      record), and `SHOULD-FIX` when it leaves a place that the change made
      false without a disposition (R-REV-3).
 7. **Write the task graph** (standard and strict tiers; R-RIG-1). Create

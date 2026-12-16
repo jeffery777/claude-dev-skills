@@ -110,9 +110,17 @@ class Decisions(unittest.TestCase):
     def test_r_rev_4_order(self):
         text = rule(read(*CORE), "R-REV-4")
         order = [text.index(words) for words in ("is it in the threat model", "does a requirement cover it",
-                                                 "only then fix, and prefer deletion")]
+                                                 "only then fix, inside the requirements, and prefer deletion")]
         self.assertEqual(order, sorted(order))
         self.assertIn("This order does not lower a Core blocker", text)
+
+    def test_r_rev_4_residual_risk_test(self):  # Issue #148
+        text = rule(read(*CORE), "R-REV-4")
+        self.assertIn("For the gates, checks and texts of this pack, agent or host errors and program or config-parsing "
+                      "bugs are in; deliberate runtime tampering, and a wording edge that no realistic agent or host "
+                      "error reaches, are out: record them as `Rejected` (residual risk).", text)
+        self.assertIn("The wording test never applies to a finding of a security review or scan.", text)
+        self.assertIn("ask the user only for a `gap` (`REQ-GAP`)", text)
 
     def test_accepted_residual_risk(self):
         self.assertIn("A residual risk that the user has accepted is not raised again in later PRs of the same work",

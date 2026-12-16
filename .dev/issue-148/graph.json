@@ -1,0 +1,88 @@
+{
+  "schema": "claude-dev-graph/v1",
+  "objective": {
+    "id": "issue-148",
+    "title": "Remove causes of rule growth that no requirement asks for",
+    "rigor": "strict",
+    "requirements": [
+      "REQ-003",
+      "REQ-009",
+      "REQ-012",
+      "REQ-018",
+      "REQ-029"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "DR",
+      "title": "Design review (deep and security)",
+      "kind": "review",
+      "requirements": [],
+      "depends_on": [],
+      "owns": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "done",
+      "dod": [
+        "deep and security design reviews read back and counted; findings have dispositions"
+      ],
+      "verify": []
+    },
+    {
+      "id": "U",
+      "title": "Rule text, records and tests",
+      "kind": "implement",
+      "requirements": [
+        "REQ-003",
+        "REQ-009",
+        "REQ-012",
+        "REQ-018",
+        "REQ-029"
+      ],
+      "depends_on": [
+        {
+          "node": "DR",
+          "consumes": "reviewed design"
+        }
+      ],
+      "owns": [
+        "skills/**",
+        "agents/dev-implementer.md",
+        "tests/**",
+        "docs/**",
+        "CHANGELOG.md",
+        ".dev/issue-148/**",
+        ".dev/followups.md"
+      ],
+      "risk": "high",
+      "review": "security",
+      "status": "done",
+      "dod": [
+        "acceptance items of Issue #148 are met; the Markdown of skills/ and agents/ is smaller than at the base; the user's answer to the card is applied"
+      ],
+      "verify": [
+        "bash scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "G",
+      "title": "Implementation review, scans and gate",
+      "kind": "gate",
+      "requirements": [],
+      "depends_on": [
+        {
+          "node": "U",
+          "consumes": "candidate diff"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "planned",
+      "dod": [
+        "implementation reviews (deep and security) and the R-REV-9 scans count and pass"
+      ],
+      "verify": []
+    }
+  ]
+}

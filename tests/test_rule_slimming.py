@@ -30,11 +30,18 @@ def rule(text, rule_id):
 class Moved(unittest.TestCase):
     def test_rule_points_to_each_reference(self):
         core = read(*CORE)
-        for name in ("readback-gate.md", "push-scan.md"):
+        for name in ("readback-gate.md", "push-scan.md", "pack-maintenance.md"):
             self.assertIn(f"`${{CLAUDE_SKILL_DIR}}/../dev-core/references/{name}`", core)
             self.assertTrue(os.path.isfile(os.path.join(ROOT, "skills", "dev-core", "references", name)))
         self.assertIn(f"Before a read-back, read `${{CLAUDE_SKILL_DIR}}/../dev-core/references/readback-gate.md` in full", core)
         self.assertIn("references/push-scan.md`. Read that file in full first", core)
+
+    def test_candidate_fields_are_in_the_review_report_only(self):  # Issue #146
+        fields = "Each candidate gives: the suggested level"
+        self.assertNotIn(fields, read(*CORE))
+        self.assertIn(fields, read("skills", "dev-review", "references", "review-report.md"))
+        self.assertIn("read the section \"Lesson candidates (R-VER-5)\" of "
+                      "`${CLAUDE_SKILL_DIR}/../dev-core/../dev-review/references/review-report.md`", read(*CORE))
 
     def test_rule_keeps_the_read_back_command(self):
         # Issue #128 (DL-052): the call passes the floor of the mode of the dispatch.

@@ -1,0 +1,85 @@
+{
+  "schema": "claude-dev-graph/v1",
+  "objective": {
+    "id": "issue-146",
+    "title": "Move low-frequency dev-core text to references, word for word",
+    "rigor": "strict",
+    "requirements": [
+      "REQ-018",
+      "REQ-022",
+      "REQ-025",
+      "REQ-032"
+    ]
+  },
+  "nodes": [
+    {
+      "owns": [],
+      "verify": [],
+      "risk": "high",
+      "status": "done",
+      "requirements": [],
+      "depends_on": [],
+      "id": "DR",
+      "title": "Design review (deep and security)",
+      "kind": "review",
+      "review": "deep",
+      "dod": [
+        "deep and security design reviews read back and counted; findings have dispositions"
+      ]
+    },
+    {
+      "owns": [
+        "skills/**",
+        "tests/**",
+        "docs/**",
+        "CHANGELOG.md",
+        ".dev/issue-146/**",
+        ".dev/followups.md"
+      ],
+      "verify": [
+        "bash scripts/validate.sh"
+      ],
+      "risk": "high",
+      "status": "reviewing",
+      "requirements": [
+        "REQ-018",
+        "REQ-022",
+        "REQ-025",
+        "REQ-032"
+      ],
+      "depends_on": [
+        {
+          "node": "DR",
+          "consumes": "reviewed design"
+        }
+      ],
+      "id": "U",
+      "title": "Moves, records and tests",
+      "kind": "implement",
+      "review": "security",
+      "dod": [
+        "acceptance items of Issue #146 are met; every old sentence is present apart from the reviewed list"
+      ]
+    },
+    {
+      "owns": [],
+      "verify": [],
+      "risk": "high",
+      "status": "planned",
+      "requirements": [],
+      "depends_on": [
+        {
+          "node": "U",
+          "consumes": "candidate diff"
+        }
+      ],
+      "id": "G",
+      "title": "Implementation review, scans and gate",
+      "kind": "gate",
+      "review": "deep",
+      "dod": [
+        "implementation reviews (deep and security) and the R-REV-9 scans count and pass"
+      ]
+    }
+  ]
+}

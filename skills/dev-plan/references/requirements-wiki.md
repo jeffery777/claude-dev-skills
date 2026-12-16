@@ -57,7 +57,10 @@ Locator examples:
 - `JIRA PROJ-881 v3`
 
 In a REQ file, the quotes are the originals and live only in `sources`. Your
-own summary goes in the `Need` section. Never merge the two.
+own summary goes in the `Need` section. Never merge the two. The quote of a
+user decision goes into the `sources` of each requirement that it changes, or
+into the plan when it changes none. Other records name the card or the
+requirement, unless a rule asks them for the quote.
 
 ## Relations and views
 

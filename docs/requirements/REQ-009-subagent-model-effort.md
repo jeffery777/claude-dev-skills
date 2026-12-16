@@ -237,6 +237,9 @@ sources:
   - type: chat
     locator: "Claude Code orchestrator session 2026-12-10 (merge side of PR #133), the user's answer to the card on finding MR133B-01, relayed to the REQ-009 re-test session (option a: the records of reviews and scans of PR heads move to a PR comment; findings MR133B-02 and MRS133B-01 are fixed in the same commit, so the re-test group calls the confirmation of the headless round on the updated version an inference)"
     quote: "選 (a)"
+  - type: chat
+    locator: "Claude Code session 2026-12-16 (orchestrator session, relayed to the Issue #148 session), user answer to card I148-C1 (`.dev/issue-148/cards-1.md`), question: whether the user agrees with items A to F (all / all but named items / none); items B to F agreed; for this requirement items C and E"
+    quote: "B~F同意，但A是只對本專案有效？還是對本專案的技能部署之後使用技能的專案也有效？"
 non_goals:
   - A routing engine or a full model x effort matrix
   - "`fable` in the escalation order before an evaluation (D-007 rule 4; FU-018 card 2 (c): evaluation deferred). Note (Issue #96 PR-2): no longer a non-goal; by card I96-C9 (a) with Fable at tier 4, `fable` meets the floors and is on the escalation ladder without an evaluation, and Issue #96 supersedes FU-020 (D-029, DL-045)"
@@ -460,6 +463,12 @@ Issue #123 (D-038, DL-057): the orchestrator decides model and effort, and a fai
 - A user decision that the orchestrator relays faithfully (the exact words, the question with its options, the date) counts in the started session without a second confirmation, for decisions in general; the record gives the quote, the question and the date as a relay. R-AUTH-1 gives the conditions and the exceptions.
 - No request, agreement, relay or confirmation goes below a floor or lowers an escalated setting.
 - The floors, the read-back of each dispatch, the floor check of the main session and the confirmation before a new session starts do not change.
+
+Issue #148 (D-039, DL-058; card I148-C1, items C and E). This item overrides the items above where they differ.
+
+- When the read-back of a finished review, scan or explore does not pass, its agent has no Edit or Write tool and the state read back after it shows no change, the main agent dispatches the same brief once more without a question and tells the user. A second failure, every other case, and a cause that a redo cannot change stop for the user, or end a headless run. A dispatch that can write still stops at the first failure.
+- A result whose read-back does not pass still never counts, and the findings of its report stay open.
+- A relay may hold words that the user gave without a question; the message then says so.
 
 ## Notes
 

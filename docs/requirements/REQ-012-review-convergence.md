@@ -54,6 +54,9 @@ sources:
   - type: chat
     locator: "Claude Code session 2026-12-12 (orchestrator relay to the Issue #137 session), user answers to cards I137-C4 and I137-C5 after design review round 3 (`.dev/issue-137/cards-1.md`)"
     quote: "C4 a、C5 a"
+  - type: chat
+    locator: "Claude Code session 2026-12-16 (orchestrator session, relayed to the Issue #148 session), user answer to card I148-C1, item A (`.dev/issue-148/cards-1.md`), question: whether A is adopted with the scope of the card (agreed / not adopted); before the question the orchestrator explained that the wording test applies only to the gates, checks and texts of this pack, and that asking only for a `gap` applies to every project that uses the pack"
+    quote: "A 同意"
 non_goals:
   - D-009 to D-012, the context-cost sentence, CHANGELOG, core-feedback and cleanups (PR-C)
   - Changes to engineering-workflow-core, codex-dev-skills or grok-build-dev-skills
@@ -111,6 +114,13 @@ Review records never create a new head.
   commit, the file and the line; the case of PR #133 (MR133B-01) and the
   case of PR #136 (MR136-01) stop in the tests. Its exit 0 is no evidence
   that R-EXH-3 was kept.
+- Issue #148 (D-039, DL-058; card I148-C1, item A): in R-REV-4, a wording
+  edge of the gates, checks and texts of this pack that no realistic agent or
+  host error reaches is residual risk (`Rejected`), never for a finding of a
+  security review or scan; the user is asked only for a `gap`, and nothing is
+  added for any other item that no requirement covers; the Core blocker
+  sentence stays. The order of fixes and the scope of a re-review are a
+  pointer to Core `review-findings`.
 - `dev-review` and `dev-gate` apply these rules.
 - `docs/design-proposal.md` records D-013 in zh and EN with a Core-feedback
   note.

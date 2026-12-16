@@ -1175,10 +1175,23 @@ D-009 到 D-016 是同一天的決定。D-015 由 PR #5（Issue #4）記錄；D-
   3. `readback-gate.md`（C）：審查、掃描或探索的讀回沒有通過時，不問使用者先重派一次。會寫入的派工維持第一次就停。沒有通過的結果仍不算數。
   4. `dev-plan` 第 6 步（D）：刪除第二條 co-change 規則；決定的原話放在它改到的需求的 `sources`，或放在計畫。
   5. R-AUTH-1（E）：轉述也可以是使用者主動說的話。
-  6. FU-067 排在 Issue #146 之後（F）；它記錄的已知缺陷在那之前仍在。
+  6. FU-067 排在 Issue #146 之後（F）；它記錄的已知缺陷在那之前仍在。（註記：D-040 改了這個順序。）
   7. 不需要使用者決定的部分：R-RIG-4 寫出 Core 的停止規則；`deltas.md` 加類型 `loosen`，DL-049 與 DL-057 改用它。
 - 與 Core 的差異：DL-058（`loosen`）；沒有放寬 Core。
 - 殘餘風險：寫變更的主代理自己判斷文字邊角；重派最多多花一次審查的費用；headless 執行沒有實測（FU-056）。
+- Core 回饋：否。
+
+### D-040 `dev-core` 一次讀得完：只搬三段文字（Issue #146）（已決定，2026-12-16）
+
+- 來源：GitHub Issue #146。使用者原話在 REQ-032 的 `sources`；2026-12-16 的回答由 orchestrator session 轉述。
+- 問題：一次預設讀取讀不到 `skills/dev-core/SKILL.md` 的結尾（FU-058）。
+- 決定：
+  1. 逐字搬出 R-DEL-2 的測試主機那一條和 CB-7 的封閉清單句子，放到 `references/pack-maintenance.md`；改 pack 檔案之前要讀它。
+  2. R-VER-5 中教訓候選的欄位與限制只留在 `dev-review` 的 `review-report.md`，那裡原本就有同樣的文字。
+  3. 轉述、其他設定、啟動 session 與升級的文字不搬。設計審查發現，其中幾段在後續回合可能讀不到。
+  4. 順序改為：本 Issue、發布、在實際專案試用。FU-067 等試用有結果再做，取代 D-039 第 6 項；提問時已告訴使用者 FU-067 會延後、已知缺陷會多留一陣子，觸發條件的寫法是 orchestrator session 的解讀。刪減或放寬規則也等實際使用的結果。
+- 與 Core 的差異：DL-059（`compress`）；沒有規則改變。
+- 殘餘風險：讀取餘裕小（推論），之後加字可能又讀不完，沒有檢查會發現；FU-067 記錄的已知缺陷會多留一段時間；第 2 項的文字在後續回合可能要先允許讀取，或重新呼叫技能（CB-7）。
 - Core 回饋：否。
 
 ---
@@ -5140,10 +5153,23 @@ Note (Issue #104, D-031): the read-back narrows to the three dispatches before a
   3. `readback-gate.md` (C): when the read-back of a review, scan or explore does not pass, one redo runs without a question. A dispatch that can write still stops at the first failure. A result that does not pass still never counts.
   4. `dev-plan` step 6 (D): the second co-change rule is deleted; the words of a decision go into the `sources` of each requirement that it changes, or into the plan.
   5. R-AUTH-1 (E): a relay may hold words that the user gave without a question.
-  6. FU-067 comes after Issue #146 (F); the known defect that it records stays until then.
+  6. FU-067 comes after Issue #146 (F); the known defect that it records stays until then. (Note: D-040 changes this order.)
   7. Parts that need no decision of the user: R-RIG-4 states the stop rule of Core; `deltas.md` gets the type `loosen`, and DL-049 and DL-057 use it.
 - Difference from Core: DL-058 (`loosen`); no Core obligation is relaxed.
 - Residual risk: the main agent that wrote a change judges a wording edge itself; a redo costs at most one more review; headless runs are not tested (FU-056).
+- Core feedback: no.
+
+### D-040 `dev-core` fits one read: only three passages move (Issue #146) (decided, 2026-12-16)
+
+- Origin: GitHub Issue #146. The user's words are in the `sources` of REQ-032; the orchestrator session relayed the answer of 2026-12-16.
+- Problem: one default read does not return the end of `skills/dev-core/SKILL.md` (FU-058).
+- Decisions:
+  1. The tested-host bullet of R-DEL-2 and the closed-world sentences of CB-7 move word for word to `references/pack-maintenance.md`, which is read before a change of a pack file.
+  2. The fields and limits of a lesson candidate (R-VER-5) stay only in `review-report.md` of `dev-review`, which had the same text already.
+  3. The text on relays, other settings, started sessions and escalation does not move. The design review found that a later turn may not be able to read some of these passages.
+  4. The order is now: this Issue, a release, a trial in a real project. FU-067 waits for results of the trial; this replaces item 6 of D-039. The question told the user that FU-067 comes later and that the known defect stays longer; the wording of the trigger is the reading of the orchestrator session. Deleting or loosening a rule also waits for results of real use.
+- Difference from Core: DL-059 (`compress`); no rule changes.
+- Residual risk: the margin of the read is small (inference), so text that is added later can exceed it again, and no check finds that; the known defect that FU-067 records stays longer; in a later turn, the text of item 2 can need an approved read or a new skill call first (CB-7).
 - Core feedback: no.
 
 </details>

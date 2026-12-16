@@ -1,0 +1,6 @@
+{"seq": 1, "at": "2026-12-16T05:40:00+00:00", "actor": "main-agent", "node": "DR", "from": "ready", "to": "in_progress", "evidence": "dispatch of both design reviews"}
+{"seq": 2, "at": "2026-12-16T05:40:00+00:00", "actor": "main-agent", "node": "DR", "from": "in_progress", "to": "reviewing", "evidence": "reviews/design-round-1.md"}
+{"seq": 3, "at": "2026-12-16T05:40:01+00:00", "actor": "main-agent", "node": "DR", "from": "reviewing", "to": "done", "evidence": "reviews/design-round-1.md; scope reduced to M5 to M7, plan.md revision 2"}
+{"seq": 4, "at": "2026-12-16T05:40:01+00:00", "actor": "main-agent", "node": "U", "from": "planned", "to": "ready", "evidence": "plan.md revision 2"}
+{"seq": 5, "at": "2026-12-16T05:40:01+00:00", "actor": "main-agent", "node": "U", "from": "ready", "to": "in_progress", "evidence": "plan.md revision 2"}
+{"seq": 6, "at": "2026-12-16T05:40:01+00:00", "actor": "main-agent", "node": "U", "from": "in_progress", "to": "reviewing", "evidence": "bash scripts/validate.sh: all checks passed; plan.md, section Results"}

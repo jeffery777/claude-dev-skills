@@ -33,6 +33,13 @@ after `v0.3.0`.
 
 ### Changed
 
+- One default read returns the whole of `skills/dev-core/SKILL.md` again
+  (Issue #146; DL-059, D-040, REQ-032; no rule changes). Text for maintainers
+  of this pack (the tested-host bullet of R-DEL-2 and the closed-world
+  sentences of CB-7) moved word for word to the new
+  `skills/dev-core/references/pack-maintenance.md`. The fields and limits of
+  a lesson candidate (R-VER-5) are only in
+  `skills/dev-review/references/review-report.md`, which had them already.
 - Causes of rule growth that no requirement asks for are removed (Issue #148;
   DL-058, D-039; pack behavior). R-REV-4: a wording edge of this pack that
   no realistic agent or host error reaches is residual risk, never for a

@@ -12,11 +12,67 @@ tag. The GitHub Release notes of `v0.1.0` are its whole section; from the
 next release on, the notes summarize the section and link to it (REQ-031).
 The next change adds an `[Unreleased]` section above the newest release.
 
-## [Unreleased]
+## [0.4.0] - 2026-12-16
 
-Follows `engineering-workflow-core` v0.5.0, the pin in
-`vendor/engineering-workflow-core.lock.json`; the pin did not change
-after `v0.3.0`.
+The fourth tagged release (tag `v0.4.0`). It follows
+`engineering-workflow-core` v0.5.0, the pin in
+`vendor/engineering-workflow-core.lock.json`. The pin did not change
+after `v0.3.0`. Where two entries differ, the entry of the later merged
+change supersedes the earlier one. Known limits:
+
+- The plugin manifests set no `version` (REQ-030). In Claude Code, an
+  install that does not pin a tag or branch follows the commits of
+  `main` and gets the latest `main` at its next update (official Claude
+  Code plugin docs). The tag `v0.4.0` marks a reviewed snapshot.
+- In Cowork, Check for Updates updates the marketplace but does not
+  switch an installed plugin (inference from maintainer runs; FU-069
+  item 5). The known way to get a new commit in Cowork is Check for
+  Updates, then an uninstall and an install of `dev-skills` from the
+  same marketplace (README; REQ-030). Not verified in Cowork (FU-069
+  items 1 to 4): a Cowork session in the cloud, a required review or
+  scan, whether pack reads prompt, and `dev-retro`. The read-back of
+  each subagent dispatch (DL-052) is not verified in Cowork either.
+- An install that has not been updated since Issue #120 keeps the
+  older `dev-retro` text, which counts a fix of this pack as released
+  when it is merged to `main`. The REQ-026 Notes give a measure for
+  such sessions, with the user as owner.
+- No read-back gate for a started session (FU-067). The main agent
+  reads back every subagent dispatch (DL-052), but this pack has no
+  read-back gate yet for the model and effort of a session that the
+  main agent starts. That part may not conform to the pinned Core
+  v0.5.0 (inference). Since Issue #123 the orchestrator can also lower
+  the setting of a started session, down to each floor that applies,
+  without a question to the user. Only the started session's own floor
+  check applies, and it covers only work under the floor; the main
+  agent tells the user before such a session starts. The maintainer
+  keeps this known defect until FU-067 is done (card I128-C3 (a)), and
+  FU-067 now waits for the results of a trial in a real project
+  (D-040). This is not an acceptance by the users of other projects.
+- A read-back gives the model and effort that the host records, not
+  the effective setting, which stays `unknown` (R-DEL-2). For a session
+  that the main agent starts, the value can be the requested value.
+- A started session cannot verify the words of the user that the
+  orchestrator relays. A later check does not repair a merge, a push or
+  a post that a wrong relay caused (D-038, residual risk 1).
+- The form `fix-delta` of the Merge Review works only where the pack
+  lies inside the repository of the change. Elsewhere only E2 and form
+  `full` stay; `v0.3.0` still allowed other partial reuse of review
+  evidence there (DL-054; FU-071).
+- R-REV-9 push step 4b does not find every record and covers only
+  branches with a GitHub profile. It can also stop a push for lines that
+  are no record, and no approval lets that push continue (D-037). It
+  sends the branch name and the repository name of the profile to the
+  GitHub API before the scan of the push, also when the push goes to
+  another host. The maintainer accepted the risk of this transfer for
+  this repository (card I137-C5 (a); D-037); this is not an acceptance
+  by the users of other projects.
+- In a later turn, the read of a pack reference can need an approval or
+  a new skill call; a denied read stops the work (CB-7).
+- The wait rule (Issues #135 and #140) was tested on one desktop host
+  version, before the shorter intervals of Issue #140 (REQ-017).
+- The reviewer agents keep Bash, so their read-only use rests on their
+  instructions, in Claude Code and in Cowork. Runtime enforcement of
+  their tool lists is not tested (FU-004).
 
 ### Added
 
@@ -33,6 +89,15 @@ after `v0.3.0`.
 
 ### Changed
 
+- Release `0.4.0` (Issue #151). The `[Unreleased]` section becomes this
+  section. Two record texts of Issue #146 are corrected (C1-A01 in D-040,
+  C1-A02 in `.dev/issue-146/plan.md`). `.dev/issue-151/` holds the plan,
+  the reviews and the release notes. No rule changes. Issue #146 also
+  fixes a defect with a security effect: in `v0.1.0` to `v0.3.0`, one
+  default read of `skills/dev-core/SKILL.md` misses the end of the file,
+  which holds CB-1 to CB-7 (inference from the file sizes;
+  `.dev/issue-146/plan.md`). Update an install of these versions. No
+  reported vulnerability is fixed.
 - One default read returns the whole of `skills/dev-core/SKILL.md` again
   (Issue #146; DL-059, D-040, REQ-032; no rule changes). Text for maintainers
   of this pack (the tested-host bullet of R-DEL-2 and the closed-world

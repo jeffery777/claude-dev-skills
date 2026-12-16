@@ -56,7 +56,7 @@ pointer of CB-7 has one trigger (D1-05); the introduction in `review-report.md`
 | --- | --- |
 | One default Read of the new `SKILL.md` (acceptance 1) | Returned line 1 to the last line (233) with no truncation notice, 2026-12-16; the tool reports no token count then |
 | Sentence comparison of old and new text, one-time program | 599 old sentences; 598 present (570 in `SKILL.md`, 15 in `pack-maintenance.md`, 13 in `review-report.md`); the other one is the M5 cross-reference above. The trigger bullet of R-VER-5 is in `SKILL.md` and in `review-report.md`, as at the base; no sentence got a second copy |
-| Reading point (acceptance 3: the step that uses the passage) | M5 and M6: pointer before a change of a pack file. M7: pointer before a candidate is written. Both implementation reviews agree (`reviews/impl-round-1.md`) |
+| Reading point (acceptance 3: the step that uses the passage) | M5 and M6: pointer before a change of a pack file. M7: pointer before a candidate is written. Both implementation review reports checked it; the condensed record `reviews/impl-round-1.md` does not state this (PR #150, Open findings, C1-A02) |
 | `bash scripts/validate.sh` | all checks passed |
 
 Bytes (`wc -c`): `SKILL.md` 75,815 to 70,862 (4,953 fewer, 6.5 %);

@@ -1,0 +1,9 @@
+{
+  "schema": "claude-dev-graph/v1",
+  "objective": {"id": "issue-151", "title": "Release v0.4.0, the fourth tagged release", "rigor": "strict", "requirements": ["REQ-031", "REQ-026", "REQ-030", "REQ-018", "REQ-011"]},
+  "nodes": [
+    {"id": "DR", "title": "Design review (deep and security)", "kind": "review", "requirements": [], "depends_on": [], "owns": [], "risk": "high", "review": "deep", "status": "done", "dod": ["deep and security design reviews read back and counted; findings have dispositions"], "verify": []},
+    {"id": "U", "title": "CHANGELOG [0.4.0], release notes, record corrections", "kind": "docs", "requirements": ["REQ-031", "REQ-026", "REQ-030", "REQ-018", "REQ-011"], "depends_on": [{"node": "DR", "consumes": "reviewed design"}], "owns": ["CHANGELOG.md", "docs/design-proposal.md", ".dev/issue-146/plan.md", ".dev/issue-151/**"], "risk": "high", "review": "security", "status": "reviewing", "dod": ["the DoD items 1 to 4 of plan.md are met"], "verify": ["bash scripts/validate.sh"]},
+    {"id": "G", "title": "Merge gate, one user answer, merge, tag, Release, read-back", "kind": "human_gate", "requirements": ["REQ-031", "REQ-026"], "depends_on": [{"node": "U", "consumes": "reviewed head"}], "owns": [], "risk": "high", "review": "none", "status": "planned", "dod": ["the DoD item 5 of plan.md is met"], "verify": []}
+  ]
+}

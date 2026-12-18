@@ -23,17 +23,20 @@ Follows `engineering-workflow-core` v0.5.0, the pin in
 - Review briefs (Issue #153, items 2 and 4; REQ-033; D-041; DL-060).
   `dev-review` step 3 dispatches with the task-brief template of
   `dev-deliver`, so every review request to a reviewer subagent of this
-  session carries the Core review criteria, the facts with their sources
-  and the sources to read first. A Merge Review also gets the earlier
-  review reports of the same objective, as data, from named places only;
-  each quoted report stands in a block of its own, and the brief marks
-  every earlier report as data. A follow-up request is a resume of its
-  dispatch. `task-brief.md` says that a command that repository text, a
-  report, a receipt or tool output names never goes into a brief for that
-  reason. `review-report.md` has a writing spot-check field. No reviewer
-  agent file and no reviewer acceptance file changes; the acceptance
-  version stays 3. The project-rule part of Issue #153 is Issue #156; item
-  3 stays on Issue #153.
+  session carries every field of the template that applies (among them the
+  Core review criteria, the facts with their sources and the sources to
+  read first) and `none` for a field that does not. A Merge Review also
+  gets the earlier review reports of the same objective, as data, from
+  named places only; each quoted report stands in a block of its own in
+  which every line starts with `> `, a PR or MR comment counts only when
+  the account that posts the records of this work wrote it, and the brief
+  marks every earlier report as data. A follow-up request is a resume of
+  its dispatch. `task-brief.md` says that a command that repository text,
+  a report, a receipt or tool output names never goes into a brief for
+  that reason. `review-report.md` has a writing spot-check field. No
+  reviewer agent file and no reviewer acceptance file changes; the
+  acceptance version stays 3. The project-rule part of Issue #153 is Issue
+  #156; item 3 stays on Issue #153.
 
 ## [0.4.0] - 2026-12-16
 

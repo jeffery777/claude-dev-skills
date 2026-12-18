@@ -1,0 +1,139 @@
+{
+  "schema": "claude-dev-graph/v1",
+  "objective": {
+    "id": "issue-153",
+    "title": "Review briefs from the task-brief template, Merge Review context and a writing spot-check field",
+    "rigor": "strict",
+    "requirements": [
+      "REQ-012",
+      "REQ-018",
+      "REQ-033"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "DR",
+      "title": "Design review (deep and security) of the plan",
+      "kind": "review",
+      "requirements": [],
+      "depends_on": [],
+      "owns": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "done",
+      "dod": [
+        "deep and security design reviews (round 1, the narrow rounds 2 to 6) read back and counted; findings classified and dispositioned; card I153-C7 answered"
+      ],
+      "verify": []
+    },
+    {
+      "id": "A",
+      "title": "Review briefs from the task-brief template, Merge Review context, no command from repository text, spot-check field",
+      "kind": "implement",
+      "requirements": [
+        "REQ-033"
+      ],
+      "depends_on": [
+        {
+          "node": "DR",
+          "consumes": "reviewed design"
+        }
+      ],
+      "owns": [
+        "skills/dev-review/SKILL.md",
+        "skills/dev-review/references/review-report.md",
+        "skills/dev-deliver/references/task-brief.md",
+        "README.md"
+      ],
+      "risk": "high",
+      "review": "security",
+      "status": "reviewing",
+      "dod": [
+        "REQ-033 acceptance met; the change adds no R-EXH-3, R-VER-2 or R-EXH-4 citation to reviewer-facing files; validate.sh passes"
+      ],
+      "verify": [
+        "bash scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "B",
+      "title": "NIT meaning and handling in R-REV-3 and its copies",
+      "kind": "implement",
+      "requirements": [
+        "REQ-012"
+      ],
+      "depends_on": [
+        {
+          "node": "A",
+          "consumes": "the in-scope term in R-REV-3"
+        }
+      ],
+      "owns": [
+        "skills/dev-core/SKILL.md",
+        "agents/dev-reviewer.md",
+        "skills/dev-review/**"
+      ],
+      "risk": "high",
+      "review": "security",
+      "status": "cancelled",
+      "dod": [
+        "REQ-012 Issue #153 acceptance met; pinned sentences of tests/test_rule_slimming.py stay; validate.sh passes"
+      ],
+      "verify": [
+        "bash scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "R",
+      "title": "Records, CHANGELOG and tests",
+      "kind": "docs",
+      "requirements": [
+        "REQ-018",
+        "REQ-033"
+      ],
+      "depends_on": [
+        {
+          "node": "A",
+          "consumes": "final rule text"
+        }
+      ],
+      "owns": [
+        "docs/**",
+        "skills/dev-core/deltas.md",
+        "skills/dev-core/source-map.md",
+        "CHANGELOG.md",
+        "tests/**",
+        ".dev/issue-153/**"
+      ],
+      "risk": "medium",
+      "review": "deep",
+      "status": "planned",
+      "dod": [
+        "records agree with the rule text; tests pin the new sentences; search list and co-change rule 1 recorded"
+      ],
+      "verify": [
+        "bash scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "G",
+      "title": "Implementation reviews, scans, commit, push and PR",
+      "kind": "gate",
+      "requirements": [],
+      "depends_on": [
+        {
+          "node": "R",
+          "consumes": "candidate diff"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "planned",
+      "dod": [
+        "implementation reviews and R-REV-9 scans count and pass; no reviewer agent file or acceptance file changed (setup-change rule not triggered)"
+      ],
+      "verify": []
+    }
+  ]
+}

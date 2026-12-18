@@ -14,6 +14,7 @@
 - Completeness checks (`dev-plan` step 6, when the brief gives them): the commands run, the counts, the exit codes and the result; or `none`
 - `light` routine review at the role `review-routine-light` only (`dev-review` "Choose the mode"): triggers 1 to 3, each `holds` or `does not hold`; a missing answer counts as trigger 5
 - Writing: written per ASD-STE100 principles; full conformance not verified (R-WRT-1)
+- Writing spot-check (when a document is a review target, not in an R-REV-9 scan; R-WRT-2): the scope, the results and the limits
 
 ## Findings
 

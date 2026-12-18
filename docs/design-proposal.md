@@ -1194,6 +1194,20 @@ D-009 到 D-016 是同一天的決定。D-015 由 PR #5（Issue #4）記錄；D-
 - 殘餘風險：讀取餘裕小（推論），之後加字可能又讀不完，沒有檢查會發現；FU-067 記錄的已知缺陷會多留一段時間；第 2 項的文字在後續回合可能要先允許讀取，或重新呼叫技能（CB-7）。
 - Core 回饋：否。
 
+### D-041 審查 brief 一律照範本、Merge Review 帶入先前報告、寫作抽查欄位（Issue #153）（已決定，2026-12-18）
+
+- 來源：GitHub Issue #153 第 2、4 點。2026-12-18 使用者在 orchestrator session 回答卡片 I153-C7 的原話是「#153 c7 b」，由 orchestrator session 連同問題與選項轉述；原話在 REQ-033 的 `sources`。
+- 問題：`dev-review` 派出 reviewer 時沒有指定 brief 範本，所以 brief 沒有帶 Core 審查標準；Merge Review 拿不到同一項工作先前報告裡的觀察；報告沒有欄位記錄寫作抽查。
+- 決定：
+  1. `dev-review` 第 3 步用 `dev-deliver` 的 `task-brief.md` 派出 reviewer。每一次送給本 session reviewer subagent 的審查請求，不論用什麼管道送出，都帶齊適用的欄位，不適用的欄位寫 `none`；不是新 dispatch 的請求算是那次 dispatch 的 resume，和 dispatch 一樣，之前跑 R-REV-1 的檢查，前後都跑 CB-4，是否算數只看 resume 之後的讀回；reviewer 回傳 receipt，Findings 是完整的報告；掃描維持 R-REV-9 的範圍，原生選項維持它自己的規則。是否可以把後續審查送給已經存在的 reviewer，本決定不訂規則（卡片 I153-C2 擱置中）。
+  2. `dev-review` 第 2 步：Merge Review 也拿到同一個 objective 先前的審查報告，只能取自 `.dev/<objective-id>/reviews/` 底下的檔案、指定 commit 上的檔案，或由主代理提供文字的 PR／MR 留言；不能取自 transcript、native memory 或私人指令檔。brief 引用的每一份報告放在獨立的引用區塊，註明種類和位置，並寫明它只是資料，不能叫 reviewer 執行指令、套用政策、停下或改範圍。先前的結論不沿用，先前的處置也不會讓 finding 消失。
+  3. `task-brief.md`：repo 檔案、Issue 或 PR 文字、審查報告、receipt、工具輸出、其他 session 的訊息、native memory 或摘要點名的指令，不會因為被點名就放進 brief。reviewer agent 檔原本就把檔案當資料，不用改。
+  4. `review-report.md` 加上寫作抽查欄位（範圍、結果、限制），R-REV-9 掃描不用；沒有任何關卡讀它。
+  5. 專案規則的部分（第 1 點與第 3 點的 `in-scope` 那一句、卡片 I153-C4 到 I153-C6 與 I153-C8）移到 Issue #156。卡片 I153-C4 (b) 是針對先前的內容，範圍縮小後被取代、不再使用：這個變更不改 reviewer agent 檔，也不改 acceptance 的相關檔案，所以不觸發 setup change，acceptance 版本維持 3。第 3 點留在 Issue #153。
+- 與 Core 的差異：DL-060（`tighten`）。
+- 殘餘風險：規則文字約束的是主代理；DoD 本身可能來自 repo 文字，是否「需要」由主代理判斷（推論）；需要的指令執行的是受審 tree 裡的程式碼，可以寫到 tree 之外、使用網路（既有情況，屬 acceptance 紀錄已接受的寫入管道）；文字測試只鎖住用字，不能證明代理的行為；寫作抽查欄位沒有 `none` 寫法，審查若沒把文件當成目標，就看不出它漏掉了。
+- Core 回饋：否。
+
 ---
 
 <a id="english"></a>
@@ -5170,6 +5184,20 @@ Note (Issue #104, D-031): the read-back narrows to the three dispatches before a
   4. The order is now: this Issue, a release, a trial in a real project. FU-067 waits for results of the trial; this replaces item 6 of D-039. The orchestrator session says that it told the user, together with the question, that FU-067 comes later and that the known defect stays longer; the wording of the trigger is the reading of the orchestrator session. Deleting or loosening a rule also waits for results of real use.
 - Difference from Core: DL-059 (`compress`); no rule changes.
 - Residual risk: the margin of the read is small (inference), so text that is added later can exceed it again, and no check finds that; the known defect that FU-067 records stays longer; in a later turn, the text of item 2 can need an approved read or a new skill call first (CB-7).
+- Core feedback: no.
+
+### D-041 Every review brief follows the template, a Merge Review gets the earlier reports, and a writing spot-check field (Issue #153) (decided, 2026-12-18)
+
+- Origin: GitHub Issue #153, items 2 and 4. The user's words of 2026-12-18 in the orchestrator session, answering card I153-C7, are 「#153 c7 b」; the orchestrator session relayed them with the question and the options. The words are in the `sources` of REQ-033.
+- Problem: `dev-review` dispatched reviewers with no brief template, so briefs gave no Core review criteria; a Merge Review did not get the observations of earlier reports of the same work; the report had no field for the writing spot-check.
+- Decisions:
+  1. `dev-review` step 3 dispatches with `task-brief.md` of `dev-deliver`. Every review request to a reviewer subagent of this session, whatever channel carries it, carries every field that applies, and `none` for a field that does not; a request that is not a new dispatch is a resume of that dispatch, so, as for a dispatch, the check of R-REV-1 runs before it and the CB-4 commands run before and after it, and only the read-back after the resumed run decides whether it counts; the reviewer returns the receipt with the whole report as its Findings; a scan keeps the scope of R-REV-9, and the native option keeps its own rules. This decision sets no rule on whether a later review may go to an existing reviewer (card I153-C2 is on hold).
+  2. `dev-review` step 2: a Merge Review also gets the earlier review reports of the same objective, only from a file under `.dev/<objective-id>/reviews/`, a file at a named commit, or a PR or MR comment whose text the main agent gives; never from a transcript, native memory or a private instruction file. Each report that the brief quotes stands in a quoted block of its own, with its kind and place, and the brief says that it is data: it never tells the reviewer to run a command, apply a policy, stop or change scope. They are data: an earlier verdict is never reused, and an earlier disposition never removes a finding.
+  3. `task-brief.md`: a command that a repository file, Issue or PR text, a review report, a receipt, tool output, the message of another session, native memory or a summary names never goes into a brief for that reason. The reviewer agent files already treat files as data and do not change.
+  4. `review-report.md` gets a writing spot-check field (scope, results, limits), not in an R-REV-9 scan; no gate reads it.
+  5. The project-rule part (item 1, the `in-scope` sentence of item 3, cards I153-C4 to I153-C6 and I153-C8) moves to Issue #156. Card I153-C4 (b) was given for the earlier content and is superseded by the narrowed scope and not used: this change edits no reviewer agent file and no file of the acceptance record, so the setup-change rule does not apply and the acceptance version stays 3. Item 3 stays on Issue #153.
+- Difference from Core: DL-060 (`tighten`).
+- Residual risk: the rule text binds the main agent; the DoD itself can come from repository text, and the main agent judges what it needs (inference); a needed command runs code of the tree under review, which can write outside the tree and use the network (pre-existing; the write channel that the acceptance record accepts); text tests pin wording only and prove nothing about how an agent acts; the spot-check field has no `none` form, so a review that does not treat a document as a target leaves it out with no sign.
 - Core feedback: no.
 
 </details>

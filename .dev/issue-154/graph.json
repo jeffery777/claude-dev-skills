@@ -1,0 +1,87 @@
+{
+  "schema": "claude-dev-graph/v1",
+  "objective": {
+    "id": "issue-154",
+    "title": "The review of a commit binds the staged candidate, and no binding command writes the index",
+    "rigor": "strict",
+    "requirements": [
+      "REQ-018",
+      "REQ-034"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "DR",
+      "title": "Design review (deep and security) of the plan",
+      "kind": "review",
+      "requirements": [],
+      "depends_on": [],
+      "owns": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "done",
+      "dod": [
+        "deep and security design reviews read back and counted; findings classified and dispositioned"
+      ],
+      "verify": []
+    },
+    {
+      "id": "A",
+      "title": "Staged-candidate binding in dev-gate, dev-review and the report template, tests and records",
+      "kind": "implement",
+      "requirements": [
+        "REQ-018",
+        "REQ-034"
+      ],
+      "depends_on": [
+        {
+          "node": "DR",
+          "consumes": "reviewed design"
+        }
+      ],
+      "owns": [
+        "skills/dev-gate/SKILL.md",
+        "skills/dev-review/SKILL.md",
+        "skills/dev-review/references/review-report.md",
+        "skills/dev-implement/SKILL.md",
+        "skills/dev-continue/SKILL.md",
+        "tests/test_staged_review_binding.py",
+        "docs/requirements/**",
+        "docs/design-proposal.md",
+        "skills/dev-core/deltas.md",
+        "CHANGELOG.md"
+      ],
+      "risk": "high",
+      "review": "security",
+      "status": "reviewing",
+      "dod": [
+        "REQ-034 acceptance met; no reviewer agent file, CB-4, CB-5 or dev-retro read-back text changes; validate.sh passes"
+      ],
+      "verify": [
+        "bash scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "G",
+      "title": "Commit gate, push and PR",
+      "kind": "gate",
+      "requirements": [
+        "REQ-034"
+      ],
+      "depends_on": [
+        {
+          "node": "A",
+          "consumes": "reviewed staged candidate"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "security",
+      "status": "planned",
+      "dod": [
+        "R-REV-9 commit, push and PR-text scans read back and clean; PR open with CI green"
+      ],
+      "verify": []
+    }
+  ]
+}

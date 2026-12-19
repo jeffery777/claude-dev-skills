@@ -36,11 +36,17 @@ the floor check of R-DEL-2 applies (`dev-core`).
 1. Bind the identity: the repository, the branch, and the exact base, head
    and merge-base SHAs (`git rev-parse`, `git merge-base`). Bind the diff
    identity (`git diff --stat base...head` plus a hash of the diff), and the
-   PR number when one exists. Before a commit, bind the working tree instead:
-   HEAD, `git status --porcelain` (which lists untracked files) and a hash of
-   `git diff HEAD` with untracked files included (`git add -N` first). Also
-   bind what the R-REV-9 scan covered: for a commit, the hash of
-   `git --no-replace-objects diff --cached --no-relative --binary --no-textconv --no-ext-diff --ignore-submodules=none --submodule=short` and the author, committer and message; for a
+   PR number when one exists. Before a commit, bind the staged candidate
+   instead: HEAD, the SHA-256 of the staged diff
+   `git --no-replace-objects diff --cached --no-relative --binary --no-textconv --no-ext-diff --ignore-submodules=none --submodule=short`,
+   with the exit-status check of CB-4 (a failed or missing command makes the
+   binding `NOT_RUN`), and, apart from it and not in the commit, the
+   unstaged changes and the untracked files that
+   `git --no-optional-locks status --porcelain=v1 --untracked-files=all --ignore-submodules=none`
+   lists. The current review for the exact diff is a review of this staged
+   hash (`dev-review` step 1). No binding command writes the index or the
+   working tree. Also bind what the R-REV-9 scan covered: for a commit, the
+   same staged hash and the author, committer and message; for a
    push, the exact push command, the refs and commit range its dry-run lists, and the remote object IDs given to the scan. The scan record must show the
    same values.
 2. Collect the evidence: the review reports, verification output, the graph

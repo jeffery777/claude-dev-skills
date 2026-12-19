@@ -3,8 +3,8 @@
 ```markdown
 # Review <round> — <objective-id or target>
 
-- Target: <base>..<head> | working tree at <HEAD> (+ uncommitted)
-- Diff identity: sha256 of `git diff <base> <head> --binary` (or `git diff HEAD --binary` after `git add -N .`)
+- Target: <base>..<head>, or the staged candidate at <HEAD> (the unstaged changes and untracked files that are not in it: <paths> or none), or the working tree at <HEAD> (+ uncommitted)
+- Diff identity (the main agent fills it in from the commands that it ran, with their exit-status check; the reviewer leaves it empty): sha256 of `git --no-replace-objects diff --no-relative --binary --no-textconv --no-ext-diff --ignore-submodules=none --submodule=short <base> <head>`; for a staged candidate, sha256 of the staged diff of `dev-gate` step 1, before and after the review; for a working tree, the CB-4 values and the sha256 of `git ls-files --others --exclude-standard | git hash-object --no-filters --stdin-paths` (the blob IDs of the untracked files; it runs no filter and writes nothing; when it fails, for example on an untracked nested repository or a dangling symbolic link, this identity is `NOT_RUN` and the record says so, and nobody stages a file to get it)
 - Mode: routine | deep | security | commit / push scan
 - Form (every Merge Review record; `dev-gate` step 3): full | E2 | fix-delta; `full`: no partial reuse; `E2`: also the form of the review under it; for `fix-delta`, also the precondition result (the `FIX_DELTA` stdout line), the reason and the coverage of the reused evidence
 - Commit / push scan only (R-REV-9): sha256 of `git --no-replace-objects diff --cached --no-relative --binary --no-textconv --no-ext-diff --ignore-submodules=none --submodule=short`, or the refs and commit range the push sends and the remote object IDs given, or the PR or Issue text; the author, committer and message checked (masked)

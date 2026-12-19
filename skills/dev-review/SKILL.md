@@ -71,8 +71,22 @@ secret or private identifier they report (R-REV-8).
 ## Workflow
 
 1. Fix the review target. Record the base and head revisions, or the
-   working-tree diff including untracked files (R-REV-6). Note the scope, DoD and
-   requirement IDs.
+   working-tree diff including untracked files (R-REV-6). A review that the
+   commit gate uses has the staged candidate as its target (`dev-gate`
+   step 1). The main agent stages the commit content first, gives HEAD and
+   the staged hash in the brief, and lists the unstaged changes and the
+   untracked files apart, as not in the target. The main agent takes the
+   staged hash and the CB-4 values, each with its exit-status check, before
+   and after the review (a resume included); when the staged hash differs,
+   the review is not a review of the candidate: report it and keep its
+   record (R-REV-6). Apart from staging the commit content, nobody stages a
+   file or changes the working tree to bind or read a target. The brief
+   tells the reviewer to read a staged file by the full blob ID that
+   `git --no-replace-objects diff --cached --raw --no-abbrev --no-relative --ignore-submodules=none`
+   gives for it, with `git --no-replace-objects show <blob ID>` after a
+   check in the text that the ID matches `[0-9a-f]{40}` or `[0-9a-f]{64}`,
+   because Read, Grep and Glob show the working-tree copy; and to read an
+   untracked file with Read. Note the scope, DoD and requirement IDs.
 2. Gather the context the reviewer needs: requirement files, the plan or graph
    node, and the verification output. When `dev-plan` step 2 requires a
    source trace (a spec or REQ from a user decision), the brief tells the

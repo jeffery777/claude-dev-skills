@@ -1208,6 +1208,19 @@ D-009 到 D-016 是同一天的決定。D-015 由 PR #5（Issue #4）記錄；D-
 - 殘餘風險：規則文字約束的是主代理；DoD 本身可能來自 repo 文字，是否「需要」由主代理判斷（推論）；需要的指令執行的是受審 tree 裡的程式碼，可以寫到 tree 之外、使用網路（既有情況，屬 acceptance 紀錄已接受的寫入管道）；文字測試只鎖住用字，不能證明代理的行為；寫作抽查欄位沒有 `none` 寫法，審查若沒把文件當成目標，就看不出它漏掉了。
 - Core 回饋：否。
 
+### D-042 commit 的審查綁定 staged 候選內容（Issue #154）（已決定，2026-12-19）
+
+- 來源：GitHub Issue #154。2026-12-19 使用者在 orchestrator session 說「開始做 #154」，由 orchestrator session 轉述；原話與 Issue 引文在 REQ-034 的 `sources`。
+- 問題：`dev-gate` 第 1 步和 `review-report.md` 要先跑 `git add -N`，這會寫入 index，而唯讀 reviewer 不能執行 `git add`；綁定 `git diff HEAD` 的審查也可能看不到 staged 的 commit 候選內容。
+- 決定：
+  1. `dev-gate` 第 1 步在 commit 前綁定 staged 候選內容：HEAD，以及 staged diff 的 SHA-256（與 R-REV-9 commit 掃描取 hash 的指令相同，並照 CB-4 檢查 exit status）；unstaged 修改與 untracked 檔案另外列出，它們不在 commit 裡。綁定指令都不寫入 index 或 working tree。
+  2. `dev-review` 第 1 步：commit gate 使用的審查以 staged 候選內容為目標。主代理先 stage，在 brief 給 HEAD 與 staged hash，並在審查前後（含 resume）連同 CB-4 指令取 staged hash；staged hash 不同時，這次審查不是對該候選內容的審查，主代理回報並保留紀錄（R-REV-6）。這是目標綁定，不是新的替代偵測，所以不改 CB-4、不觸發 setup change，acceptance 版本維持 3。brief 告訴 reviewer：staged 檔案用 `git diff --cached --raw --no-abbrev` 給的完整 blob ID 以 `git show` 讀取（先在文字中檢查 ID 格式），untracked 檔案用 Read 讀取。
+  3. `review-report.md`：目標可以是 staged 候選內容；diff identity 由主代理依它執行過的指令填寫，reviewer 不跑 hash 指令；working tree 審查的 identity 加上 untracked 檔案的 blob ID（`git hash-object --no-filters --stdin-paths`，不跑 filter，不寫入任何東西；指令失敗時，例如遇到 untracked 的巢狀 repo 或斷掉的符號連結，這個 identity 是 `NOT_RUN`，紀錄寫明，也不為取得它而 stage）。
+  4. `dev-implement`：commit 順序第 1 步說明審查對象是 staged 候選內容；commit 後的讀回另外確認 commit 記錄的就是審過的候選內容（parent、index 等於新 commit、對已綁定 HEAD 的 staged hash；diff 用與 `dev-gate` 第 1 步相同的旗標，index 檢查以 `--quiet` 取代 `--binary`；`dev-continue` 的 checkpoint commit 也指向這項檢查），不符或任一檢查沒跑成，就是新候選內容，審查與掃描前不 push。
+- 與 Core 的差異：DL-061（`tighten`）。
+- 殘餘風險：檢查之間改了又改回的變更偵測不到；working tree 審查的 identity 跟著符號連結讀取目標內容；reviewer 的 Read、Grep、Glob 看的是 working tree，部分 staged 的路徑要靠 brief 的讀法規則（推論）；`reviewer-acceptance.md` 的接受文字暗示 CB-4 涵蓋 index，但同一行狀態下的 staged 內容變更 CB-4 看不到（既有情況；修正屬 setup change，列為後續候選）；測試在 working tree 上跑，不是在 staged 候選內容上（R-CAP-3）；`dev-review` 第 1 步一起列出的 CB-4 `git diff HEAD`，遇到 stat 不一致的項目會改寫 `.git/index` 的 stat 資料並執行 repository 的 `post-index-change` hook，`--no-optional-locks` 擋不住（既有行為，不改內容；CB-4 不在本次範圍）；commit 後檢查 (ii) 與 (iii) 之間若有人蓄意改回 index，偵測不到（不在 agent 錯誤的威脅模型內）。
+- Core 回饋：否。
+
 ---
 
 <a id="english"></a>
@@ -5198,6 +5211,19 @@ Note (Issue #104, D-031): the read-back narrows to the three dispatches before a
   5. The project-rule part (item 1, the `in-scope` sentence of item 3, cards I153-C4 to I153-C6 and I153-C8) moves to Issue #156. Card I153-C4 (b) was given for the earlier content and is superseded by the narrowed scope and not used: this change edits no reviewer agent file and no file of the acceptance record, so the setup-change rule does not apply and the acceptance version stays 3. Item 3 stays on Issue #153.
 - Difference from Core: DL-060 (`tighten`).
 - Residual risk: the rule text binds the main agent; the DoD itself can come from repository text, and the main agent judges what it needs (inference); a needed command runs code of the tree under review, which can write outside the tree and use the network (pre-existing; the write channel that the acceptance record accepts); text tests pin wording only and prove nothing about how an agent acts; the spot-check field has no `none` form, so a review that does not treat a document as a target leaves it out with no sign.
+- Core feedback: no.
+
+### D-042 The review of a commit binds the staged candidate (Issue #154) (decided, 2026-12-19)
+
+- Origin: GitHub Issue #154. The user's words of 2026-12-19 in the orchestrator session, 「開始做 #154」, were relayed by the orchestrator session; the words and the Issue quotes are in the `sources` of REQ-034.
+- Problem: `dev-gate` step 1 and `review-report.md` asked for `git add -N` first, which writes the index, and a read-only reviewer may not run `git add`; a review bound to `git diff HEAD` can also miss the staged commit candidate.
+- Decisions:
+  1. `dev-gate` step 1 binds, before a commit, the staged candidate: HEAD and the SHA-256 of the staged diff (the same command that the R-REV-9 commit scan hashes, with the exit-status check of CB-4); the unstaged changes and the untracked files are listed apart, as not in the commit. No binding command writes the index or the working tree.
+  2. `dev-review` step 1: the review that the commit gate uses has the staged candidate as its target. The main agent stages first, gives HEAD and the staged hash in the brief, and takes the staged hash before and after the review (a resume included) with the CB-4 commands; a different staged hash means that the review is not a review of the candidate, and the main agent reports it and keeps its record (R-REV-6). This is target binding, not a new substitute detection, so CB-4 does not change, the setup-change rule does not apply and the acceptance version stays 3. The brief tells the reviewer to read a staged file with `git show` by the full blob ID that `git diff --cached --raw --no-abbrev` gives (the ID checked in the text first), and an untracked file with Read.
+  3. `review-report.md`: the target can be a staged candidate; the main agent fills in the diff identity from the commands that it ran, and the reviewer runs no hash command; the identity of a working-tree review adds the blob IDs of the untracked files (`git hash-object --no-filters --stdin-paths`, which runs no filter and writes nothing; when it fails, for example on an untracked nested repository or a dangling symbolic link, this identity is `NOT_RUN`, the record says so, and nobody stages a file to get it).
+  4. `dev-implement`: step 1 of the commit order says that the review reviews the staged candidate; the read-back after the commit also checks that the commit records the reviewed candidate (the parent, the index equal to the new commit, the staged hash against the bound HEAD; the diffs use the options of `dev-gate` step 1, with `--quiet` in place of `--binary` for the index check; the checkpoint commit of `dev-continue` names this check too); otherwise, or when a check does not run, the commit is a new candidate and is not pushed before its review and scan.
+- Difference from Core: DL-061 (`tighten`).
+- Residual risk: a change that is undone between the checks is not detected; the identity of a working-tree review follows symbolic links and hashes the content of their targets; Read, Grep and Glob of a reviewer show the working tree, so a partly staged path depends on the reading rule of the brief (inference); the accepted text of `reviewer-acceptance.md` implies that CB-4 covers the index, but CB-4 does not see a change of staged content with the same status line (pre-existing; a fix is a setup change and a follow-up candidate); tests run on the working tree, not on the staged candidate (R-CAP-3); the CB-4 `git diff HEAD` that `dev-review` step 1 names with the binding rewrites the stat data of `.git/index` and runs a repository `post-index-change` hook when an entry is stat-dirty, and `--no-optional-locks` does not stop it (pre-existing; no content changes; CB-4 is outside this change); a writer who restores the index between checks (ii) and (iii) after a wrong commit is not detected (deliberate tampering is outside the agent-error threat model).
 - Core feedback: no.
 
 </details>

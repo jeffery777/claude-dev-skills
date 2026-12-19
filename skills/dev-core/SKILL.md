@@ -108,7 +108,7 @@ Subagents (review criteria):
 - **R-REV-2** The reviewer works from the DoD, spec, plan, current content and the gate that applies. Findings lead the report, each with file and line, evidence, impact and the reason it blocks. Passing tests do not mean there are no blockers. Subagent summaries are coordination data only. [core: review-and-security.md#review-independent]
 - **R-REV-3** Each finding gets a stable ID (`F-001`), a `requirement_relation`, a severity and exactly one disposition.
   - The review looks for problems beyond the requirements, but every finding states its `requirement_relation`:
-    - `in-scope`: a requirement or the DoD covers it. In routine and deep reviews this includes an applicable documented project rule in the brief (cite its source). A reproducible breach affects a requirement. Check Core blockers first, then the `SHOULD-FIX` threshold. R-RIG-3 still governs added mechanisms.
+    - `in-scope`: a requirement or the DoD covers it. Rate it by the thresholds below.
     - `gap`: no requirement covers it, but one seemingly should. Its severity is `REQ-GAP`. Do not fix it in the same round. Raise a decision card (R-AUTH-6) with the options add a requirement, defer, or reject. Only the user adds a requirement; `dev-plan` then ingests it, and its sources record the finding ID and the user's decision. An agent never turns a `REQ-GAP` into a requirement itself.
     - `no-requirement`: the finding asks for, or points at, a change that no requirement covers. Its severity is `SCOPE-CREEP` (R-RIG-3).
     - `unrelated`: outside this change. Record it as residual risk or as a follow-up. It does not block this delivery.
@@ -117,7 +117,7 @@ Subagents (review criteria):
     - `MUST-FIX`: Core blockers only: the DoD, a requirement's acceptance, required safety or required compatibility is not met; an unacceptable regression; security, data loss, authorization or integrity; or a relaxed Core obligation. When it is unclear whether an item is a Core blocker, rate it `MUST-FIX`.
     - `SHOULD-FIX`: a reproducible failure that affects a requirement, the DoD or documented behavior, and is not a Core blocker.
     - `NIT`: a minor `in-scope` issue below `SHOULD-FIX`, such as unclear wording. A false fact remains at least a NIT (R-EVD-3). Keep the residual risks that other rules specify.
-    - Security reviews and R-REV-9 scans keep their thresholds: only a regression caused by the change or false documentation qualifies as a NIT. Record lesser items as residual risk. The project-rule and NIT changes of Issue #153 do not apply to those findings.
+    - Security reviews and R-REV-9 scans keep their thresholds: only a regression caused by the change or false documentation qualifies as a NIT. Record lesser items as residual risk. The NIT changes of Issue #153 do not apply to those findings.
   - Dispositions:
     - `Fixed`, with the fix, verification and re-review;
     - `Rejected`, with the source and the reason;

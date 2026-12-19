@@ -233,3 +233,6 @@ Append-only. Never rewrite earlier lines; add a new line for each change.
 | 2026-12-19 | REQ-012 | Issue #153 item 3, fix round 1 (F-003). Added the decision to sources. Row added during re-review (F-004). | REQ-012 sources, Issue #153 proposal 3 |
 | 2026-12-19 | REQ-035 | Issue #153 item 3, fix round 1 (F-002). Clarified which NITs to fix with necessary changes. Row added during re-review (F-004). | Core v0.5.0 review-and-security.md lines 49–51 |
 | 2026-12-19 | REQ-035 | Recorded the reviewer setup decision for Issue #153 item 3. Reviewer acceptance stays at version 3. | REQ-035 sources, setup decision for staged c61d0064 |
+| 2026-12-19 | REQ-012 | MR162-01 (b) applied. Keep the original scope of item 1 and change only the NIT threshold. | REQ-012 sources, MR162-01 |
+| 2026-12-19 | REQ-035 | MR162-01 (b) and MR162-02 (b) applied. Leave project rules to #156 and earlier report intake to #159. Retain post-review NIT mapping. | REQ-035 sources and Scope decisions |
+| 2026-12-19 | REQ-035 | Recorded the revised PR #162 setup decision. Reviewer acceptance stays at version 3. | REQ-035 sources, cumulative diff 683200f8 plus this record |

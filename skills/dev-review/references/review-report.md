@@ -26,8 +26,10 @@ Relation (`requirement_relation`, R-REV-3): `in-scope`, `gap`,
 `no-requirement` or `unrelated`. The reviewer fills it in.
 
 Severity: use R-REV-3 for the mode in the brief. Give the requirement
-source or explain why it is missing. For a project rule in Requirements,
-cite its base revision and `path:line` in Evidence. Record coverage limits.
+source or explain why it is missing. Record coverage limits.
+A Core blocker is `MUST-FIX` for every relation. Otherwise use
+`SCOPE-CREEP` for `no-requirement` and `REQ-GAP` for `gap`. An `unrelated`
+item goes to residual risk or a follow-up and does not block.
 Keep a row for each ID even when NITs share a disposition (dev-review step 5).
 
 A true fact sentence without a source or a mark goes to residual risk. A false

@@ -25,7 +25,7 @@ CONTINUE = "skills/dev-continue/SKILL.md"
 
 STAGED_DIFF = ("git --no-replace-objects diff --cached --no-relative --binary --no-textconv --no-ext-diff "
                "--ignore-submodules=none --submodule=short")
-STATUS = "git --no-optional-locks status --porcelain=v1 --untracked-files=all"
+STATUS = "git --no-optional-locks status --porcelain=v1 --untracked-files=all --ignore-submodules=none"
 
 
 def read(rel):
@@ -191,6 +191,8 @@ class IndexWriteDefect1(GitRepo):
     def test_working_tree_identity_command_writes_nothing(self):
         line = next(item for item in read(REPORT).splitlines() if item.startswith("- Diff identity"))
         self.assertIn("`git ls-files --others --exclude-standard | git hash-object --no-filters --stdin-paths`", line)
+        self.assertIn("when it fails, for example on an untracked nested repository or a dangling symbolic link, this "
+                      "identity is `NOT_RUN` and the record says so, and nobody stages a file to get it", line)
         self.write("u", "new\n")
         marker = os.path.join(self.tmp, "marker")
         with open(os.path.join(self.repo, ".git", "info", "attributes"), "w", encoding="utf-8") as handle:

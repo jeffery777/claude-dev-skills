@@ -38,6 +38,19 @@ disposition notes `--no-filters` (IS2-02); D-042 wording fixes from the
 writing spot-check. Node A now also owns `skills/dev-continue/SKILL.md`,
 which exists at the base.
 
+Revision 5 (2026-12-19): the fixes of the PR merge gate, round 1 (triage
+by the orchestrator session; records kept outside the PR branch,
+R-EXH-3). REQ-034 Need: only the binding commands of `dev-gate` step 1
+and the reviewer's reads write neither the index nor the working tree;
+the CB-4 `git diff HEAD` can refresh index stat data and run a
+`post-index-change` hook (D-042 residual risk; CB-4 unchanged). A failed
+working-tree identity command is `NOT_RUN`, and nobody stages a file to
+get it. The status listing of `dev-gate` step 1 adds
+`--ignore-submodules=none`. The source trace and the options section
+below are corrected to the reading by blob ID and to the untracked-file
+identity of revision 2. D-042 residual risk adds the race between checks
+(ii) and (iii) (deliberate tampering, outside the threat model).
+
 - Objective and scope: GitHub Issue #154 (title and body read 2026-12-19;
   author: the repository owner), "Proposed change", all four bullets.
   Base: `f3dd7f51c5d38d4be4e29fad35c30542666f3c6a`
@@ -137,7 +150,7 @@ Issue text; the user's relayed words start the work and add no rule):
 | Issue bullet | Where it goes | Kept conditions |
 | --- | --- | --- |
 | "Bind the functional review of a commit to the staged candidate (`git diff --cached`), and list unstaged changes and untracked files apart from it." | E1, E2, E3 | staged candidate; unstaged and untracked listed apart |
-| "Use no command that writes the index or the working tree for the binding; read untracked files without staging them." | E1 (no `git add`), E2 (read with `git show :<path>` and Read) | no index or working-tree write; untracked read without staging |
+| "Use no command that writes the index or the working tree for the binding; read untracked files without staging them." | E1 (no `git add`), E2 (a staged file read by its checked blob ID, DS1-03; the rule now reads it with `git --no-replace-objects show <blob ID>`; an untracked file with Read) | no index or working-tree write; untracked read without staging |
 | "Check before and after the review that the index did not change (as CB-4 does for HEAD and status), and fix the report template so it asks only for commands a reviewer may run." | E2 (staged hash before and after, with CB-4), E3 (the main agent fills the diff identity) | before and after; template asks no command outside F3 |
 | "Update both places above and any copy of the text; add a test for each defect." | E1, E3, F5 search, E4 | both places; copies (search list K); a test per defect |
 
@@ -184,8 +197,9 @@ CB-4, not by a change of CB-4 text (P3).
   reviewer agent file: a setup change. Rejected.
 - Options for working-tree reviews (not used by a commit gate): keep them
   (R-REV-6, `agents/dev-reviewer.md:39-40`), with the CB-4 values as their
-  identity; the report states that these do not cover the content of
-  untracked files. Making every review stage first would edit the agent
+  identity. Revision 2 (DR1-02) adds the blob IDs of the untracked files
+  to that identity (`review-report.md`), so it covers their content.
+  Making every review stage first would edit the agent
   file and R-REV-6: wider than the Issue.
 - Considered and not added: a rule that verification on the working tree
   covers the candidate only when the unstaged and untracked paths cannot
@@ -193,7 +207,7 @@ CB-4, not by a change of CB-4 text (P3).
   (including the uncommitted diff); the listed paths make the difference
   visible to the gate.
 
-## Design (revision 1)
+## Design (sections of more than one revision; the rule files hold the current text)
 
 ### E1 `skills/dev-gate/SKILL.md` step 1
 

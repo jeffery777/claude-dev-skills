@@ -34,9 +34,10 @@ superseded_reason: null
 ## Need
 
 The functional review that the commit gate uses covers what the commit will
-record: the staged candidate. The binding of that review and of the gate
-uses no command that writes the index or the working tree, and the report
-template asks a reviewer for no command that its agent file does not allow.
+record: the staged candidate. The binding commands of `dev-gate` step 1
+and the reviewer's reads of the target write neither the index nor the
+working tree, and the report template asks a reviewer for no command that
+its agent file does not allow.
 
 ## Acceptance
 
@@ -59,7 +60,8 @@ template asks a reviewer for no command that its agent file does not allow.
   that are not in it; the main agent fills in the diff identity, and the
   template asks for no `git add`; the identity of a working-tree review
   still covers the content of untracked files, with a command that runs
-  no filter and writes nothing.
+  no filter and writes nothing; when that command fails, the identity is
+  `NOT_RUN`.
 - `dev-implement` commit order: the review that the commit gate uses
   reviews the staged candidate; right after the commit, the read-back
   checks that the commit records the reviewed candidate (its parent, the

@@ -42,7 +42,7 @@ the floor check of R-DEL-2 applies (`dev-core`).
    with the exit-status check of CB-4 (a failed or missing command makes the
    binding `NOT_RUN`), and, apart from it and not in the commit, the
    unstaged changes and the untracked files that
-   `git --no-optional-locks status --porcelain=v1 --untracked-files=all`
+   `git --no-optional-locks status --porcelain=v1 --untracked-files=all --ignore-submodules=none`
    lists. The current review for the exact diff is a review of this staged
    hash (`dev-review` step 1). No binding command writes the index or the
    working tree. Also bind what the R-REV-9 scan covered: for a commit, the

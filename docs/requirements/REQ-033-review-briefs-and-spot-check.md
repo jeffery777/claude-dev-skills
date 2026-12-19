@@ -33,7 +33,7 @@ non_goals:
   - The earlier review reports of the same work for a Merge Review (the second half of Issue #153 item 2): Issue #159 (card I153-FR3-C1 (b), 2026-12-19)
   - Issue #153 item 3 (the NIT meaning and handling), DL-003 policy and the reuse of a reviewer: a later decision (2026-12-18, 「照建議進行」)
 depends_on: []
-refines: [REQ-012, REQ-025]
+refines: [REQ-025]
 conflicts_with: []
 superseded_by: []
 superseded_reason: null
@@ -86,4 +86,4 @@ earlier content and is not used here. Card I153-FR3-C1 (b) (2026-12-19) moved th
 carries it" reads the Issue Acceptance "Every `dev-review` brief follows
 `task-brief.md`" for a later request to an existing reviewer (inference);
 whether such a request is allowed is a later decision.
-Related: [[REQ-012]], [[REQ-025]], [[REQ-023]].
+Related: [[REQ-025]], [[REQ-023]], [[REQ-012]] (review convergence; no longer refined, the Merge Review context moved to Issue #159).

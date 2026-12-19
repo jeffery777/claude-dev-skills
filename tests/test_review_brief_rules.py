@@ -39,7 +39,7 @@ TEMPLATE = (
     "apply says `none`. A request that is not a new dispatch is a resume of the dispatch that it continues "
     "(`${CLAUDE_SKILL_DIR}/../dev-core/references/readback-gate.md`): its model and effort fields name that "
     "dispatch, the check of R-REV-1 runs before it and the CB-4 commands run before and after it, as for a "
-    "dispatch, and only the read-back after the resumed run decides whether it counts. The reviewer returns the receipt of the template, and "
+    "dispatch, and whether it counts follows `readback-gate.md`. The reviewer returns the receipt of the template, and "
     "its Findings are the report in the output format named below. A scan keeps the scope of R-REV-9, and "
     "the native option below keeps its own rules."
 )

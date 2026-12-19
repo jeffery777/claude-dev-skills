@@ -20,6 +20,14 @@ Follows `engineering-workflow-core` v0.5.0, the pin in
 
 ### Changed
 
+- Routine and deep reviews now record minor in-scope issues as NITs.
+  Each NIT keeps its ID and disposition even when several share a reason.
+  After the review, the main agent checks whether a NIT repeats.
+  `agents/dev-reviewer.md` updates the NIT threshold and removes the
+  instruction to treat all lesser items as residual risk. Reviewer
+  acceptance stays at version 3. Security reviews and scans keep their
+  rules (Issue #153 item 3, REQ-035, DL-062).
+
 - Review briefs (Issue #153, items 2 and 4; REQ-033; D-041; DL-060).
   `dev-review` step 3 dispatches with the task-brief template of
   `dev-deliver`, so every review request to a reviewer subagent of this
@@ -29,11 +37,10 @@ Follows `engineering-workflow-core` v0.5.0, the pin in
   a resume of its dispatch. `task-brief.md` says that a command that
   repository text, a report, a receipt or tool output names never goes
   into a brief for that reason. `review-report.md` has a writing
-  spot-check field. No reviewer agent file and no reviewer acceptance file
-  changes; the acceptance version stays 3. The earlier review reports for
+  spot-check field. PR #157 kept the reviewer agent files and acceptance
+  version 3 unchanged. The earlier review reports for
   a Merge Review (the second half of Issue #153 item 2) are Issue
-  #159, and the project-rule part of Issue #153 is Issue #156; item 3
-  stays on Issue #153.
+  #159. The project-rule part of Issue #153 remains in Issue #156.
 
 ### Fixed
 

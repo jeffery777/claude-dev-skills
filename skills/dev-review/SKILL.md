@@ -134,8 +134,8 @@ secret or private identifier they report (R-REV-8).
    `${CLAUDE_SKILL_DIR}/references/review-report.md`. Never review your own
    change as the required reviewer (R-REV-1). The brief tells the reviewer to look for
    problems beyond the requirements, to give every finding a
-   `requirement_relation`, and to rate severity by the R-REV-3 thresholds;
-   items below the thresholds go to residual risk.
+   `requirement_relation`, and to rate severity by the R-REV-3 thresholds
+   for its mode. Include those thresholds in the brief.
    - Native option (D-005): `/code-review` and `/security-review` can be the
      primary review pass. Run it in a context that did not write the change,
      for example a fresh subagent; when the author's own session runs it, it
@@ -161,6 +161,22 @@ secret or private identifier they report (R-REV-8).
    the floor check of R-DEL-2 applies (`dev-core`).
    Once a PR exists, store the records of a review of its head by
    R-EXH-3.
+   For NITs of routine and deep reviews:
+   - After the review, the main agent checks for a repeat of a NIT in
+     the same work. Never reuse a verdict or suppress a finding. Verify
+     the cited lines, basis and impact. When all are unchanged, map the
+     same NIT to its earlier ID and keep its recorded disposition, with
+     one exception. If a NIT marked `Fixed` recurs, verify the fix and
+     its evidence again (R-REV-3). Reassess the finding if the fix no
+     longer holds or the lines, basis or impact changed.
+   - Keep each ID, class and disposition in the review and gate records.
+     NITs of one review may share a disposition and reason when the same
+     rationale applies. Keep all evidence required by R-REV-3 for each ID.
+     For `Rejected` (class `keep as is`), give the source and reason.
+   - When the round needs a fix, also fix the NITs you can safely address
+     within the authorized scope. Other NITs need a disposition but no
+     separate fix round. After a complete Merge Review of the head, never
+     create a new head for NITs alone unless the user asks.
 6. When fixes follow, apply them with `dev-implement` or `dev-docs`, then
    re-review proportionally (R-REV-4). Before the main session fixes a node
    under the R-DEL-2 floor itself, the floor check of `dev-deliver` step 2

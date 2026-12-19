@@ -25,13 +25,21 @@
 Relation (`requirement_relation`, R-REV-3): `in-scope`, `gap`,
 `no-requirement` or `unrelated`. The reviewer fills it in.
 
-Severity (R-REV-3 thresholds): `MUST-FIX` only for Core blockers (an unclear
-case counts as `MUST-FIX`); `SHOULD-FIX` a reproducible failure that affects a
-requirement, the DoD or documented behavior; `NIT` only a regression of this
-change or false documentation; `SCOPE-CREEP` for `no-requirement`; `REQ-GAP`
-for `gap`. A Core blocker is `MUST-FIX` for every relation. Items below the
-thresholds go to residual risk, not to this table. An `unrelated` item goes to
-residual risk or a follow-up and does not block.
+Severity (R-REV-3, all modes): `MUST-FIX` only for Core blockers (an unclear
+case counts as `MUST-FIX`). Use `SHOULD-FIX` only for a reproducible failure
+that affects a requirement, the DoD or documented behavior and is not a
+Core blocker.
+
+- Routine and deep reviews: a `NIT` is a minor `in-scope` issue below `SHOULD-FIX`.
+- Security reviews and R-REV-9 scans: a `NIT` is only a regression caused by the change or false documentation. Record lesser items as residual risk, not in this table.
+
+Give the requirement source or explain why it is missing (Core
+`review-and-security.md:43`). Record coverage limits under Residual risk
+and limits (R-REV-8).
+A Core blocker is `MUST-FIX` for every relation. Otherwise use
+`SCOPE-CREEP` for `no-requirement` and `REQ-GAP` for `gap`. An `unrelated`
+item goes to residual risk or a follow-up and does not block.
+Keep a row for each ID even when NITs share a disposition (dev-review step 5).
 
 A true fact sentence without a source or a mark goes to residual risk. A false
 one is a finding (R-EVD-3).

@@ -38,6 +38,7 @@
 
 ### CF-001 Review 收斂：嚴重度門檻、停止規則、紀錄不產生新 head
 
+- 本套件後續修訂（REQ-035、DL-062）只改一般與深入審查的 NIT 判定和處置。以下保留原提案。
 - 來源決策：D-013（REQ-012）；delta DL-011、DL-012、DL-013。第 4 點：Issue #68、#73、#77、#78 的停止卡片。第 5 點：FU-018（PR #51，REQ-009 卡片 C2a）。
 - 問題：Core 沒有定義嚴重度門檻。Core 把連續兩輪未完成的 review 當成重新評估的時機，不是停止。Core 也沒有規定 PR 建立後 review 紀錄要存在哪裡；紀錄 commit 到 PR 分支會產生新的 head，新的 head 又需要完整審查，形成循環。
 - 證據：
@@ -291,6 +292,8 @@ adopt it and the other two projects can re-pin it themselves (REQ-019).
 
 ### CF-001 Review convergence: severity thresholds, stop rule, records without a new head
 
+- Later pack revision (REQ-035, DL-062): NIT classification and handling
+  changed for routine and deep reviews only. The original proposal follows.
 - Decision: D-013 (REQ-012); deltas DL-011, DL-012, DL-013. Point 4: the
   stop cards of Issues #68, #73, #77 and #78. Point 5: FU-018 (PR #51,
   REQ-009 card C2a).

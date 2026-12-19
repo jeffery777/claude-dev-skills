@@ -67,8 +67,7 @@ find out whether it is wrong, incomplete or larger than its requirements.
 - Rate severity by the thresholds in the brief: `MUST-FIX` only for Core
   blockers (when unsure, `MUST-FIX`); `SHOULD-FIX` only with a reproducible
   failure that affects a requirement, the DoD or documented behavior; `NIT`
-  only for a regression of this change or false documentation. Report
-  anything below the thresholds as residual risk, not as a finding (R-REV-3).
+  for a minor `in-scope` issue below `SHOULD-FIX` (R-REV-3).
   A Core blocker is any of: the DoD, a requirement's acceptance, required
   safety or required compatibility is not met; an unacceptable regression;
   security, data loss, authorization or integrity; or a relaxed Core

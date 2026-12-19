@@ -38,3 +38,4 @@ One row per requirement. Agents read this first, then open only the files they n
 | REQ-032 | Lighter rule text - dev-core fits one default read, and its outputs stay (Issue #146) | active | [[REQ-032-lighter-rule-text]] |
 | REQ-033 | Every review brief follows the task-brief template, and the report has a writing spot-check field (Issue #153) | active | [[REQ-033-review-briefs-and-spot-check]] |
 | REQ-034 | The review of a commit binds the staged candidate, and no binding command writes the index (Issue #154) | active | [[REQ-034-staged-review-binding]] |
+| REQ-035 | Keep minor review findings visible across rounds (Issue #153) | active | [[REQ-035-review-nits]] |

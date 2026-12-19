@@ -35,6 +35,24 @@ Follows `engineering-workflow-core` v0.5.0, the pin in
   #159, and the project-rule part of Issue #153 is Issue #156; item 3
   stays on Issue #153.
 
+### Fixed
+
+- The review of a commit binds the staged candidate (Issue #154; REQ-034;
+  D-042; DL-061). `dev-gate` step 1 no longer binds a commit to
+  `git diff HEAD` after `git add -N`, which wrote the index and could miss
+  a staged change: it binds HEAD and the SHA-256 of the staged diff, with
+  the exit-status check of CB-4, and lists the unstaged changes and the
+  untracked files apart. `dev-review` step 1: the review that the commit
+  gate uses has the staged candidate as its target; the main agent takes
+  the staged hash before and after the review, and the brief tells the
+  reviewer to read a staged file by its blob ID. `review-report.md`: the
+  main agent fills in the diff identity, and the Diff identity field asks
+  the reviewer for no `git add` or hash command. `dev-implement`: right after
+  the commit, the read-back checks that the commit records the reviewed
+  candidate; the checkpoint commit of `dev-continue` names this check. No
+  reviewer agent file and no reviewer acceptance file changes; the
+  acceptance version stays 3.
+
 ## [0.4.0] - 2026-12-16
 
 The fourth tagged release (tag `v0.4.0`). It follows

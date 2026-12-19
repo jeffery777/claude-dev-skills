@@ -51,7 +51,8 @@ round, or a stage), evaluate whether the work continues in a new session.
    - Save the checkpoint (above). Before a PR exists, commit it without
      asking first. D-012 covers this checkpoint commit and no other commit.
      Every commit rule still applies: the `dev-gate` commit gate, the R-REV-9
-     scan before the commit, and the `commit_state` setting (CB-1; with `false`, do
+     scan before the commit, the check after it (`dev-implement` commit
+     order step 3), and the `commit_state` setting (CB-1; with `false`, do
      not commit the checkpoint). When the main session does this itself for
      work under the R-DEL-2 floor, the floor check of R-DEL-2 applies
      (`dev-core`). The read-back of R-DEL-2 applies to the R-REV-9 scan of

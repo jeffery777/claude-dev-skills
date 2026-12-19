@@ -44,7 +44,9 @@ the floor check of R-DEL-2 applies (`dev-core`).
 Do not commit, push or open a PR unless the user asked for it (R-AUTH-2).
 When the user asked for it, use this order (R-REV-9):
 
-1. Stage only the intended files and check the staged list.
+1. Stage only the intended files and check the staged list. The review
+   that the commit gate uses reviews this staged candidate (`dev-review`
+   step 1).
 2. `dev-security-reviewer` scans the staged diff and the author, committer
    (`git var GIT_AUTHOR_IDENT`, `git var GIT_COMMITTER_IDENT`), message and
    trailers the commit will carry, and whether Git will sign it (R-REV-9).
@@ -52,7 +54,20 @@ When the user asked for it, use this order (R-REV-9):
    effort by R-DEL-2 (`dev-core`); a scan that does not count by R-DEL-2 and
    R-REV-1 is not the R-REV-9 scan, and the commit does not proceed.
 3. Pass the `dev-gate` commit gate, then commit without overriding the
-   identity. Read back `git --no-replace-objects cat-file commit HEAD`.
+   identity. Right after the commit, record the new commit ID once with
+   `git --no-replace-objects rev-parse --verify HEAD`. Read back
+   `git --no-replace-objects cat-file commit <new commit ID>`. The commit
+   must record the reviewed candidate. (i) The commit header (the lines of
+   the read-back before its first empty line) has one `parent` line, and
+   it names the pre-commit HEAD that `dev-gate` step 1 bound. (ii)
+   `git --no-replace-objects diff --cached --quiet --no-relative --no-ext-diff --no-textconv --ignore-submodules=none --submodule=short <new commit ID>`
+   exits 0. Exit 1 is a difference, and any other exit code is a failure
+   of the check; the record says which of the two it was. (iii) The
+   staged-diff command of `dev-gate` step 1, with the pre-commit HEAD that
+   `dev-gate` step 1 bound as its last argument, gives the reviewed staged
+   hash, with the exit-status check of CB-4. Otherwise, or when a check
+   does not run, the commit is a new candidate: no push before its review
+   and scan.
 4. Before the push, read
    `${CLAUDE_SKILL_DIR}/../dev-core/references/push-scan.md` in full (R-REV-9).
    Confirm that the recorded identity and message match what

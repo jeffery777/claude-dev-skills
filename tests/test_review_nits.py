@@ -20,8 +20,8 @@ BRIEF = read("skills/dev-deliver/references/task-brief.md")
 
 
 class ReviewNits(unittest.TestCase):
-    def test_nit_threshold_preserves_scope(self):
-        self.assertIn("`in-scope`: a requirement or the DoD covers it. "
+    def test_nit_threshold_covers_applicable_rules(self):
+        self.assertIn("`in-scope`: a requirement, the DoD or an applicable documented project rule covers it. "
                       "Rate it by the thresholds below.", RULE)
         self.assertIn("a minor `in-scope` issue below `SHOULD-FIX`", RULE)
         self.assertIn("A false fact remains at least a NIT", RULE)

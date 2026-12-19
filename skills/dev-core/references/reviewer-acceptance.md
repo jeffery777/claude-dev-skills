@@ -20,7 +20,30 @@ named reviewers with pinned tool lines; the environment is the clone of the
 record; the resources are the protected resources below and the cases where
 the record does not apply.
 
-## Accepted text (version 3)
+## Accepted text (version 4)
+
+Project rule pin: sha1 58372290734dd99d652726914edf45ddcfdebf57 skills/dev-core/scripts/project_rules.py
+
+- The two reviewers also need Bash to verify project rules independently.
+  In routine (including light), deep and separate security reviews, allow
+  only the fixed additional preflight and the pinned external tool's
+  `check` and `show` commands. Neither reviewer may install it or run
+  `gather`. In R-REV-9 scans use neither the tool nor project rules.
+- Protect the external cache or installation root and the pinned entry.
+  Find git and python3 with command -v in /usr/bin and /bin only, in that
+  order. Check the real paths of both programs, the running interpreter
+  (sys.executable and sys.prefix) and git --exec-path on every invocation.
+  Require root ownership and no user write access up to the filesystem
+  root. Keep the tool and programs outside all worktrees and the common
+  Git directory. A required preflight failure, unverified copy or identity
+  mismatch makes this path ineligible.
+- CB-4 cannot detect all changes in the installation, the host programs
+  or the interval between hashing and execution. The user owns the host
+  configuration. There is no comparison to earlier host paths or program
+  contents. On macOS this assumes the system stubs, Command Line Tools,
+  private temporary directory and xcrun cache are trusted. Cache writes
+  and a possible installation prompt without Command Line Tools are
+  outside detection.
 
 - Write channels: Bash in `dev-reviewer` and `dev-security-reviewer`. Bash
   can write in the worktree, in `.git`, outside the repository and to the
@@ -129,7 +152,9 @@ script that runs; the setup-change rule covers a change that edits it.
 ## Setup change (card I106-C3 (a); card I106-C5 (b))
 
 "The change" is all work from the bound base to the candidate, staged and
-working tree included. When it edits a reviewer agent file,
+working tree included. When it edits the project rule tool, its
+installer, either agent pin, the command block or its checker constant,
+a reviewer agent file,
 `READ_ONLY_AGENTS` in `scripts/check_pack.py`, `reviewer_acceptance.py`,
 this file, a pinned digest of `tests/test_reviewer_acceptance.py`, D-032 or
 a rule that the record covers (the sentences of R-REV-1 that apply it, CB-4,
@@ -144,7 +169,7 @@ or moved cite or line number is no change.
 A test pins the SHA-256 of this file, of CB-4 and CB-5 in
 `skills/dev-core/SKILL.md`, of the `## Read-back` section of
 `skills/dev-retro/SKILL.md`, and of the `tools` and `disallowedTools` lines
-of both reviewer agent files to `ACCEPTANCE_VERSION`. A change of the
+and the marked project rule command blocks of both reviewer agent files to `ACCEPTANCE_VERSION`. A change of the
 meaning of a pinned text, or of any tool line, raises the version; every
 record then gives `STOP VERSION` until its user runs `accept` again. A change
 that keeps the meaning (a cite, a line number, a typo) updates the pinned
@@ -155,3 +180,4 @@ digest only, with the reason below. Both need the setup-change decision.
 | 1 | First version (Issue #106 PR-1, head `92492bf`); never in a merged pack. |
 | 2 | The setup-change rule records the change that the decision was given for (Merge Review finding MR107B-01; card I106-C5 (b) has these words). The Accepted text did not change. |
 | 3 | The record key drops `st_dev`, which changed at a reboot (card I106-C10 (a)); the Accepted text did not change. |
+| 4 | Project rule tool 58372290734dd99d652726914edf45ddcfdebf57 and the fixed reviewer commands (Issue #156). A new tool blob requires a new version and acceptance. |

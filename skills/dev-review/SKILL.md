@@ -92,6 +92,13 @@ secret or private identifier they report (R-REV-8).
    source trace (a spec or REQ from a user decision), the brief tells the
    reviewer to check it: a missing trace, or a condition of the user's
    words dropped without a reason, is a finding.
+   For a routine (including light), deep or separate security review,
+   follow `${CLAUDE_SKILL_DIR}/references/project-rules.md` before dispatch.
+   The main agent gathers the rules. The reviewer independently rebuilds
+   the list and reads all required pages before tests. In security mode
+   apply only security-related rules. In an R-REV-9 scan never run the
+   project rule tool or use project rules, even in a combined dispatch.
+
    The brief of an implementation review and of a fix round review (not
    of an R-REV-9 scan) gives the completeness checks of the plan: the
    search list and the co-change rules with their commands in the forms of

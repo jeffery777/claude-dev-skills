@@ -20,13 +20,24 @@ Follows `engineering-workflow-core` v0.5.0, the pin in
 
 ### Changed
 
+- Reviews check applicable project rules at the merge base (Issue #156,
+  REQ-036, D-043, DL-063). The main agent gathers the rules. Reviewers
+  independently verify the list and read the rules with a pinned external
+  tool. Separate security reviews check rules in their scope. R-REV-9
+  scans use neither the tool nor these criteria.
+  **Reviewer setup changes to version 4.** Verify the approved external
+  cache or install the pinned tool outside the repository. The main agent
+  can install it only with explicit authorization for the pin and root.
+  After the pack switch, each user must run `accept` again in their own
+  terminal for each clone (D-032). Older records give `STOP VERSION`.
+
 - Routine and deep reviews now record minor in-scope issues as NITs.
   Each NIT keeps its ID and disposition even when several share a reason.
   After the review, the main agent checks whether a NIT repeats.
   `agents/dev-reviewer.md` updates the NIT threshold and removes the
-  instruction to treat all lesser items as residual risk. Reviewer
-  acceptance stays at version 3. Security reviews and scans keep their
-  rules (Issue #153 item 3, REQ-035, DL-062).
+  instruction to treat all lesser items as residual risk. PR #162 kept
+  acceptance at version 3 and left security review and scan thresholds
+  unchanged (Issue #153 item 3, REQ-035, DL-062).
 
 - Review briefs (Issue #153, items 2 and 4; REQ-033; D-041; DL-060).
   `dev-review` step 3 dispatches with the task-brief template of
@@ -40,7 +51,7 @@ Follows `engineering-workflow-core` v0.5.0, the pin in
   spot-check field. PR #157 kept the reviewer agent files and acceptance
   version 3 unchanged. The earlier review reports for
   a Merge Review (the second half of Issue #153 item 2) are Issue
-  #159. The project-rule part of Issue #153 remains in Issue #156.
+  #159. Issue #156 covers the project rules from Issue #153.
 
 ### Fixed
 
@@ -57,8 +68,8 @@ Follows `engineering-workflow-core` v0.5.0, the pin in
   the reviewer for no `git add` or hash command. `dev-implement`: right after
   the commit, the read-back checks that the commit records the reviewed
   candidate; the checkpoint commit of `dev-continue` names this check. No
-  reviewer agent file and no reviewer acceptance file changes; the
-  acceptance version stays 3.
+  reviewer agent file or reviewer acceptance file changed in Issue #154.
+  That change kept acceptance at version 3.
 
 ## [0.4.0] - 2026-12-16
 

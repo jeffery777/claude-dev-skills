@@ -23,7 +23,7 @@ REVIEWERS = ("dev-reviewer", "dev-security-reviewer")
 # text fails this test. Raise the version when the meaning or a tool line changes; update only the
 # digest for a cite, a line number or a typo, with the reason in the version table of the reference.
 # Both need a new decision of the user for that change (setup-change rule of the reference).
-PINNED = {1: "b1e9b2973ccaf9f6706b5ee1ff182767b301f083d28b1db7702b838d51613499", 2: "b69a4a495498d5268dda4492d583c20f8ed9ee3942118265f2558115d5b1a7cf", 3: "b9e6b29eebb67fd3cc5e7130424e73a3c5971a8955e2651ec9b6d7fec61a0410"}
+PINNED = {1: "b1e9b2973ccaf9f6706b5ee1ff182767b301f083d28b1db7702b838d51613499", 2: "b69a4a495498d5268dda4492d583c20f8ed9ee3942118265f2558115d5b1a7cf", 3: "b9e6b29eebb67fd3cc5e7130424e73a3c5971a8955e2651ec9b6d7fec61a0410", 4: "1904c804de59eebc968b2d86971c3a01290a4cfef958bcf4f8fecb9509bffee4"}
 
 
 def load(name, path):
@@ -49,7 +49,11 @@ def pinned_digest():
     parts.append(lines_between(os.path.join(ROOT, "skills", "dev-retro", "SKILL.md"), b"## Read-back", b"## capture"))
     for stem in REVIEWERS:
         with open(os.path.join(ROOT, "agents", stem + ".md"), "rb") as fh:
-            parts.extend(line for line in fh.read().split(b"\n")
+            text = fh.read()
+            start = text.index(b"<!-- BEGIN PROJECT RULE COMMANDS -->")
+            end = text.index(b"<!-- END PROJECT RULE COMMANDS -->", start)
+            parts.append(text[start:end + len(b"<!-- END PROJECT RULE COMMANDS -->")])
+            parts.extend(line for line in text.split(b"\n")
                          if line.startswith(b"tools:") or line.startswith(b"disallowedTools:"))
     digest = hashlib.sha256()
     for part in parts:
@@ -218,6 +222,16 @@ class Version(unittest.TestCase):
         mod = load("reviewer_acceptance", SCRIPT)
         self.assertEqual(max(PINNED), mod.ACCEPTANCE_VERSION)
         self.assertEqual(pinned_digest(), PINNED[mod.ACCEPTANCE_VERSION])
+
+    def test_version_row_names_the_exact_project_rule_blob(self):
+        mod = load("reviewer_acceptance", SCRIPT)
+        with open(os.path.join(ROOT, "skills/dev-core/scripts/project_rules.py"), "rb") as fh:
+            data = fh.read()
+        pin = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+        with open(REFERENCE, encoding="utf-8") as fh:
+            rows = [s for s in fh if s.startswith(f"| {mod.ACCEPTANCE_VERSION} |")]
+        self.assertEqual(len(rows), 1)
+        self.assertIn(pin, rows[0])
 
     def test_reference_names_the_pinned_tool_lines(self):
         pins = load("check_pack", os.path.join(ROOT, "scripts", "check_pack.py")).READ_ONLY_AGENTS

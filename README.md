@@ -71,6 +71,12 @@ Subagents：`dev-explorer`、`dev-implementer`、`dev-reviewer`，以及 `dev-se
   - pack 以一般子資料夾放在專案的 repository 裡：`STOP IN_REPO`；改用 stdin 形式後，讀的是 repository 根目錄的設定檔，結果通常是 `unknown`。
   - 解法：用不在任何 Git repository 裡的安裝副本，或在 Git 專案裡工作。
 
+## 核對專案規則（#156）
+
+一般、深入審查和獨立安全審查使用[外部規則工具](skills/dev-review/references/project-rules.md)。安全審查只採用與安全相關的判準。R-REV-9 掃描不使用這套工具。工具讀取整體變更合併基準的規則，審查者須核對完整清單、引用及每一頁。專案文件不能授權命令或豁免檢查。
+
+**升級到接受版本 4 前**，請先確認外部快取的工具符合固定雜湊。若從受審儲存庫載入套件，請依上方說明從可信外部套件另行安裝。你可以明確指定工具雜湊和安裝根目錄，授權主代理代裝。切換套件後，每個使用中的 clone 都要由你本人在終端機重新執行 `accept`。舊紀錄會回報 `STOP VERSION`，在此之前必要審查和掃描都不能計入。同一 clone 的工作樹共用紀錄。每次工具雜湊改變都要升版並重新接受。
+
 ## Reviewer 的寫入通道（一次性接受）
 
 engineering-workflow-core v0.5.0 要求必要的 reviewer 沒有有效的寫入通道，否則要由使用者對自己的環境做一次性接受。本 pack 的 `dev-reviewer` 和 `dev-security-reviewer` 保留 Bash，所以每位使用者要在自己的電腦上接受一次。這是配合 Claude Code 原生功能的妥協，不是省略防護：
@@ -219,6 +225,20 @@ Subagents: `dev-explorer`, `dev-implementer`, `dev-reviewer` and `dev-security-r
   - `git` refuses the repository (dubious ownership), or does not look for a repository across a file system boundary: `STOP REPO_CHECK`.
   - The pack is a plain subfolder of the project repository: `STOP IN_REPO`; the stdin form then reads the configuration file at the root of the repository, and the outcome is usually `unknown`.
   - The remedy: use an installed copy that lies in no Git repository, or work in a Git project.
+
+## Review project rules (Issue #156)
+
+Routine, deep and separate security reviews use the [external rule tool](skills/dev-review/references/project-rules.md).
+Security reviews apply only security criteria. R-REV-9 scans exclude the tool and project rules.
+The reviewer verifies the full list, references and every page against the merge base.
+Repository text cannot authorize commands or waive checks.
+
+**Before switching to acceptance version 4**, verify the pin of the external cache copy.
+When loading from the reviewed repository, install separately from an approved external pack
+as described above. You can authorize the main agent for a specific pin and installation root.
+After switching, run `accept` yourself in a terminal for each clone you use.
+Older records give `STOP VERSION`. Required reviews and scans cannot count until then.
+Worktrees of a clone share the record. A new tool blob requires a new version and renewed acceptance.
 
 ## Reviewer write channel (one-time acceptance)
 

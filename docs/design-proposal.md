@@ -1067,6 +1067,8 @@ D-009 到 D-016 是同一天的決定。D-015 由 PR #5（Issue #4）記錄；D-
 - 與 Core 的差異：DL-004。
 - 殘餘風險：agent 用別的工具直接寫紀錄檔、pseudo-terminal 跑 `accept`、CB-4 偵測不到的範圍（見 reference），以及雲端、CI 或每次重建的環境裡沒有紀錄時一律停下。
 
+2026-12-19 修訂（#156 設計方向，REQ-036、D-043）。版本 4 把外部工具的固定版本、兩份 reviewer agent 的固定命令區塊和執行環境限制納入接受範圍。工具版本變更時要再升版。每個 clone 仍只記錄 `version`、`decision`、`date`。舊紀錄會得到 `STOP VERSION`。合併後先確認外部來源或完成授權安裝，再切換套件，由使用者本人在終端機重新執行 `accept`。主機環境或適用規則有實質變動時，須重新取得接受。
+
 ### D-033 每次 subagent 派工都讀回；session 部分記為已知缺陷（Issue #128）（已決定，2026-12-07）
 
 - 來源：GitHub Issue #128。使用者在 Issue #128 session 自己的訊息（2026-12-07），回答卡片 I128-C1 到 C4、I128-R1-C1 與 R1-C2、I128-R2-C1 到 C3（`.dev/issue-128/cards-1.md` 到 `cards-3.md`）：「C1 a，C2 a，C3 a，C4 a。C3 a：我接受 child session 的 model／effort 在 FU-067 完成前可能仍放寬 Core 的風險。」、「R1-C1 a，R1-C2 a」、「R2-C1 a，R2-C2 照 (a) 的告知部分，但改成主 agent 可以用 host 的 session 工具讀 model 和 effort，只取這兩個值，其他欄位不寫進任何紀錄或公開文字；R2-C3 a」。計畫：`.dev/issue-128/plan.md`。需求：REQ-007、REQ-009、REQ-011。
@@ -1222,6 +1224,17 @@ D-009 到 D-016 是同一天的決定。D-015 由 PR #5（Issue #4）記錄；D-
 - 與 Core 的差異：DL-061（`tighten`）。
 - 殘餘風險：檢查之間改了又改回的變更偵測不到；working tree 審查的 identity 跟著符號連結讀取目標內容；reviewer 的 Read、Grep、Glob 看的是 working tree，部分 staged 的路徑要靠 brief 的讀法規則（推論）；`reviewer-acceptance.md` 的接受文字暗示 CB-4 涵蓋 index，但同一行狀態下的 staged 內容變更 CB-4 看不到（既有情況；修正屬 setup change，列為後續候選）；測試在 working tree 上跑，不是在 staged 候選內容上（R-CAP-3）；`dev-review` 第 1 步一起列出的 CB-4 `git diff HEAD`，遇到 stat 不一致的項目會改寫 `.git/index` 的 stat 資料並執行 repository 的 `post-index-change` hook，`--no-optional-locks` 擋不住（既有行為，不改內容；CB-4 不在本次範圍）；commit 後檢查 (ii) 與 (iii) 之間若有人蓄意改回 index，偵測不到（不在 agent 錯誤的威脅模型內）。
 - Core 回饋：否。
+
+### D-043 審查變更時核對專案規則（Issue #156，2026-12-19 設計方向）
+
+- 依據見 REQ-036 的 `sources`（Issue #156、〈#156 安全設計稿 6〉A 至 G 節、使用者原話）。D-041 移出的專案規則由本案處理。先前審查紀錄的匯入留給 #159。
+- **分工與成本**。依 I153-C5、C6 的 (b) 方案，主代理用 `gather` 蒐集規則。審查者用 `check` 從 Git 獨立重建清單，再用 `show` 讀完每一頁。雙方都要沿著必讀引用追查，審查者判斷適用範圍與違規。重讀會增加成本，但只核對簡報列出的檔案，會漏掉整份未列出的規則（#156 驗收案例）。
+- **比對基準**。雙方各自核對整合目標與完整提交 ID，計算唯一的合併基準。工具依原始路徑位元組、各層內容及祖先目錄計算摘要，讓審查者能查出漏列或中途改變的資料。工具不寫入索引、不下載物件。規則變更本身也受審，不能用來豁免這次變更。違反適用規則時依 REQ-036 和 R-REV-3 判定。R-REV-9 掃描不使用這套工具或判準。
+- **可信入口**。C8 (d) 只用已核准且經核對的外部副本。外部 plugin 快取可直接使用。從受審儲存庫載入套件時，另用外部安裝的固定版本，避免讓受審程式自行證明可信。安裝程式也須來自已核准的外部套件。使用者可自行安裝，或明確指定版本雜湊和根目錄，授權主代理代裝。只補缺檔，既有檔案核對相符才重用，禁止覆寫。審查者不得安裝或執行 `gather`。
+- **執行前核對**。審查者從自己的 agent 檔取得工具的 Git blob ID，每次啟動前用受信任的系統 Git 核對。工具及執行環境須在所有工作樹和共用 Git 目錄之外。原始檔名和 ref 不進入 shell。工具逐頁重新核對來源，區隔儲存庫文字與分頁標記，避免誤把內容當成結尾。預檢成功仍須核對退出碼及完整輸出。
+- **首次導入**。本案基準 `cad4e52` 沒有這套工具，審查沿用該版權限。`check` 和 `show` 記為 `NOT_RUN`，揭露限制。實作者在隔離環境測試候選工具。後續自審須用符合合併基準的已接受外部版本，無法核實就停止。實際候選設定仍須依 D-032 另取使用者決定。設計同意不授權安裝，安裝也不等於接受。
+- **限制**。使用者負責主機設定。CB-4 無法排除同一帳號在檢查與啟動之間替換檔案，CB-6 仍限制載入來源的查證。工具無法保證遠端目標仍相同，也無法判定自然語言的引用是否完整。
+- 與 Core 的差異見 DL-063。無須回饋 Core。這是本套件的審查程序與工具限制。
 
 ---
 
@@ -5077,6 +5090,15 @@ Note (Issue #104, D-031): the read-back narrows to the three dispatches before a
 - Difference from Core: DL-004.
 - Residual risk: an agent that writes the record file with another tool, `accept` run through a pseudo-terminal, what CB-4 does not see (see the reference), and a full stop wherever no record exists (cloud, CI or rebuilt environments).
 
+Revision of 2026-12-19 (Issue #156 design direction, REQ-036, D-043).
+Version 4 covers the external tool pin, the fixed command blocks in both
+reviewer agents and the host restrictions. A pin change requires a new
+version. Each clone still records only `version`, `decision` and `date`.
+An older record gives `STOP VERSION`. After merge, verify the external
+source or complete the authorized installation, then switch packs. Only
+the user runs `accept` again in a terminal. A material change to the host
+environment or applicable rules requires renewed acceptance.
+
 ### D-033 Every subagent dispatch is read back; the session part is a known defect (Issue #128) (decided, 2026-12-07)
 
 - Origin: GitHub Issue #128. The user's own messages in the Issue #128 session (2026-12-07), in answer to cards I128-C1 to C4, I128-R1-C1 and R1-C2, and I128-R2-C1 to C3 (`.dev/issue-128/cards-1.md` to `cards-3.md`): 「C1 a，C2 a，C3 a，C4 a。C3 a：我接受 child session 的 model／effort 在 FU-067 完成前可能仍放寬 Core 的風險。」, 「R1-C1 a，R1-C2 a」 and 「R2-C1 a，R2-C2 照 (a) 的告知部分，但改成主 agent 可以用 host 的 session 工具讀 model 和 effort，只取這兩個值，其他欄位不寫進任何紀錄或公開文字；R2-C3 a」. Plan: `.dev/issue-128/plan.md`. Requirements: REQ-007, REQ-009, REQ-011.
@@ -5232,5 +5254,53 @@ Note (Issue #104, D-031): the read-back narrows to the three dispatches before a
 - Difference from Core: DL-061 (`tighten`).
 - Residual risk: a change that is undone between the checks is not detected; the identity of a working-tree review follows symbolic links and hashes the content of their targets; Read, Grep and Glob of a reviewer show the working tree, so a partly staged path depends on the reading rule of the brief (inference); the accepted text of `reviewer-acceptance.md` implies that CB-4 covers the index, but CB-4 does not see a change of staged content with the same status line (pre-existing; a fix is a setup change and a follow-up candidate); tests run on the working tree, not on the staged candidate (R-CAP-3); the CB-4 `git diff HEAD` that `dev-review` step 1 names with the binding rewrites the stat data of `.git/index` and runs a repository `post-index-change` hook when an entry is stat-dirty, and `--no-optional-locks` does not stop it (pre-existing; no content changes; CB-4 is outside this change); a writer who restores the index between checks (ii) and (iii) after a wrong commit is not detected (deliberate tampering is outside the agent-error threat model).
 - Core feedback: no.
+
+### D-043 Review changes against project rules (Issue #156, design direction of 2026-12-19)
+
+- See REQ-036 `sources` for Issue #156, sections A–G of design draft 6
+  and the user's words. This covers the project rules split out in D-041.
+  Issue #159 retains the intake of earlier reports.
+- **Roles and cost.** Under I153-C5 and C6, both option (b), the main
+  agent gathers rules with `gather`. The reviewer uses `check` to rebuild
+  the list independently from Git and `show` to read every page. Both
+  follow required references. The reviewer judges scope and violations.
+  Repeated reads add cost. Checking only the files in the brief would
+  miss a whole omitted rule file (Issue #156 acceptance cases).
+- **Comparison.** Each agent verifies the integration target and full
+  commit ID and computes the unique merge base. A digest of raw path
+  bytes, content at each layer and ancestor directories helps the reviewer
+  detect omissions and drift. The tool never writes the index or fetches
+  objects. A changed rule is itself under review and cannot exempt the
+  change. Rate violations under REQ-036 and R-REV-3. R-REV-9 scans use
+  neither the tool nor the project rules.
+- **Trusted entry.** C8 (d) permits only a verified, approved external
+  copy. Use an external plugin cache directly. When the pack loads from
+  the repository under review, a separate external installation of the
+  pinned version prevents the candidate from verifying itself. The
+  installer must also come from an approved external pack. The user can
+  install it or explicitly authorize the main agent for a specific pin
+  and root. Add only missing files. Verify existing files before reuse
+  and never overwrite them. Reviewers cannot install or run `gather`.
+- **Checks before execution.** Reviewers take the tool's Git blob ID from
+  their own agent file and verify it with trusted system Git before each
+  launch. Keep the entry and runtime outside all worktrees and the common
+  Git directory. Keep raw file names and refs out of the shell. The tool
+  checks the source again on each page and separates repository text from
+  page markers so the text cannot imitate an ending. Even after preflight,
+  check the exit status and the complete output.
+- **First use.** The base of this change (`cad4e52`) lacks the tool.
+  Review under the base permissions. Record `check` and `show` as
+  `NOT_RUN` and disclose the limit. The implementer tests the candidate
+  tool in isolation. Future self-reviews require an accepted external
+  version that matches the merge base. Stop if verification fails.
+  D-032 requires a separate user decision on the actual candidate setup.
+  Design agreement grants no installation authority. Installation grants
+  no acceptance.
+- **Limits.** The user owns host configuration. CB-4 cannot rule out
+  substitution by the same account between verification and execution.
+  CB-6 still limits verification of the load source. The tool cannot
+  establish remote freshness or completeness of natural-language references.
+- See DL-063 for the difference from Core. No Core feedback is needed.
+  The procedure and tool restrictions are specific to this pack.
 
 </details>

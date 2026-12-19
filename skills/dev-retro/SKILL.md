@@ -281,7 +281,10 @@ write happened.
    is not new evidence. When there is no other new evidence, say that the
    review would only read the old evidence again, ask the user to confirm
    the scope, and wait for the answer.
-5. Dispatch `dev-skills:dev-reviewer` with the role `review-deep` (R-DEL-2)
+5. This entry does not gather project rules. Tell the reviewer to
+   state that limit and never claim complete project rule coverage.
+   A required rule that cannot be checked is a finding.
+   Dispatch `dev-skills:dev-reviewer` with the role `review-deep` (R-DEL-2)
    and a brief (R-DEL-1); the review covers rules of this pack, so it is a
    deep review of the `dev-review` mode table (R-REV-6). The brief binds the exact revision
    (`git rev-parse HEAD` and the diff hash of the read-back). The read-back

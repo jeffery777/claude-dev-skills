@@ -21,6 +21,9 @@ sources:
   - type: chat
     locator: "Claude Code session 2026-12-19, user's own message in the session dispatching the reviews, relayed by the orchestrator session. Question: 同意 #162 新版的設定變更（累計 683200f8…，agent 檔只改 NIT 那一句），維持版本 3 嗎？ Scope: PR #162, cumulative diff SHA-256 683200f8c292033e3dfb370021a489f9002133e3ab1ae8fc9669eae78a516459 against main plus this decision record and its log row. Reviewer acceptance version not raised (3)."
     quote: "同意，維持版本 3"
+  - type: chat
+    locator: "Claude Code session 2026-12-19, user's own message in the session dispatching the reviews, relayed by the orchestrator session. Question: 同意 PR #162 的設定變更（agent 檔：agents/dev-reviewer.md 只有一處修改，把 NIT 的定義從「只限這次改動造成的回歸或錯誤的文件」改成「低於 SHOULD-FIX 的小問題」，並刪掉緊接在後、要求「低於門檻的事項一律記為殘餘風險」的那一句，工具清單和權限都沒改，blob 18d1327；涵蓋目前累計 9f724911…，以及之後不動 agent 檔和被鎖住文字的修正與紀錄行），並維持版本 3 嗎？ Scope: PR #162, agents/dev-reviewer.md blob 18d132719ea0f7cb529e590e7dac6c521111280a, cumulative diff SHA-256 9f724911219a3d6a42d0db7c0a6fba8c8bf3f1a067f4eb20398357fdabd9e31e against main, and later fixes and records that change no agent file or pinned text. Reviewer acceptance version not raised (3)."
+    quote: "同意，維持版本 3"
 non_goals:
   - Extending `in-scope` to documented project rules (Issue #156, I153-C7 (b))
   - Bringing earlier review records or NITs into the brief (Issue #159, I153-FR3-C1 (b))

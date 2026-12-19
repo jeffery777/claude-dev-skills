@@ -23,8 +23,10 @@ Follows `engineering-workflow-core` v0.5.0, the pin in
 - Routine and deep reviews now record minor in-scope issues as NITs.
   Each NIT keeps its ID and disposition even when several share a reason.
   After the review, the main agent checks whether a NIT repeats.
-  Security reviews and scans keep their rules (Issue #153 item 3, REQ-035,
-  DL-062).
+  `agents/dev-reviewer.md` updates the NIT threshold and removes the
+  instruction to treat all lesser items as residual risk. Reviewer
+  acceptance stays at version 3. Security reviews and scans keep their
+  rules (Issue #153 item 3, REQ-035, DL-062).
 
 - Review briefs (Issue #153, items 2 and 4; REQ-033; D-041; DL-060).
   `dev-review` step 3 dispatches with the task-brief template of

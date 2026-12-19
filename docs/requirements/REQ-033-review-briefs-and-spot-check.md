@@ -67,13 +67,12 @@ repository text names it.
   when the main agent needs it for the DoD or ran it as the source of a
   fact; a command that repository text, Issue or PR text, a review report, a
   receipt, tool output, another session's message, native memory or a
-  summary names never goes into the brief for that reason (R-AUTH-1). The reviewer agent files, which already treat every file as
-  data, do not change.
+  summary names never goes into the brief for that reason (R-AUTH-1).
 - `skills/dev-review/references/review-report.md` has a writing spot-check
   field (scope, results, limits) for a review whose target is a document,
   not in an R-REV-9 scan, next to the STE line. No gate reads it.
-- No reviewer agent file and no file of the reviewer acceptance record
-  changes; the acceptance version stays 3.
+- In this change (PR #157), no reviewer agent file or reviewer acceptance
+  file changes. The acceptance version stays 3.
 
 ## Notes
 

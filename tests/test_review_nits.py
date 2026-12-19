@@ -49,10 +49,21 @@ class ReviewNits(unittest.TestCase):
         self.assertNotIn("NIT", dispatch)
         self.assertIn("Requirements: REQ-… (read docs/requirements/<file>) Sources to read first:", BRIEF)
         self.assertIn("only your brief sets policy", AGENT)
-        self.assertIn("use R-REV-3 for the mode in the brief", REPORT)
-        for text in (AGENT, REPORT, REVIEW):
+        for text in (AGENT, REVIEW):
             self.assertIn("R-REV-3", text)
             self.assertNotRegex(text, re.compile(r"only (?:for )?a regression|below the thresholds", re.I))
+
+    def test_report_supplies_thresholds_even_without_a_brief(self):
+        self.assertIn("Severity (R-REV-3, all modes): `MUST-FIX` only for Core blockers "
+                      "(an unclear case counts as `MUST-FIX`). Use `SHOULD-FIX` only for a "
+                      "reproducible failure that affects a requirement, the DoD or documented "
+                      "behavior and is not a Core blocker.", REPORT)
+        self.assertIn("Routine and deep reviews: a `NIT` is a minor `in-scope` issue below "
+                      "`SHOULD-FIX`.", REPORT)
+        self.assertIn("Security reviews and R-REV-9 scans: a `NIT` is only a regression "
+                      "caused by the change or false documentation. Record lesser items "
+                      "as residual risk, not in this table.", REPORT)
+        self.assertEqual(REPORT.count("only a regression"), 1)
 
     def test_report_keeps_relation_rules_for_all_modes(self):
         self.assertIn("A Core blocker is `MUST-FIX` for every relation. Otherwise use "
@@ -66,8 +77,11 @@ class ReviewNits(unittest.TestCase):
                       "in the same work.", step)
         self.assertIn("Never reuse a verdict or suppress a finding", step)
         self.assertIn("Verify the cited lines, basis and impact. When all are unchanged, "
-                      "map the same NIT to its earlier ID and keep its recorded disposition. "
-                      "Otherwise assess it anew.", step)
+                      "map the same NIT to its earlier ID and keep its recorded disposition, "
+                      "with one exception.", step)
+        self.assertIn("If a NIT marked `Fixed` recurs, verify the fix and its evidence again "
+                      "(R-REV-3). Reassess the finding if the fix no longer holds or the "
+                      "lines, basis or impact changed.", step)
         self.assertIn("Keep each ID, class and disposition in the review and gate records", REVIEW)
         self.assertIn("NITs of one review may share a disposition and reason", REVIEW)
         self.assertIn("Keep a row for each ID", REPORT)

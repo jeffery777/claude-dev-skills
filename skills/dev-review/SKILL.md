@@ -165,8 +165,10 @@ secret or private identifier they report (R-REV-8).
    - After the review, the main agent checks for a repeat of a NIT in
      the same work. Never reuse a verdict or suppress a finding. Verify
      the cited lines, basis and impact. When all are unchanged, map the
-     same NIT to its earlier ID and keep its recorded disposition.
-     Otherwise assess it anew.
+     same NIT to its earlier ID and keep its recorded disposition, with
+     one exception. If a NIT marked `Fixed` recurs, verify the fix and
+     its evidence again (R-REV-3). Reassess the finding if the fix no
+     longer holds or the lines, basis or impact changed.
    - Keep each ID, class and disposition in the review and gate records.
      NITs of one review may share a disposition and reason when the same
      rationale applies. Keep all evidence required by R-REV-3 for each ID.

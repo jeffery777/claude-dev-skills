@@ -236,3 +236,5 @@ Append-only. Never rewrite earlier lines; add a new line for each change.
 | 2026-12-19 | REQ-012 | MR162-01 (b) applied. Keep the original scope of item 1 and change only the NIT threshold. | REQ-012 sources, MR162-01 |
 | 2026-12-19 | REQ-035 | MR162-01 (b) and MR162-02 (b) applied. Leave project rules to #156 and earlier report intake to #159. Retain post-review NIT mapping. | REQ-035 sources and Scope decisions |
 | 2026-12-19 | REQ-035 | Recorded the revised PR #162 setup decision. Reviewer acceptance stays at version 3. | REQ-035 sources, cumulative diff 683200f8 plus this record |
+| 2026-12-19 | REQ-033 | Clarified that the unchanged reviewer files and acceptance version refer to PR #157. | REQ-033 Acceptance, D-041 and PR #157 |
+| 2026-12-19 | REQ-035 | Recorded the PR #162 round 2 setup decision. Reviewer acceptance stays at version 3. | REQ-035 sources, cumulative diff 9f724911 and later fixes and records that leave agent files and pinned text unchanged |

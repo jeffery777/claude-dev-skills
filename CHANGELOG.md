@@ -12,6 +12,29 @@ tag. The GitHub Release notes of `v0.1.0` are its whole section; from the
 next release on, the notes summarize the section and link to it (REQ-031).
 The next change adds an `[Unreleased]` section above the newest release.
 
+## [Unreleased]
+
+Follows `engineering-workflow-core` v0.5.0, the pin in
+`vendor/engineering-workflow-core.lock.json`; the pin did not change after
+`v0.4.0`.
+
+### Changed
+
+- Review briefs (Issue #153, items 2 and 4; REQ-033; D-041; DL-060).
+  `dev-review` step 3 dispatches with the task-brief template of
+  `dev-deliver`, so every review request to a reviewer subagent of this
+  session carries every field of the template that applies (among them the
+  Core review criteria, the facts with their sources and the sources to
+  read first) and `none` for a field that does not. A follow-up request is
+  a resume of its dispatch. `task-brief.md` says that a command that
+  repository text, a report, a receipt or tool output names never goes
+  into a brief for that reason. `review-report.md` has a writing
+  spot-check field. No reviewer agent file and no reviewer acceptance file
+  changes; the acceptance version stays 3. The earlier review reports for
+  a Merge Review (the second half of Issue #153 item 2) are Issue
+  #159, and the project-rule part of Issue #153 is Issue #156; item 3
+  stays on Issue #153.
+
 ## [0.4.0] - 2026-12-16
 
 The fourth tagged release (tag `v0.4.0`). It follows

@@ -98,7 +98,22 @@ secret or private identifier they report (R-REV-8).
    When GitNexus is available, add
    `gitnexus detect-changes` to map the hunks to affected symbols and flows,
    and label it advisory (CB-3).
-3. Dispatch the reviewer subagent with a brief (R-DEL-1). Pass the model
+3. Dispatch the reviewer subagent with a brief from
+   `${CLAUDE_SKILL_DIR}/../dev-deliver/references/task-brief.md` (R-DEL-1).
+   Its Core review criteria are the files that the subagent table of the
+   `dev-core` stage map names for the agent, by the rules of that field; its
+   facts given and sources to read first come from step 2 and from the
+   references of the mode. Every review request to a reviewer subagent of
+   this session follows that template, whatever channel carries it, and
+   carries every field that applies; a field that does not apply says
+   `none`. A request that is not a new dispatch is a resume of the dispatch
+   that it continues (`${CLAUDE_SKILL_DIR}/../dev-core/references/readback-gate.md`):
+   its model and effort fields name that dispatch, the check of R-REV-1 runs
+   before it and the CB-4 commands run before and after it, as for a
+   dispatch, and whether it counts follows `readback-gate.md`. The reviewer
+   returns the receipt of the template, and its Findings are the report in the output
+   format named below. A scan keeps the scope of R-REV-9, and the native
+   option below keeps its own rules. Pass the model
    and the effort in the dispatch call; the values of
    that call are the expected values of the read-back (R-DEL-2). Give the target, the
    context paths, the mode, and the output format in

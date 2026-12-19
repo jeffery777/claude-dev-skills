@@ -57,6 +57,9 @@ sources:
   - type: chat
     locator: "Claude Code session 2026-12-16 (orchestrator session, relayed to the Issue #148 session), user answer to card I148-C1, item A (`.dev/issue-148/cards-1.md`), question: whether A is adopted with the scope of the card (agreed / not adopted); before the question the orchestrator explained that the wording test applies only to the gates, checks and texts of this pack, and that asking only for a `gap` applies to every project that uses the pack"
     quote: "A 同意"
+  - type: chat
+    locator: "Claude Code session 2026-12-19, relayed by the orchestrator session. Question: adopt Issue #153 proposal 3 (include documented project rules, retain MUST-FIX and SHOULD-FIX, give minor in-scope issues NIT IDs and dispositions, allow batch disposition) or keep REQ-012 item 1?"
+    quote: "同意 NIT 新定義。"
 non_goals:
   - D-009 to D-012, the context-cost sentence, CHANGELOG, core-feedback and cleanups (PR-C)
   - Changes to engineering-workflow-core, codex-dev-skills or grok-build-dev-skills
@@ -79,6 +82,9 @@ user only on a `MUST-FIX`, a requirement change or a loosening (Issue #104).
 Review records never create a new head.
 
 ## Acceptance
+
+- Issue #153: [[REQ-035]] replaces the NIT threshold of item 1 for routine
+  and deep reviews and includes documented project criteria in scope.
 
 - `dev-core` defines the severity thresholds, classification before fixing,
   the narrow confirmation before a push, evidence reuse in the Merge Review

@@ -360,6 +360,8 @@ Phase 1 之後新增的技能（不屬於 D-008 的 Phase 1 範圍）：
 
 ### D-013 Review 收斂規則（已決定，2026-10-20）
 
+2026-12-19 修訂（REQ-035、DL-062）。以下第 1 項保留原決策。一般與深入審查改依 R-REV-3 判定專案規則與 NIT，並依 dev-review 第 5 步保留每項處置。安全審查和掃描沿用原規則。
+
 註記（Issue #104，D-031）：第 5 點的停止已取消，R-VER-2 回到 Core 的重新評估。
 
 - 來源：PR #2 的 Merge Review 1 到 5 一直出現新的 finding，沒有收斂；Merge Review 6 與 7 沒有 finding。PR-A（Issue #4）在第 2 輪之後先套用這些規則重新評估，移除了沒有需求對應的檢查（`.dev/issue-4-commit-security/reviews/round-2.md`）。需求見 REQ-012。
@@ -1904,6 +1906,11 @@ session never counts; see D-028.)
   checkpoint and the resume.
 
 ### D-013 Review convergence (decided, 2026-10-20)
+
+Revision of 2026-12-19 (REQ-035, DL-062). Item 1 below records the original
+decision. For routine and deep reviews, R-REV-3 now governs project rules
+and NITs. Follow dev-review step 5 for dispositions. Security reviews and
+scans keep the original rules.
 
 Note (Issue #104, D-031): the stop of item 5 is gone; R-VER-2 is back at the Core re-evaluation.
 

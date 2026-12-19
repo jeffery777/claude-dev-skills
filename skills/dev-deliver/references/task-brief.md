@@ -4,7 +4,7 @@
 ## Task <node-id>: <title>
 Role: explorer | implementer | reviewer | security-reviewer
 Objective: <one sentence>
-Requirements: REQ-… (read docs/requirements/<file>)
+Requirements: REQ-… (read docs/requirements/<file>); for routine and deep reviews include applicable project criteria with base revision and path:line (R-REV-3)
 Sources to read first: <paths, graph node, review report>
 Writing contract (when the document is the deliverable, R-WRT-2): <normalized absolute path, with no `..` segment, of `vendor/engineering-workflow-core/contracts/writing.md` of the pack you loaded> | none
 Facts given: each with its source (R-EVD-3): <fact> (source: <source>) | none

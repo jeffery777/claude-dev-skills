@@ -20,6 +20,11 @@ Follows `engineering-workflow-core` v0.5.0, the pin in
 
 ### Changed
 
+- Routine and deep reviews now check documented project rules in the brief
+  and record minor in-scope issues as NITs. Each NIT keeps its ID and
+  disposition even when several share a reason. Security reviews and scans
+  keep their rules (Issue #153 item 3, REQ-035, DL-062).
+
 - Review briefs (Issue #153, items 2 and 4; REQ-033; D-041; DL-060).
   `dev-review` step 3 dispatches with the task-brief template of
   `dev-deliver`, so every review request to a reviewer subagent of this

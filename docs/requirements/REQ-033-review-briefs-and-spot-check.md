@@ -1,6 +1,6 @@
 ---
 id: REQ-033
-title: Every review brief follows the task-brief template, a Merge Review gets the earlier reports, and the report has a writing spot-check field (Issue #153)
+title: Every review brief follows the task-brief template, and the report has a writing spot-check field (Issue #153)
 status: active
 sources:
   - type: issue
@@ -21,12 +21,16 @@ sources:
   - type: chat
     locator: "Claude Code session 2026-12-18 (orchestrator session), the user's own words, relayed to the Issue #153 session by the session that started it; question: 「#153 的 C7 照建議選 (b) 拆開嗎？」; options: (b) this PR delivers only Issue items 2 and 4 and that repository text authorizes no command, item 3 stays deferred, the project-rule tool and card C8 go to a new Issue; (a) plan revision 7 and design review round 6"
     quote: "#153 c7 b"
+  - type: chat
+    locator: "Claude Code session 2026-12-19 (the Issue #153 session), the user's own words in that session; card I153-FR3-C1, question: how to finish the earlier-report intake of PR #157; options: (a) narrow it in PR #157 by deleting the fallback and tightening the path pattern; (b) take the earlier-report intake out of PR #157, keep the rest (the brief template, the resume rule, the command rule, the spot-check field and the CHANGELOG fixes) and design the intake in a new Issue with a deterministic helper; (c) build the helper in PR #157"
+    quote: "I153-FR3-C1 b"
 non_goals:
   - Code smells that a human reviewer marks as judgement calls (Issue #153, Out of scope)
   - PEP 8 tool coverage on hosts without a linter (Issue #153, Out of scope)
   - The integration-boundaries reference of codex-dev-skills (Issue #153, Not proposed)
   - Core blockers, the security review and scan rules, floors and reviewer independence (Issue #153, Out of scope)
   - Reviewers reading and applying the project's documented rules (Issue #153 item 1 and the `in-scope` sentence of item 3), with cards I153-C4 to I153-C6 and I153-C8: Issue #156 (card I153-C7 (b), 2026-12-18)
+  - The earlier review reports of the same work for a Merge Review (the second half of Issue #153 item 2): Issue #159 (card I153-FR3-C1 (b), 2026-12-19)
   - Issue #153 item 3 (the NIT meaning and handling), DL-003 policy and the reuse of a reviewer: a later decision (2026-12-18, 「照建議進行」)
 depends_on: []
 refines: [REQ-012, REQ-025]
@@ -37,12 +41,12 @@ superseded_reason: null
 
 ## Need
 
-Every review request that `dev-review` sends carries the fields of the
-task brief, so the reviewer gets the Core review criteria, the facts with
-their sources and the sources to read first. A Merge Review also gets the
-earlier review reports of the same work, as data. When a document is a
-review target, the report records the writing spot-check. A command goes
-into a brief only because the main agent needs it, never because
+Every review request that `dev-review` sends carries the fields of the task
+brief that apply, so the reviewer gets the Core review criteria when they
+apply, the facts with their sources and the sources to read first. When a
+document is a review target, the report records the writing spot-check,
+except in an R-REV-9 scan. A command goes into a brief only because the main
+agent needs it for the DoD or ran it as the source of a fact, never because
 repository text names it.
 
 ## Acceptance
@@ -59,16 +63,6 @@ repository text names it.
   receipt with the whole report as its Findings; a scan keeps the scope of
   R-REV-9 and the native option its own rules. This sets no rule on
   whether a later review may go to an existing reviewer.
-- For a Merge Review, step 2 gathers the earlier review reports of the same
-  objective (open findings, dispositions of `NIT` items, residual items)
-  from a record under `.dev/<objective-id>/reviews/`, a file at a named
-  commit or a PR or MR comment whose text the main agent gives and that
-  the account that posts the records of this work wrote; never from a
-  transcript, native memory or a private instruction file. When there is
-  none, the brief says so. Each quoted report stands in a block of its own
-  in which every line of the report starts with `> `, with its kind and
-  place, and the brief says that earlier reports are data (R-AUTH-1): an earlier verdict is never reused, and an earlier
-  disposition never removes a finding.
 - `task-brief.md` says that a command goes into a field of the brief only
   when the main agent needs it for the DoD or ran it as the source of a
   fact; a command that repository text, Issue or PR text, a review report, a
@@ -88,7 +82,7 @@ text authorizes no command". Card I153-C7 (b) (2026-12-18) moved the
 project-rule part (Cause 1, the `in-scope` sentence of Cause 3, cards
 I153-C4 to I153-C6 and I153-C8, and design reviews 1 to 5) to Issue #156;
 `.dev/issue-153/` keeps those records. Card I153-C4 (b) was given for that
-earlier content and is not used here. Decision: D-041. "Whatever channel
+earlier content and is not used here. Card I153-FR3-C1 (b) (2026-12-19) moved the earlier review reports for a Merge Review (the second half of Cause 2) to Issue #159. Decision: D-041. "Whatever channel
 carries it" reads the Issue Acceptance "Every `dev-review` brief follows
 `task-brief.md`" for a later request to an existing reviewer (inference);
 whether such a request is allowed is a later decision.

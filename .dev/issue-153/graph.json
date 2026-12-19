@@ -2,7 +2,7 @@
   "schema": "claude-dev-graph/v1",
   "objective": {
     "id": "issue-153",
-    "title": "Review briefs from the task-brief template, Merge Review context and a writing spot-check field",
+    "title": "Review briefs from the task-brief template and a writing spot-check field",
     "rigor": "strict",
     "requirements": [
       "REQ-012",
@@ -28,7 +28,7 @@
     },
     {
       "id": "A",
-      "title": "Review briefs from the task-brief template, Merge Review context, no command from repository text, spot-check field",
+      "title": "Review briefs from the task-brief template, no command from repository text, spot-check field",
       "kind": "implement",
       "requirements": [
         "REQ-033"

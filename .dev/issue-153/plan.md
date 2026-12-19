@@ -2,6 +2,11 @@
 
 Written per ASD-STE100 principles; full conformance not verified.
 
+Revision 10 (2026-12-19), after card I153-FR3-C1 (b), the user's own
+words 「I153-FR3-C1 b」: the earlier review reports for a Merge Review
+(E3 below, the second half of Issue item 2) leave this change for Issue
+#159; `dev-review` step 2 keeps its base text, and the records of
+that card stay outside the PR branch (R-EXH-3).
 Revision 9 (2026-12-18): the fixes of implementation review rounds 1
 and 2 (`reviews/implementation-round-1.md` to `-3.md`) are in the rule
 text; `.dev/issue-153/events.jsonl` (times of day) is not committed; the E1 to E4

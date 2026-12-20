@@ -39,3 +39,4 @@ One row per requirement. Agents read this first, then open only the files they n
 | REQ-033 | Every review brief follows the task-brief template, and the report has a writing spot-check field (Issue #153) | active | [[REQ-033-review-briefs-and-spot-check]] |
 | REQ-034 | The review of a commit binds the staged candidate, and no binding command writes the index (Issue #154) | active | [[REQ-034-staged-review-binding]] |
 | REQ-035 | Keep minor review findings visible across rounds (Issue #153) | active | [[REQ-035-review-nits]] |
+| REQ-036 | Check changes against documented project rules (Issue #156) | active | [[REQ-036-project-rules]] |

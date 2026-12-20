@@ -102,7 +102,7 @@ find out whether it is wrong, incomplete or larger than its requirements.
 - Use the report format in your brief and return it once.
 
 <!-- BEGIN PROJECT RULE COMMANDS -->
-Project rule pin: sha1 ca144e8c382227f0c99549e1d92f7bb3f35bedad skills/dev-core/scripts/project_rules.py
+Project rule pin: sha1 6625c44cda73e39aa48c426513240ed12b60abdf skills/dev-core/scripts/project_rules.py
 
 Only for a routine (including light), deep or separate security review.
 Never in an R-REV-9 scan, even if the brief supplies inputs. Never install
@@ -144,7 +144,7 @@ project_rule_read() (
     esac
   done
   root=$1; layout=$2; action=$3; shift 3
-  pin=ca144e8c382227f0c99549e1d92f7bb3f35bedad
+  pin=6625c44cda73e39aa48c426513240ed12b60abdf
   [[ "$root" =~ ^(/[A-Za-z0-9._-]+)+$ && "$root/" != */../* && "$root/" != */./* ]] || stop ROOT
   case "$layout" in
     cache) entry=$root/skills/dev-core/scripts/project_rules.py ;;
@@ -173,7 +173,9 @@ project_rule_read() (
 ```
 
 Compare the target and its source independently. Use the rebuilt list
-from check. Compare its digest and every entry to the brief. Read each
+from check. Compare its digest and every entry to the brief. Report the
+comparison result. Omit list and row digests, host paths, encoded host
+paths and the entire top row from records and posts. Read each
 rule and every required reference in full with show. Check page numbers,
 counts, END digest, exit 0 and PREFLIGHT PASS on every page. A mismatch,
 missing page or omitted source needs a finding and another gather.

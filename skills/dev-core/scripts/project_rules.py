@@ -248,6 +248,7 @@ class Repository:
                        "refs/heads/", "refs/remotes/")
         require(raw.endswith(b"\n"), "REF")
         candidates = [row.split(b"\0") for row in raw[:-1].split(b"\n")]
+        require(all(len(row) == 5 for row in candidates), "REF")
         upstreams = {row[4] for row in candidates if row[2] == b"*"}
         for oid, name, current, symbolic, _ in candidates:
             if (name.startswith(namespace) and self.oid(oid) == args.target and current != b"*"
@@ -484,7 +485,8 @@ def escape(char):
     if 0xdc80 <= code <= 0xdcff:
         return "\\x%02x" % (code - 0xdc00)
     # Older Unicode tables can classify newer format controls as unassigned.
-    invisible = (code in (0x115f, 0x1160, 0x3164, 0xffa0) or 0x180b <= code <= 0x180f
+    invisible = (code in (0x034f, 0x115f, 0x1160, 0x17b4, 0x17b5, 0x3164, 0xffa0)
+                 or (code != 0x20 and unicodedata.category(char) == "Zs") or 0x180b <= code <= 0x180f
                  or 0xfe00 <= code <= 0xfe0f or 0xe0100 <= code <= 0xe01ef)
     if invisible or (char != "\t" and unicodedata.category(char) in ("Cc", "Cf", "Cn", "Cs", "Zl", "Zp")):
         return ("\\u%04x" if code <= 65535 else "\\U%08x") % code
@@ -505,7 +507,8 @@ def text_rows(data):
 
 def inventory_lines(rows):
     for row in rows:
-        row = dict(row, row_digest=sha(compact(row).encode()))
+        if row["kind"] != "top":
+            row = dict(row, row_digest=sha(compact(row).encode()))
         for key, field in (("ref_hex", "name"), ("path_hex", "display"), ("target_hex", "target")):
             if key in row:
                 name = bytes.fromhex(row[key]).decode("utf-8", "surrogateescape")
@@ -544,7 +547,9 @@ def main():
     rows, content = (choices, None) if choices else repo.inventory()
     identity = dict(version=1, catalog=args.catalog, mode=args.mode, target=args.target, namespace=args.namespace,
                     ref_hex=args.ref_hex, base=repo.base, head=repo.head,
-                    top_hex=repo.top.hex(), cites=sorted(set(args.cite)))
+                    cites=sorted(set(args.cite)))
+    # The private top path is checked separately. Keep it out of both
+    # list and row digests, including the transport row for long paths.
     digest = sha(compact([identity, rows]).encode())
     require(repo.run("rev-parse", "--verify", "HEAD") == repo.head.encode() + b"\n"
             and choices == repo.target(), "DRIFT")

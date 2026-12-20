@@ -504,7 +504,9 @@ project_rule_read() (
 ```
 
 Compare the target and its source independently. Use the rebuilt list
-from check. Compare its digest and every entry to the brief. Read each
+from check. Compare its digest and every entry to the brief. Report the
+comparison result. Omit list and row digests, host paths, encoded host
+paths and the entire top row from records and posts. Read each
 rule and every required reference in full with show. Check page numbers,
 counts, END digest, exit 0 and PREFLIGHT PASS on every page. A mismatch,
 missing page or omitted source needs a finding and another gather.

@@ -60,7 +60,7 @@ project_rule_read() (
     esac
   done
   root=$1; layout=$2; action=$3; shift 3
-  pin=ca144e8c382227f0c99549e1d92f7bb3f35bedad
+  pin=6625c44cda73e39aa48c426513240ed12b60abdf
   [[ "$root" =~ ^(/[A-Za-z0-9._-]+)+$ && "$root/" != */../* && "$root/" != */./* ]] || stop ROOT
   case "$layout" in
     cache) entry=$root/skills/dev-core/scripts/project_rules.py ;;
@@ -136,15 +136,19 @@ project_rule_read() (
   Use show as below to read files. Do not interpret successful enumeration
   as proof of complete natural-language references.
 - Supply the full list, identities, reasons, digest, top hex, mode and
-  scope in the task brief. Pass the external root privately at dispatch.
-  Mask host paths (including encoded values) in records. Include the
-  criteria from R-REV-3, never repository commands.
+  scope in the private dispatch only. Include the verified external
+  root and R-REV-3 criteria there. Never include repository commands.
+  In records and posts, report whether the digests matched. Omit list
+  and row digests, host paths, encoded host paths and the entire top row.
+  Mask all other private data under R-REV-8.
 
 ## Check independently
 
 Before tests, the reviewer verifies the source, target, M and layers and
 uses `check` with the same scope options, `--top-hex <top_hex>` and
-`--digest <digest>`. Check rebuilds from Git. Use its list as the reading
+`--digest <digest>`. Check and show verify the top path separately on
+every call. The list digest excludes that path. A top row has no row
+digest. Check rebuilds from Git. Use its list as the reading
 list. Compare every entry against the brief, including absence evidence.
 On STOP DIGEST, check returns a diagnostic page and a nonzero exit.
 Compare its row digests with the brief to locate the difference. Do not
@@ -158,6 +162,11 @@ default. Use the base as the criterion. Read changed versions separately,
 including deletions and both ends of renames. A changed rule cannot
 exempt the change. A one-hop relative link is resolved within the same
 Git layer only. The tool never follows a filesystem link.
+STOP TYPE means the selected rule is not a regular file after allowed
+link resolution. This includes a gitlink at a rule name or a cited
+path. STOP CITE means a citation ID is invalid or cannot be matched,
+for example a path inside a submodule absent from the parent inventory.
+Report the missing verification as a finding. Never enter the submodule.
 
 Use `show` with the check options and the row's `--layer`, `--path-id`
 and `--blob`. Read all cited documents and trace their required references

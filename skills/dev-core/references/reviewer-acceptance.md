@@ -22,7 +22,7 @@ the record does not apply.
 
 ## Accepted text (version 4)
 
-Project rule pin: sha1 ca144e8c382227f0c99549e1d92f7bb3f35bedad skills/dev-core/scripts/project_rules.py
+Project rule pin: sha1 6625c44cda73e39aa48c426513240ed12b60abdf skills/dev-core/scripts/project_rules.py
 
 - The two reviewers also need Bash to verify project rules independently.
   In routine (including light), deep and separate security reviews, allow
@@ -180,4 +180,4 @@ digest only, with the reason below. Both need the setup-change decision.
 | 1 | First version (Issue #106 PR-1, head `92492bf`); never in a merged pack. |
 | 2 | The setup-change rule records the change that the decision was given for (Merge Review finding MR107B-01; card I106-C5 (b) has these words). The Accepted text did not change. |
 | 3 | The record key drops `st_dev`, which changed at a reboot (card I106-C10 (a)); the Accepted text did not change. |
-| 4 | Project rule tool ca144e8c382227f0c99549e1d92f7bb3f35bedad and the fixed reviewer commands (Issue #156). A new tool blob requires a new version and acceptance. |
+| 4 | Project rule tool 6625c44cda73e39aa48c426513240ed12b60abdf and the fixed reviewer commands (Issue #156). A new tool blob requires a new version and acceptance. |

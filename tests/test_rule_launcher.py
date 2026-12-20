@@ -61,6 +61,14 @@ class Pins(unittest.TestCase):
                 agent.write_text(changed)
                 self.assertTrue(mod.project_rule_errors(root))
 
+    def test_records_exclude_private_project_rule_inputs(self):
+        report = ROOT / "skills/dev-review/references/review-report.md"
+        self.assertIn("digest comparison (match, mismatch or not checked)", report.read_text())
+        for rel in ("skills/dev-review/references/project-rules.md", "skills/dev-deliver/references/task-brief.md",
+                    "agents/dev-reviewer.md", "agents/dev-security-reviewer.md", "skills/dev-review/references/review-report.md"):
+            text = " ".join((ROOT / rel).read_text().split())
+            self.assertIn("Omit list and row digests, host paths, encoded host paths and the entire top row", text)
+
     def test_project_rule_policy_is_bound(self):
         self.assertIn("does not gather project rules", (ROOT / "skills/dev-retro/SKILL.md").read_text())
         core = (CORE / "SKILL.md").read_text()

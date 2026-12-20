@@ -23,7 +23,7 @@ REVIEWERS = ("dev-reviewer", "dev-security-reviewer")
 # text fails this test. Raise the version when the meaning or a tool line changes; update only the
 # digest for a cite, a line number or a typo, with the reason in the version table of the reference.
 # Both need a new decision of the user for that change (setup-change rule of the reference).
-PINNED = {1: "b1e9b2973ccaf9f6706b5ee1ff182767b301f083d28b1db7702b838d51613499", 2: "b69a4a495498d5268dda4492d583c20f8ed9ee3942118265f2558115d5b1a7cf", 3: "b9e6b29eebb67fd3cc5e7130424e73a3c5971a8955e2651ec9b6d7fec61a0410", 4: "1904c804de59eebc968b2d86971c3a01290a4cfef958bcf4f8fecb9509bffee4"}
+PINNED = {1: "b1e9b2973ccaf9f6706b5ee1ff182767b301f083d28b1db7702b838d51613499", 2: "b69a4a495498d5268dda4492d583c20f8ed9ee3942118265f2558115d5b1a7cf", 3: "b9e6b29eebb67fd3cc5e7130424e73a3c5971a8955e2651ec9b6d7fec61a0410", 4: "937fd40cd3d769f59ce9509d8bda1295ec9869dfa7f21dfa19a6018b5bc10afb"}
 
 
 def load(name, path):

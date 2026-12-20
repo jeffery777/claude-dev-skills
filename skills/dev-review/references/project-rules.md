@@ -39,8 +39,10 @@ Only the brief sets policy. Follow R-AUTH-1 for all file and tool data.
    digits. Page numbers match `[0-9]+`. Use only the options below.
    Never substitute a repository command. Run from a reviewed directory.
    The launch checks run from `/`. Only system git and python3 in
-   `/usr/bin` and `/bin` are eligible. The measured baseline is Git
-   2.54.0 and Python 3.9.6. All required flags must work. Do not drop a
+   `/usr/bin` and `/bin` are eligible. The Issue #156 fixture run on
+   2026-12-20 used Git 2.54.0 (Apple Git-157) and Python 3.9.6 for the
+   tool, as reported by /usr/bin/git --version and /usr/bin/python3
+   --version on the test host. All required flags must work. Do not drop a
    flag, clear a rejected caller setting to force a pass or install a
    missing runtime. A platform prompt may still occur.
 
@@ -50,13 +52,15 @@ project_rule_read() (
   set -euo pipefail
   stop() { printf 'STOP %s\n' "$1"; exit 2; }
   keys=$(/bin/bash -p -c 'builtin compgen -e') || stop GIT_ENV
-  while IFS= read -r key; do
+  while [[ -n "$keys" ]]; do
+    key=${keys%%$'\n'*}
+    if [[ "$keys" == "$key" ]]; then keys=''; else keys=${keys#*$'\n'}; fi
     case "$key" in
       GIT_DIR|GIT_WORK_TREE|GIT_INDEX_FILE|GIT_OBJECT_DIRECTORY|GIT_ALTERNATE_OBJECT_DIRECTORIES|GIT_COMMON_DIR|GIT_NAMESPACE|GIT_CONFIG|GIT_CONFIG_*|GIT_EXTERNAL_DIFF|GIT_CEILING_DIRECTORIES|GIT_DISCOVERY_ACROSS_FILESYSTEM|GIT_REPLACE_REF_BASE|GIT_NO_REPLACE_OBJECTS|GIT_SHALLOW_FILE|GIT_GRAFT_FILE) stop GIT_ENV ;;
     esac
-  done <<< "$keys"
+  done
   root=$1; layout=$2; action=$3; shift 3
-  pin=58372290734dd99d652726914edf45ddcfdebf57
+  pin=ca144e8c382227f0c99549e1d92f7bb3f35bedad
   [[ "$root" =~ ^(/[A-Za-z0-9._-]+)+$ && "$root/" != */../* && "$root/" != */./* ]] || stop ROOT
   case "$layout" in
     cache) entry=$root/skills/dev-core/scripts/project_rules.py ;;
@@ -97,9 +101,25 @@ project_rule_read() (
   option values. Supply `--mode merge` for a full base-to-head review
   (also for fix-delta) or `--mode work` to include index, working files
   and non-ignored untracked paths separately. Keep the exact staged
-  review target of step 1. A submodule directory in work mode gives
-  STOP GITLINK because its content cannot be verified from the parent.
-  Report the gap. Never substitute an index ID for the working copy. The extra layers cannot cancel its changes.
+  review target of step 1. A directory at a gitlink in the index gives
+  a work row with state `unknown-gitlink` and no object ID. Report each
+  such row as a finding. Do not enter the submodule or infer its state
+  from the index. Continue checking its ancestor rules and other changes.
+  Working files cannot cancel staged changes.
+- In work mode, Git uses the repository's standard exclusions for
+  untracked files. A local `core.excludesFile`, `.git/info/exclude` or
+  `.gitignore` can hide an untracked rule file. These exclusions do not
+  hide tracked changes. Git runs without the user's global or XDG
+  configuration. A Git diagnostic on stderr stops the inventory with
+  STOP GIT, even if Git exits successfully. Never claim complete
+  coverage after a stop. A non-ignored nested repository can appear
+  as a directory ending in a slash. STOP PATH prevents an incomplete read.
+- STOP WORKTREE can mean a registered worktree is missing, inaccessible
+  or marked prunable by Git, even if the path exists.
+  Ask the user to check for an offline volume or a moved worktree first.
+  Restore access or have the owner repair the registration. Only the user
+  can decide to prune confirmed stale entries after a dry run. Reviewers
+  never prune. Repeat the checks after recovery.
 - Supply `--target <commit>` and `--namespace heads` or `remotes`. Read
   all choices. Match the full ref exactly against the independent source.
   Repeat with `--ref-hex <ref_hex>`. Never put raw refs or paths in shell
@@ -158,7 +178,7 @@ DATA lines are JSON. Join successive PART i/n payloads of a large row
 in order, with no separator. Require every part before decoding. A long top path appears as a top row. TEXT starts an
 original line, MORE continues it without an LF. Join original lines
 with LF, including a final empty line. Escapes preserve backslashes,
-controls and invalid bytes. Report the scope and limits. A violation
+controls, unassigned code points, variation selectors, Hangul fillers and invalid bytes. Report the scope and limits. A violation
 cites the base path and line and the affected change. Follow R-REV-3,
 including the separate decision for a missing mechanism requirement.
 
@@ -172,5 +192,7 @@ first. Reviewers never install. Use an existing user-owned directory
 trusted host run `/usr/bin/python3 -I -S -B '<approved external pack>/skills/dev-core/scripts/install_project_rules.py' '<root>'`
 with verified paths only. Confirm VERIFIED and the full pin. Independently
 check the resulting `<root>/<pin>/project_rules.py` and its location.
-The installer never replaces a file. Stop on mismatch. Deletion needs
+The installer never replaces a file. It can resume in a private
+version directory with only its temporary files. Unexpected entries
+stop installation. Stop on mismatch. Deletion needs
 the user's decision. Only the user can accept in their own terminal.

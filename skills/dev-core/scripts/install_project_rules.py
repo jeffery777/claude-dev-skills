@@ -71,11 +71,20 @@ def install(root):
     data = source.read_bytes()
     check(hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() == pin)
     destination = root / pin
-    destination.mkdir(mode=0o700, exist_ok=True)
+    try:
+        destination.mkdir(mode=0o700)
+    except FileExistsError:
+        pass
     private_dir(destination)
     entry = destination / NAME
+    for child in destination.iterdir():
+        if child != entry:
+            info = child.lstat()
+            check(re.fullmatch(r"\.project_rules-[a-z0-9_]+", child.name)
+                  and stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid()
+                  and stat.S_IMODE(info.st_mode) in (0o400, 0o600))
     if not os.path.lexists(entry):
-        with tempfile.NamedTemporaryFile(dir=destination, delete=False) as tmp:
+        with tempfile.NamedTemporaryFile(dir=destination, prefix=".project_rules-", delete=False) as tmp:
             tmp.write(data)
             tmp.flush()
             os.fchmod(tmp.fileno(), 0o400)

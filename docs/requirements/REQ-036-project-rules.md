@@ -27,6 +27,9 @@ sources:
   - type: chat
     locator: "2026-12-20, user's setup decision relayed by the Claude session dispatching the reviews. Question: 同意 #156 候選 3d7afb5b 的設定變更並升到版本 4 嗎？請回「同意，升到版本 4」或「先討論」。 Covers staged 3d7afb5b (base cad4e52, tree 53fa1bb7, reviewer blobs b6dfc0da and 0515ef3f, tool pin 58372290) and later record-only lines that change no agent file or pinned text. Excludes installation, running accept on the user's behalf, merge and any other behavior change."
     quote: "同意升到版本4"
+  - type: chat
+    locator: "2026-12-20, user's replacement setup decision relayed by the Claude session dispatching the reviews. Question: 同意 #156 新候選 7ce061c5 的設定變更並升到版本 4 嗎？請回「同意，升到版本 4」或「先討論」。 Covers staged 7ce061c5 on parent tree 7916b43b (cumulative 8c549033 against cad4e52, tree 40f23a68, reviewer blobs 922a509a and 8c7b7984, tool pin ca144e8c, PINNED[4] 937fd40c) and later record-only lines that change no agent file or pinned text. Excludes installation, accept by an agent, merge and any later changes to agent files or pinned text. The user was told that even harmless Git warnings can stop the tool."
+    quote: "同意，升到版本 4"
 non_goals:
   - Applying project rules or running the tool in an R-REV-9 scan
   - "Changing NIT handling (REQ-035), importing earlier reports (Issue #159) or adding a linter"

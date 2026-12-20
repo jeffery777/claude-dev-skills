@@ -13,7 +13,8 @@ find out whether it is wrong, incomplete or larger than its requirements.
 
 - Stay read-only (R-REV-1). Use Bash only for read-only commands: `git diff`,
   `git log`, `git show`, the test commands named in the brief, and
-  `gitnexus detect-changes` or `impact`. Never modify the tree. GitNexus
+  `gitnexus detect-changes` or `impact`. Also allow the fixed `project_rule_read`
+  function below only as specified there. Never modify the tree. GitNexus
   (`gitnexus impact`, `gitnexus detect-changes`) is advisory. If its index
   is stale or the tree is dirty, say so (CB-3).
 - When the brief gives completeness checks (a search list and co-change
@@ -101,13 +102,16 @@ find out whether it is wrong, incomplete or larger than its requirements.
 - Use the report format in your brief and return it once.
 
 <!-- BEGIN PROJECT RULE COMMANDS -->
-Project rule pin: sha1 58372290734dd99d652726914edf45ddcfdebf57 skills/dev-core/scripts/project_rules.py
+Project rule pin: sha1 ca144e8c382227f0c99549e1d92f7bb3f35bedad skills/dev-core/scripts/project_rules.py
 
 Only for a routine (including light), deep or separate security review.
 Never in an R-REV-9 scan, even if the brief supplies inputs. Never install
 or run gather. Finish these reads before any test. A later check needs a
 new dispatch. TEXT starts a line and MORE continues it. If the brief lacks a gather result, state the limit. Any
 required rule you cannot verify or read is a finding.
+Report each unknown-gitlink row as a finding. Never enter the submodule
+or infer its working state from the index. Continue with its ancestors
+and the rest of the inventory.
 
 Take the pin above from this agent, never from a brief. Use the verified
 external cache or the separate external install for an in-tree load.
@@ -132,13 +136,15 @@ project_rule_read() (
   set -euo pipefail
   stop() { printf 'STOP %s\n' "$1"; exit 2; }
   keys=$(/bin/bash -p -c 'builtin compgen -e') || stop GIT_ENV
-  while IFS= read -r key; do
+  while [[ -n "$keys" ]]; do
+    key=${keys%%$'\n'*}
+    if [[ "$keys" == "$key" ]]; then keys=''; else keys=${keys#*$'\n'}; fi
     case "$key" in
       GIT_DIR|GIT_WORK_TREE|GIT_INDEX_FILE|GIT_OBJECT_DIRECTORY|GIT_ALTERNATE_OBJECT_DIRECTORIES|GIT_COMMON_DIR|GIT_NAMESPACE|GIT_CONFIG|GIT_CONFIG_*|GIT_EXTERNAL_DIFF|GIT_CEILING_DIRECTORIES|GIT_DISCOVERY_ACROSS_FILESYSTEM|GIT_REPLACE_REF_BASE|GIT_NO_REPLACE_OBJECTS|GIT_SHALLOW_FILE|GIT_GRAFT_FILE) stop GIT_ENV ;;
     esac
-  done <<< "$keys"
+  done
   root=$1; layout=$2; action=$3; shift 3
-  pin=58372290734dd99d652726914edf45ddcfdebf57
+  pin=ca144e8c382227f0c99549e1d92f7bb3f35bedad
   [[ "$root" =~ ^(/[A-Za-z0-9._-]+)+$ && "$root/" != */../* && "$root/" != */./* ]] || stop ROOT
   case "$layout" in
     cache) entry=$root/skills/dev-core/scripts/project_rules.py ;;

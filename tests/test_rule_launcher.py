@@ -6,9 +6,11 @@ import os
 from pathlib import Path
 import shlex
 import shutil
+import stat
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 CORE = ROOT / "skills/dev-core"
@@ -122,10 +124,14 @@ class Launch(unittest.TestCase):
         result = self.shell(str(self.tool_root), "installed", "gather", *self.options)
         self.assertIn(b"PREFLIGHT PASS", result)
         self.assertEqual(self.shell(str(self.tool_root), "installed", "check", ok=False), b"STOP ACTION\n")
-        self.entry.rename(self.entry.with_name("interrupted"))
+        interrupted = self.entry.rename(self.entry.with_name("interrupted"))
+        self.assertEqual(self.install(ok=False), b"STOP INSTALL\n")
+        self.assertFalse(self.entry.exists())
+        self.assertEqual(interrupted.read_bytes(), TOOL.read_bytes())
+        interrupted.rename(self.entry.with_name(".project_rules-12345678"))
         self.install()
         self.assertEqual(self.entry.read_bytes(), TOOL.read_bytes())
-        self.assertTrue(self.entry.with_name("interrupted").exists())
+        self.assertTrue(self.entry.with_name(".project_rules-12345678").exists())
         alias = self.root / "alias"
         alias.symlink_to(self.tool_root, target_is_directory=True)
         self.assertEqual(self.shell(str(alias), "installed", "gather", *self.options, ok=False),
@@ -266,7 +272,10 @@ class Launch(unittest.TestCase):
         self.entry = cache / TOOL.relative_to(ROOT)
         self.entry.parent.mkdir(parents=True)
         shutil.copy(TOOL, self.entry)
-        self.assertIn(b"PREFLIGHT PASS", self.run_tool())
+        result = self.run_tool()
+        digest = json.loads(result.splitlines()[1][5:])["digest"]
+        self.assertIn(b"PREFLIGHT PASS", self.shell(str(cache), "cache", "check", *self.options,
+                                                   "--top-hex", os.fsencode(self.repo).hex(), "--digest", digest))
         package = self.repo / ".claude-plugin"
         package.mkdir()
         (package / "plugin.json").write_text('{"name":"dev-skills"}')
@@ -299,6 +308,36 @@ class Launch(unittest.TestCase):
         manifest.write_text('{"name":"other"}')
         checkpoint()
         self.assertEqual(self.run_tool(ok=False), b"STOP MANIFEST\n")
+
+    def test_writable_host_path_and_nonprivate_temp_directory_stop(self):
+        spec = importlib.util.spec_from_file_location("project_rules", TOOL)
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaisesRegex(tool.Stop, "^HOST$"):
+            tool.host_path(self.root)
+        with mock.patch.object(tool.sys, "platform", "darwin"), mock.patch.dict(
+                os.environ, {"TMPDIR": str(self.tool_root)}, clear=True):
+            self.tool_root.chmod(0o755)
+            with self.assertRaisesRegex(tool.Stop, "^TMPDIR$"):
+                tool.git_environment()
+
+    def test_sticky_exception_only_for_directories_above_install_root(self):
+        spec = importlib.util.spec_from_file_location("project_rules", TOOL)
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        original = Path.stat
+        for writable in (self.entry, self.entry.parent, self.tool_root, self.root):
+            def sticky(node, *args, **kwargs):
+                info = original(node, *args, **kwargs)
+                if node != writable:
+                    return info
+                return mock.Mock(st_uid=0, st_mode=info.st_mode | stat.S_ISVTX | 0o002)
+            with self.subTest(node=writable.name), mock.patch.object(Path, "stat", sticky):
+                if writable == self.root:
+                    self.assertEqual(tool.trusted_entry(self.entry, self.pin), self.tool_root)
+                else:
+                    with self.assertRaisesRegex(tool.Stop, "^OWNER$"):
+                        tool.trusted_entry(self.entry, self.pin)
 
     def test_copy_in_another_worktree_stops(self):
         other = self.root / "linked"

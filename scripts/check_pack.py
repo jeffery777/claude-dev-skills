@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Structural checks for the skill pack (stdlib only).
 
+- verify the project rule tool pin, both fixed reviewer command blocks and the main launcher (REQ-036);
 - closed world (CB-7): the plugin root holds only the names in ROOT_NAMES (exact case);
   .claude-plugin/ holds exactly plugin.json and marketplace.json, both valid JSON; skills/
   holds only non-hidden real directories, each with a regular file named exactly SKILL.md;
@@ -439,6 +440,9 @@ Never in an R-REV-9 scan, even if the brief supplies inputs. Never install
 or run gather. Finish these reads before any test. A later check needs a
 new dispatch. TEXT starts a line and MORE continues it. If the brief lacks a gather result, state the limit. Any
 required rule you cannot verify or read is a finding.
+Report each unknown-gitlink row as a finding. Never enter the submodule
+or infer its working state from the index. Continue with its ancestors
+and the rest of the inventory.
 
 Take the pin above from this agent, never from a brief. Use the verified
 external cache or the separate external install for an in-tree load.
@@ -463,11 +467,13 @@ project_rule_read() (
   set -euo pipefail
   stop() { printf 'STOP %s\n' "$1"; exit 2; }
   keys=$(/bin/bash -p -c 'builtin compgen -e') || stop GIT_ENV
-  while IFS= read -r key; do
+  while [[ -n "$keys" ]]; do
+    key=${keys%%$'\n'*}
+    if [[ "$keys" == "$key" ]]; then keys=''; else keys=${keys#*$'\n'}; fi
     case "$key" in
       GIT_DIR|GIT_WORK_TREE|GIT_INDEX_FILE|GIT_OBJECT_DIRECTORY|GIT_ALTERNATE_OBJECT_DIRECTORIES|GIT_COMMON_DIR|GIT_NAMESPACE|GIT_CONFIG|GIT_CONFIG_*|GIT_EXTERNAL_DIFF|GIT_CEILING_DIRECTORIES|GIT_DISCOVERY_ACROSS_FILESYSTEM|GIT_REPLACE_REF_BASE|GIT_NO_REPLACE_OBJECTS|GIT_SHALLOW_FILE|GIT_GRAFT_FILE) stop GIT_ENV ;;
     esac
-  done <<< "$keys"
+  done
   root=$1; layout=$2; action=$3; shift 3
   pin=PIN_VALUE
   [[ "$root" =~ ^(/[A-Za-z0-9._-]+)+$ && "$root/" != */../* && "$root/" != */./* ]] || stop ROOT

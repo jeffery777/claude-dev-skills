@@ -151,9 +151,10 @@ def trusted_entry(entry, pin):
     for node in (entry, *entry.parents):
         st = node.stat()
         # A sticky system temp directory may contain a private installation.
+        sticky_parent = (node in root.parents and stat.S_ISDIR(st.st_mode)
+                         and st.st_uid == 0 and st.st_mode & stat.S_ISVTX)
         require(st.st_uid in (0, os.getuid()) and
-                (not st.st_mode & 0o022 or
-                 (node != root and st.st_uid == 0 and st.st_mode & stat.S_ISVTX)), "OWNER")
+                (not st.st_mode & 0o022 or sticky_parent), "OWNER")
     return root
 
 
@@ -194,9 +195,17 @@ class Repository:
             require(decode(args.top_hex) == self.top, "TOP")
         self.common = Path(os.fsdecode(line(self.run("rev-parse", "--path-format=absolute",
                                                       "--git-common-dir")))).resolve(strict=True)
-        worktrees = [Path(os.fsdecode(row[9:])).resolve(strict=True)
-                     for row in records(self.run("worktree", "list", "--porcelain", "-z"))
-                     if row.startswith(b"worktree ")]
+        worktrees = []
+        for row in records(self.run("worktree", "list", "--porcelain", "-z")):
+            require(row.split(b" ", 1)[0] != b"prunable", "WORKTREE")
+            if row.startswith(b"worktree "):
+                # A missing registered path can mean a moved or offline tree.
+                try:
+                    tree = Path(os.fsdecode(row[9:])).resolve(strict=True)
+                except (OSError, RuntimeError):
+                    raise Stop("WORKTREE") from None
+                require(tree.is_dir(), "WORKTREE")
+                worktrees.append(tree)
         require(self.root in worktrees and self.root != Path("/"), "WORKTREE")
         for path in (*programs, install_root, entry.resolve(strict=True)):
             external(path, [*worktrees, self.common])
@@ -218,7 +227,9 @@ class Repository:
                "-c", "submodule.recurse=false", *args]
         result = subprocess.run(cmd, cwd=self.root, env=self.env, stdin=subprocess.DEVNULL,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
-        require(result.returncode == 0 and len(result.stdout) <= MAX_BYTES, "GIT")
+        # Git can warn about omitted paths and still return zero. Never
+        # treat partial output as complete or expose the diagnostic text.
+        require(result.returncode == 0 and not result.stderr and len(result.stdout) <= MAX_BYTES, "GIT")
         return result.stdout
 
     def oid(self, raw):
@@ -332,8 +343,7 @@ class Repository:
             name = parts[-1]
             meta = os.stat(name, dir_fd=fd, follow_symlinks=False)
             if stat.S_ISDIR(meta.st_mode):
-                require(not gitlink, "GITLINK")
-                return None
+                return (b"160000", None, None) if gitlink else None
             if stat.S_ISLNK(meta.st_mode):
                 data = os.readlink(name, dir_fd=fd)
                 mode = b"120000"
@@ -460,8 +470,11 @@ class Repository:
 
 
 def entry(kind, layer, path, item):
-    return dict(kind=kind, layer=layer, path_hex=path.hex(),
-                mode=item[0].decode() if item else None, blob=item[1] if item else None)
+    row = dict(kind=kind, layer=layer, path_hex=path.hex(),
+               mode=item[0].decode() if item else None, blob=item[1] if item else None)
+    if layer == "work" and item == (b"160000", None):
+        row["state"] = "unknown-gitlink"
+    return row
 
 
 def escape(char):
@@ -470,7 +483,10 @@ def escape(char):
         return "\\\\"
     if 0xdc80 <= code <= 0xdcff:
         return "\\x%02x" % (code - 0xdc00)
-    if char != "\t" and unicodedata.category(char) in ("Cc", "Cf", "Cs", "Zl", "Zp"):
+    # Older Unicode tables can classify newer format controls as unassigned.
+    invisible = (code in (0x115f, 0x1160, 0x3164, 0xffa0) or 0x180b <= code <= 0x180f
+                 or 0xfe00 <= code <= 0xfe0f or 0xe0100 <= code <= 0xe01ef)
+    if invisible or (char != "\t" and unicodedata.category(char) in ("Cc", "Cf", "Cn", "Cs", "Zl", "Zp")):
         return ("\\u%04x" if code <= 65535 else "\\U%08x") % code
     return char
 

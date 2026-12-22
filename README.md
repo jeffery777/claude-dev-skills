@@ -75,7 +75,7 @@ Subagents：`dev-explorer`、`dev-implementer`、`dev-reviewer`，以及 `dev-se
 
 ## 合併審查使用先前的報告（#159）
 
-主代理使用工作樹外的[報告核對工具](skills/dev-review/references/earlier-reports.md)，在派發或恢復審查前及交回後核對路徑與版本。需要 Python 3.9.6 以上、支援目錄描述符的 POSIX 主機，以及支援 `--no-lazy-fetch` 的 Git。macOS 的 `TMPDIR` 必須是非空的絕對路徑，解析後指向 Git 工作樹與 Git 目錄之外、目前使用者擁有且權限為 `0700` 的現有目錄。審查者只用原生 Read 讀指定的 Markdown 檔，或用 Git 讀指定 commit 的已核對物件。無法完整核對時記為未讀。平台留言的傳遞尚未驗證，暫列未讀。
+主代理使用工作樹外的[報告核對工具](skills/dev-review/references/earlier-reports.md)，在派發或恢復審查前及交回後核對路徑與版本。需要 Python 3.9.6 以上、支援目錄描述符的 POSIX 主機，以及支援 `--no-lazy-fetch` 的 Git。macOS 的 `TMPDIR` 必須是非空的絕對路徑，解析後指向 Git 工作樹與 Git 目錄之外、目前使用者擁有且權限為 `0700` 的現有目錄。審查者只用原生 Read 讀指定的 Markdown 檔，或用 Git 讀指定 commit 的已核對物件。無法完整核對時記為未讀。此流程不擷取平台留言，已知留言一律列為未讀。
 
 ## 核對專案規則（#156）
 
@@ -279,7 +279,8 @@ Git worktrees and Git directories. The directory must exist, belong to
 the current user and have mode `0700`.
 The reviewer uses native Read on the specified Markdown file or Git on the
 verified blob from a named commit. An incomplete check means not read.
-Platform comments remain unread pending delivery tests.
+The main agent does not fetch platform comments for this step. It marks
+each known comment as not read.
 
 ## Review project rules (Issue #156)
 

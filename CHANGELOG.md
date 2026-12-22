@@ -13,10 +13,10 @@ next release on, the notes summarize the section and link to it (REQ-031).
 
 ## [Unreleased]
 
-- Part of Issue #159 (REQ-037, D-044, DL-064). Merge Reviews can use
+- Issue #159 (REQ-037, D-044, DL-064). Merge Reviews can use
   earlier report files after the main agent checks the path and version.
-  Known comments remain unread pending delivery tests. The pack follows
-  `engineering-workflow-core` v0.5.0 with the same pin.
+  The owner deferred comment intake. Known comments remain unread.
+  The pack follows `engineering-workflow-core` v0.5.0 with the same pin.
 
 ## [0.5.0] - 2026-12-22
 

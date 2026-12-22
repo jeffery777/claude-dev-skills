@@ -52,7 +52,7 @@
       ],
       "risk": "high",
       "review": "security",
-      "status": "reviewing",
+      "status": "done",
       "dod": [
         "Bind report files and meet plan checks 1 to 4"
       ],
@@ -76,7 +76,7 @@
       "owns": [],
       "risk": "high",
       "review": "none",
-      "status": "planned",
+      "status": "done",
       "dod": [
         "Review and merge the file PR with owner approval"
       ],
@@ -98,7 +98,7 @@
       "owns": [],
       "risk": "high",
       "review": "security",
-      "status": "planned",
+      "status": "cancelled",
       "dod": [
         "Validate comment delivery and review the remaining Issue scope"
       ],

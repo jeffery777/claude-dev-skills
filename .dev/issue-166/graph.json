@@ -1,0 +1,87 @@
+{
+  "schema": "claude-dev-graph/v1",
+  "objective": {
+    "id": "issue-166",
+    "title": "Check Python and shell files locally and in CI",
+    "rigor": "strict",
+    "requirements": [
+      "REQ-039"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "D",
+      "title": "Complete independent design and security reviews",
+      "kind": "review",
+      "requirements": [
+        "REQ-039"
+      ],
+      "depends_on": [],
+      "owns": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "done",
+      "dod": [
+        "Complete independent design and security reviews"
+      ],
+      "verify": []
+    },
+    {
+      "id": "F",
+      "title": "Add pinned lint checks and test all four Issue cases",
+      "kind": "implement",
+      "requirements": [
+        "REQ-039"
+      ],
+      "depends_on": [
+        {
+          "node": "D",
+          "consumes": "Reviewed scope and prerequisite evidence"
+        }
+      ],
+      "owns": [
+        "scripts/lint.py",
+        "scripts/validate.sh",
+        ".github/workflows/ci.yml",
+        "tests/test_lint.py",
+        "tests/test_fix_delta.py",
+        "tests/test_rule_slimming.py",
+        "README.md",
+        "CHANGELOG.md",
+        "docs/**",
+        ".dev/issue-166/**"
+      ],
+      "risk": "high",
+      "review": "security",
+      "status": "reviewing",
+      "dod": [
+        "Add pinned lint checks and test all four Issue cases"
+      ],
+      "verify": [
+        "bash scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "G",
+      "title": "Verify the full merge range and gates",
+      "kind": "human_gate",
+      "requirements": [
+        "REQ-039"
+      ],
+      "depends_on": [
+        {
+          "node": "F",
+          "consumes": "Reviewed scope and prerequisite evidence"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "none",
+      "status": "planned",
+      "dod": [
+        "Verify the full merge range and gates"
+      ],
+      "verify": []
+    }
+  ]
+}

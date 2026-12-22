@@ -33,7 +33,7 @@ class Moved(unittest.TestCase):
         for name in ("readback-gate.md", "push-scan.md", "pack-maintenance.md"):
             self.assertIn(f"`${{CLAUDE_SKILL_DIR}}/../dev-core/references/{name}`", core)
             self.assertTrue(os.path.isfile(os.path.join(ROOT, "skills", "dev-core", "references", name)))
-        self.assertIn(f"Before a read-back, read `${{CLAUDE_SKILL_DIR}}/../dev-core/references/readback-gate.md` in full", core)
+        self.assertIn("Before a read-back, read `${CLAUDE_SKILL_DIR}/../dev-core/references/readback-gate.md` in full", core)
         self.assertIn("references/push-scan.md`. Read that file in full first", core)
 
     def test_candidate_fields_are_in_the_review_report_only(self):  # Issue #146

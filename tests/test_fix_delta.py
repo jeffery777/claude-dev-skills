@@ -7,7 +7,6 @@ The objective is `x`; F adds `.dev/x/plan.md` on top of the base M0, which is al
 """
 
 import os
-import re
 import shutil
 import stat
 import subprocess

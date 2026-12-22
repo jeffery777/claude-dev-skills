@@ -1246,6 +1246,10 @@ D-009 到 D-016 是同一天的決定。D-015 由 PR #5（Issue #4）記錄；D-
 - 依 REQ-038 的方案 A 和後續指示，R-REV-8 統一規範執行與委派。先核對工具實際執行的程式與副作用，作者身分不足以判定安全。
 - 主代理與審查者核對證據是否適用，只省去已驗證事實的人工重查。詳見 DL-065。審查權限不變。
 
+### D-046 本專案的靜態檢查（#166，2026-12-23）
+
+依 REQ-039 擴充 D-017。validate 在解壓前先比對兩份固定版本壓縮檔的 SHA-256。CI 和本機共用同一支驗證腳本，對追蹤中的 Python 和 Shell 檔案執行 Ruff E9、F 和 ShellCheck，排除 vendor/。本機須自行備妥工具。PR 仍能修改自己的檢查，gitleaks 的範圍與限制不變。
+
 ---
 
 <a id="english"></a>
@@ -5330,5 +5334,13 @@ environment or applicable rules requires renewed acceptance.
   alone cannot establish safety.
 - The main agent and reviewer check applicability. Omit manual repetition
   only for verified facts. See DL-065. Reviewer permissions stay unchanged.
+
+### D-046 Repository lint checks (Issue #166, 2026-12-23)
+
+REQ-039 extends D-017. The validate job verifies both pinned archive
+hashes before extraction. CI and local validation use one script to run
+Ruff E9 and F and ShellCheck on tracked Python and shell files outside
+vendor/. Local users supply the tools. A PR can still change its own
+checks. The gitleaks scope and limits stay the same.
 
 </details>

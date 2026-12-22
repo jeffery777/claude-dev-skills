@@ -13,6 +13,10 @@ next release on, the notes summarize the section and link to it (REQ-031).
 
 ## [Unreleased]
 
+- Issue #166 (REQ-039, D-046). Local validation now needs Ruff 0.17.8
+  and ShellCheck 0.12.0. CI verifies both archives before extraction.
+  The pack follows `engineering-workflow-core` v0.5.0 with the same pin.
+
 - Issue #165 (REQ-038, D-045, DL-065). Check project linters and
   formatters safely. Reviewers use verified results and identify gaps.
   The pack follows `engineering-workflow-core` v0.5.0 with the same pin.

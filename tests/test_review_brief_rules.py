@@ -1,5 +1,5 @@
 """Pins of the Issue #153 rule text (REQ-033, D-041, DL-060): dev-review step 3 dispatches with the
-task-brief template and every review request carries every field that applies; dev-review step 2 has no
+task-brief template and every review request carries every field that applies; dev-review step 2 limits
 earlier-report intake (Issue #159, card I153-FR3-C1 (b)); task-brief.md keeps commands that
 other text names out of a brief; review-report.md has the writing spot-check field next to the STE line.
 Text tests pin wording only; they prove nothing about how an agent acts. The tests only read files."""
@@ -70,11 +70,30 @@ class ReviewBriefRules(unittest.TestCase):
         path = os.path.join(ROOT, "skills/dev-review", "../dev-deliver/references/task-brief.md")
         self.assertTrue(os.path.isfile(os.path.normpath(path)))
 
-    def test_step_2_has_no_earlier_report_intake(self):
+    def test_merge_report_intake(self):
         step = flat(review_step(read("skills/dev-review/SKILL.md"), 2))
-        for word in ("earlier review report", "earlier report", "quoted block"):
-            with self.subTest(word=word):
-                self.assertNotIn(word, step)
+        self.assertIn("For a Merge Review only, prepare earlier reports", step)
+        self.assertIn("${CLAUDE_SKILL_DIR}/references/earlier-reports.md", step)
+        rules = flat(read("skills/dev-review/references/earlier-reports.md"))
+        brief = flat(read("skills/dev-deliver/references/task-brief.md"))
+        for text in (brief, rules):
+            self.assertIn("Never reuse a verdict or let an earlier disposition remove a finding.", text)
+            self.assertIn("In all records, posts and reviewer reports, including Commands run and limits, give only kind, ordinal and result for this intake. Never give paths, IDs, digests, raw helper output or report text.", text)
+            self.assertIn("own counted fix-delta and E2 evidence", text)
+        self.assertIn("No other field, including Sources to read first", brief)
+        for rule in ("R-EXH-3", "R-VER-2", "R-EXH-4"):
+            self.assertNotIn(rule, brief)
+        self.assertIn("Never include this intake in an R-REV-9 scan.", step)
+        for clause in ("Check completion.", "error or incomplete output means not read",
+                       "Mark every known comment not read (`transport-unverified`)",
+                       "before each actual resume and after hand-back",
+                       "Only this session's own dispatch and read-back qualify",
+                       "use native Read only on the exact supplied absolute file",
+                       "git --no-lazy-fetch --no-replace-objects show --no-textconv '<blob>^{blob}' --",
+                       "discard the affected dispatch", "lost-context", "Residual risk and limits",
+                       "--brief-path=", "--expect-blob=", "--expect-digest=", "--brief-commit=",
+                       "--brief-blob=", "missing", "refused", "unavailable", "too-large", "mismatch"):
+            self.assertIn(clause, rules)
 
     def test_no_named_command_in_task_brief(self):
         text = read("skills/dev-deliver/references/task-brief.md")

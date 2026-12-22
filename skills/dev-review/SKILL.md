@@ -99,6 +99,11 @@ secret or private identifier they report (R-REV-8).
    apply only security-related rules. In an R-REV-9 scan never run the
    project rule tool or use project rules, even in a combined dispatch.
 
+   For a Merge Review only, prepare earlier reports of the same work by
+   `${CLAUDE_SKILL_DIR}/references/earlier-reports.md`. Apply its comparison
+   and coverage steps before dispatch or resume and after hand-back.
+   Never include this intake in an R-REV-9 scan.
+
    The brief of an implementation review and of a fix round review (not
    of an R-REV-9 scan) gives the completeness checks of the plan: the
    search list and the co-change rules with their commands in the forms of

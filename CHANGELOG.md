@@ -10,7 +10,13 @@ tagged release is `0.1.0` (Issue #114), after the FU-001 Cowork test passed
 (GitHub Issue #3). Each release section keeps the detailed entries of its
 tag. The GitHub Release notes of `v0.1.0` are its whole section; from the
 next release on, the notes summarize the section and link to it (REQ-031).
-The next change adds an `[Unreleased]` section above the newest release.
+
+## [Unreleased]
+
+- Part of Issue #159 (REQ-037, D-044, DL-064). Merge Reviews can use
+  earlier report files after the main agent checks the path and version.
+  Known comments remain unread pending delivery tests. The pack follows
+  `engineering-workflow-core` v0.5.0 with the same pin.
 
 ## [0.5.0] - 2026-12-22
 

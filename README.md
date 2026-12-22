@@ -73,6 +73,10 @@ Subagents：`dev-explorer`、`dev-implementer`、`dev-reviewer`，以及 `dev-se
   - pack 以一般子資料夾放在專案的 repository 裡：`STOP IN_REPO`；改用 stdin 形式後，讀的是 repository 根目錄的設定檔，結果通常是 `unknown`。
   - 解法：用不在任何 Git repository 裡的安裝副本，或在 Git 專案裡工作。
 
+## 合併審查使用先前的報告（#159）
+
+主代理使用工作樹外的[報告核對工具](skills/dev-review/references/earlier-reports.md)，在派發或恢復審查前及交回後核對路徑與版本。需要 Python 3.9.6 以上、支援目錄描述符的 POSIX 主機，以及支援 `--no-lazy-fetch` 的 Git。審查者只用原生 Read 讀指定的 Markdown 檔，或用 Git 讀指定 commit 的已核對物件。無法完整核對時記為未讀。平台留言的傳遞尚未驗證，暫列未讀。
+
 ## 核對專案規則（#156）
 
 一般、深入審查和獨立安全審查使用[外部規則工具](skills/dev-review/references/project-rules.md)。安全審查只採用與安全相關的判準。R-REV-9 掃描不使用這套工具，也不採用專案規則。工具讀取整體變更合併基準的規則，審查者須核對完整清單、引用及每一頁。專案文件不能授權命令或豁免檢查。
@@ -264,6 +268,15 @@ Subagents: `dev-explorer`, `dev-implementer`, `dev-reviewer` and `dev-security-r
   - `git` refuses the repository (dubious ownership), or does not look for a repository across a file system boundary: `STOP REPO_CHECK`.
   - The pack is a plain subfolder of the project repository: `STOP IN_REPO`; the stdin form then reads the configuration file at the root of the repository, and the outcome is usually `unknown`.
   - The remedy: use an installed copy that lies in no Git repository, or work in a Git project.
+
+## Earlier reports in Merge Reviews (Issue #159)
+
+The main agent uses the external [report helper](skills/dev-review/references/earlier-reports.md)
+before dispatch or resume and after hand-back. It requires Python 3.9.6 or
+later, a POSIX host with directory descriptors and Git with `--no-lazy-fetch`.
+The reviewer uses native Read on the specified Markdown file or Git on the
+verified blob from a named commit. An incomplete check means not read.
+Platform comments remain unread pending delivery tests.
 
 ## Review project rules (Issue #156)
 

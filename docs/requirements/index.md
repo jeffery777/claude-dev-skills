@@ -40,3 +40,4 @@ One row per requirement. Agents read this first, then open only the files they n
 | REQ-034 | The review of a commit binds the staged candidate, and no binding command writes the index (Issue #154) | active | [[REQ-034-staged-review-binding]] |
 | REQ-035 | Keep minor review findings visible across rounds (Issue #153) | active | [[REQ-035-review-nits]] |
 | REQ-036 | Check changes against documented project rules (Issue #156) | active | [[REQ-036-project-rules]] |
+| REQ-037 | Use verified earlier reports in Merge Reviews (Issue #159) | active | [[REQ-037-earlier-reports]] |

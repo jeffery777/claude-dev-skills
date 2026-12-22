@@ -99,6 +99,24 @@ secret or private identifier they report (R-REV-8).
    apply only security-related rules. In an R-REV-9 scan never run the
    project rule tool or use project rules, even in a combined dispatch.
 
+   For routine and deep reviews, including Merge Reviews, the main agent
+   fills Tool evidence when the target is bound. Apply R-REV-8, R-CAP-3
+   and R-EXH-3. Check each source, including CI and worker results.
+   A receipt alone is insufficient. Verify the job definition as well as
+   its result when the change edits CI. Compare the stage, committed and
+   local changes, actual file bytes, effective configuration, dependencies,
+   tool version, arguments,
+   environment and result. Compare with index or commit blobs as applicable.
+   Use read-only comparisons without filters, external diffs or index writes.
+   For packaged settings check the package version and actual content.
+   Recheck affected evidence on change. Give no credit for weaker checks
+   than the base, uncertain matches, empty selections or unfinished rules.
+   Keep failures visible. The main agent verifies gaps when safe.
+   Keep the command rule of the brief. When it excludes a command, give
+   a masked evidence locator and the verified invocation details as data
+   without copying the command. If the reviewer cannot verify them, leave
+   that coverage unverified. No change to independent project rule checks.
+
    For a Merge Review only, prepare earlier reports of the same work by
    `${CLAUDE_SKILL_DIR}/references/earlier-reports.md`. Apply its comparison
    and coverage steps before dispatch or resume and after hand-back.

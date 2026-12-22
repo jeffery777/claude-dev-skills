@@ -71,6 +71,13 @@ Status: PASSED | FINDINGS | NOT_RUN (capability: UNAVAILABLE, reason, coverage)
 
 Commands run, their results, and what was skipped and why (R-REV-8).
 
+For routine and deep reviews, state the tool results and limits by scope.
+For each documented style rule that applies to changed files but lacks
+applicable tool evidence, write `not tool-verified` and why. Mark manual
+judgments separately. Neither this label nor a missing optional tool alone
+creates a finding or gate. Report violations. Preserve the gate effect
+of checks required by the DoD, plan, project rules or mandatory CI.
+
 ## Lesson candidates
 
 none | one entry for each candidate (R-VER-5, below)

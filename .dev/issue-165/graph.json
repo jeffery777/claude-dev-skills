@@ -1,0 +1,88 @@
+{
+  "schema": "claude-dev-graph/v1",
+  "objective": {
+    "id": "issue-165",
+    "title": "Verify project tool coverage",
+    "rigor": "strict",
+    "requirements": [
+      "REQ-038"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "D",
+      "title": "Complete independent design and security reviews",
+      "kind": "review",
+      "requirements": [
+        "REQ-038"
+      ],
+      "depends_on": [],
+      "owns": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "done",
+      "dod": [
+        "Complete independent design and security reviews"
+      ],
+      "verify": []
+    },
+    {
+      "id": "F",
+      "title": "Implement the tool evidence rules and test all five Issue cases",
+      "kind": "implement",
+      "requirements": [
+        "REQ-038"
+      ],
+      "depends_on": [
+        {
+          "node": "D",
+          "consumes": "Reviewed scope and prerequisite evidence"
+        }
+      ],
+      "owns": [
+        "skills/dev-core/SKILL.md",
+        "skills/dev-core/deltas.md",
+        "skills/dev-core/source-map.md",
+        "skills/dev-implement/SKILL.md",
+        "skills/dev-deliver/**",
+        "skills/dev-review/**",
+        "README.md",
+        "CHANGELOG.md",
+        "docs/**",
+        "tests/test_tool_evidence.py",
+        ".dev/issue-165/**"
+      ],
+      "risk": "high",
+      "review": "security",
+      "status": "reviewing",
+      "dod": [
+        "Implement the tool evidence rules and test all five Issue cases"
+      ],
+      "verify": [
+        "bash scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "G",
+      "title": "Verify the full merge range and gates",
+      "kind": "human_gate",
+      "requirements": [
+        "REQ-038"
+      ],
+      "depends_on": [
+        {
+          "node": "F",
+          "consumes": "Reviewed scope and prerequisite evidence"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "none",
+      "status": "planned",
+      "dod": [
+        "Verify the full merge range and gates"
+      ],
+      "verify": []
+    }
+  ]
+}

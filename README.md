@@ -73,6 +73,10 @@ Subagents：`dev-explorer`、`dev-implementer`、`dev-reviewer`，以及 `dev-se
   - pack 以一般子資料夾放在專案的 repository 裡：`STOP IN_REPO`；改用 stdin 形式後，讀的是 repository 根目錄的設定檔，結果通常是 `unknown`。
   - 解法：用不在任何 Git repository 裡的安裝副本，或在 Git 專案裡工作。
 
+## 專案的程式碼檢查與格式驗證（#165）
+
+主代理先核對專案的 linter 和格式化工具會執行哪些程式、是否有權執行，以及會不會寫檔。無法確認時就跳過並說明。審查者核對受審版本、設定與證據後，省去已驗證項目的人工重查。適用但缺少工具證據的風格規則標為 `not tool-verified`。必要檢查仍須通過。[簡報與報告範例](.dev/issue-165/plan.md#worked-examples)
+
 ## 合併審查使用先前的報告（#159）
 
 主代理使用工作樹外的[報告核對工具](skills/dev-review/references/earlier-reports.md)，在派發或恢復審查前及交回後核對路徑與版本。需要 Python 3.9.6 以上、支援目錄描述符的 POSIX 主機，以及支援 `--no-lazy-fetch` 的 Git。macOS 的 `TMPDIR` 必須是非空的絕對路徑，解析後指向 Git 工作樹與 Git 目錄之外、目前使用者擁有且權限為 `0700` 的現有目錄。審查者只用原生 Read 讀指定的 Markdown 檔，或用 Git 讀指定 commit 的已核對物件。無法完整核對時記為未讀。此流程不擷取平台留言，已知留言一律列為未讀。
@@ -268,6 +272,15 @@ Subagents: `dev-explorer`, `dev-implementer`, `dev-reviewer` and `dev-security-r
   - `git` refuses the repository (dubious ownership), or does not look for a repository across a file system boundary: `STOP REPO_CHECK`.
   - The pack is a plain subfolder of the project repository: `STOP IN_REPO`; the stdin form then reads the configuration file at the root of the repository, and the outcome is usually `unknown`.
   - The remedy: use an installed copy that lies in no Git repository, or work in a Git project.
+
+## Project linters and formatters (Issue #165)
+
+The main agent verifies authority, what runs and whether it can write
+files. If uncertain, it skips the check and explains why. Reviewers check
+the candidate, settings and evidence before omitting duplicate manual
+work. They mark applicable style rules without tool evidence as
+`not tool-verified`. Required checks still apply.
+[Brief and report examples](.dev/issue-165/plan.md#worked-examples)
 
 ## Earlier reports in Merge Reviews (Issue #159)
 

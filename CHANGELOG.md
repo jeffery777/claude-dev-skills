@@ -15,11 +15,12 @@ The next change adds an `[Unreleased]` section above the newest release.
 ## [0.5.0] - 2026-12-22
 
 **Upgrade to reviewer setup version 4.** Update the plugin, have the
-main agent verify the trusted external copy and confirm the loaded cache
-or the separate tool installation for a repository load. For a repository
-load, stop on local or uncommitted changes. Have the main agent also
-verify the loaded acceptance script and terms against the v0.5.0 blob
-IDs before you accept. We recommend
+main agent check the four external files in steps 2 and 3 and confirm
+the loaded cache or the separate tool installation. For a repository
+load, require the v0.5.0 tag commit and stop on local changes, including
+untracked files Git lists. Have the main agent also verify the loaded
+acceptance script and terms against the v0.5.0 blob IDs before you
+accept. We recommend
 the external cache. For either layout, follow the [upgrade steps](README.md#upgrade-v4-en)
 and run `accept` yourself from the loaded pack in each clone.
 Changes to the environment

@@ -1241,6 +1241,11 @@ D-009 到 D-016 是同一天的決定。D-015 由 PR #5（Issue #4）記錄；D-
 - 依 REQ-037 的檔案讀取決策（Q1），主代理核對實體路徑與版本，審查者直接讀取指定檔案，避免轉抄改變內容。前後比對仍無法證明審查者實際讀到的內容。
 - 使用者後續選擇方案 A，保留 #170 的檔案核對流程，暫緩留言功能。已知留言一律列為未讀。這是套件特有的程序，差異見 DL-064，無須回饋 Core。
 
+### D-045 專案工具的檢查範圍（#165，2026-12-22）
+
+- 依 REQ-038 的方案 A 和後續指示，R-REV-8 統一規範執行與委派。先核對工具實際執行的程式與副作用，作者身分不足以判定安全。
+- 主代理與審查者核對證據是否適用，只省去已驗證事實的人工重查。詳見 DL-065。審查權限不變。
+
 ---
 
 <a id="english"></a>
@@ -5317,5 +5322,13 @@ environment or applicable rules requires renewed acceptance.
   and defer comment intake. Mark all known comments as not read.
   See DL-064. This procedure
   is specific to the pack. No Core feedback is needed.
+
+### D-045 Project tool coverage (Issue #165, 2026-12-22)
+
+- Under REQ-038 option A and the later instruction, R-REV-8 covers
+  execution and delegation. Verify what runs and its effects. Authorship
+  alone cannot establish safety.
+- The main agent and reviewer check applicability. Omit manual repetition
+  only for verified facts. See DL-065. Reviewer permissions stay unchanged.
 
 </details>

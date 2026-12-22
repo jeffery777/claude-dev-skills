@@ -34,6 +34,14 @@ the floor check of R-DEL-2 applies (`dev-core`).
    people's changes (R-STG-4, R-RIG-3).
 4. Run the smallest relevant verification, then widen the check to what the
    change can affect (R-STG-4). Record every command and its result.
+   For affected languages and modules, identify project linters and
+   formatters from configuration, CI and documented commands. Apply
+   R-REV-8 even to discovery. Check applicable evidence first (R-CAP-3).
+   Run the relevant check-only forms for gaps within authority.
+   Do not add or install tools without user approval. Record why a check
+   failed or did not run. Preserve failures. A status and diff comparison
+   cannot exclude temporary writes or changes outside the checked set,
+   including ignored and untracked content.
 5. Read the full diff (`git diff`, including untracked files; R-STG-4). Remove anything
    that no requirement covers (R-RIG-3).
 6. Hand off. For `standard` and `strict` work, request `dev-review`. For

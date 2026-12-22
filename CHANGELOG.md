@@ -13,6 +13,9 @@ next release on, the notes summarize the section and link to it (REQ-031).
 
 ## [Unreleased]
 
+- Issue #165 (REQ-038, D-045, DL-065). Check project linters and
+  formatters safely. Reviewers use verified results and identify gaps.
+  The pack follows `engineering-workflow-core` v0.5.0 with the same pin.
 - Issue #159 (REQ-037, D-044, DL-064). Merge Reviews can use
   earlier report files after the main agent checks the path and version.
   The owner deferred comment intake. Known comments remain unread.

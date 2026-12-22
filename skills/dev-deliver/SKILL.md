@@ -123,6 +123,8 @@ Repeat until the objective is complete or a stop condition holds (R-AUTH-5):
    `${CLAUDE_SKILL_DIR}/../dev-plan/scripts/graph.py transition <graph> <node> <status> --evidence '<sha or report path>'`.
    When the main session does this itself for work under the R-DEL-2 floor,
    the floor check of R-DEL-2 applies (`dev-core`).
+   Apply step 4 of `${CLAUDE_SKILL_DIR}/../dev-implement/SKILL.md` to project
+   linters and formatters, including after delegated work. The main agent checks coverage and fills gaps.
 5. **Review** each write node through its `review` mode with `dev-review`.
    The reviewer gets a fresh context and tries to disprove the change.
    Classify each finding before you fix it, and keep fixes inside the

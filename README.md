@@ -166,16 +166,58 @@ engineering-workflow-core v0.5.0 要求必要的 reviewer 沒有有效的寫入�
 1. Core 檔案與集合 digest 比對。
 2. Core 錨點覆蓋檢查。
 3. 技能、agent 與 REQ 的結構檢查，也檢查 plugin 的封閉清單（closed world）：根目錄與 `.claude-plugin/` 只能有清單上的名稱，所以根目錄的本機檔案（例如 `.DS_Store`）也會讓檢查失敗；`skills/` 只能放含 `SKILL.md` 的非隱藏技能目錄，`agents/` 只能放非隱藏的 `*.md` 檔案。錯誤訊息會說明兩種原因：新的 plugin 元件需要修改 `check_pack.py` 並經過審查；`.DS_Store` 這類本機檔案則應移除。
-4. 單元測試，包含 graph 的正反 fixtures。
-5. `claude plugin validate`。
+4. Ruff 0.17.8（E9、F，Python 3.9 語法目標）和 ShellCheck 0.12.0（預設規則）。
+5. 單元測試，包含 graph 的正反 fixtures。
+6. `claude plugin validate`。
 
-需要 Python 3（只用標準庫）與 `claude` CLI。找不到 `claude` CLI 時，第 5 項不會執行，腳本會顯示 INCOMPLETE 並以代碼 2 結束，不會判定為通過。
+請在可信的 Git 工作樹使用 Python 3（標準庫）、上述工具與 Claude CLI。檢查 Git 追蹤的 `*.py` 和 `*.sh` 工作檔，含未暫存修改，排除 `vendor/` 和未追蹤檔。先暫存新檔再驗證。保留原始碼內的停用指示，不自動修正。缺少 linter 或版本不符時仍執行後兩項。工具缺漏時在末行列出未完成的檢查，顯示 INCOMPLETE 並以 2 結束，其他檢查失敗則提早停止。
+
+<a id="lint-tools"></a>
+
+若要自行取得工具，在 Linux x86_64 或 macOS arm64 的專案根目錄用 Bash 執行下列範例。它會印出並保留私人暫存目錄，核對 GitHub 發行檔的 SHA-256 後才解壓，只對本次驗證設定搜尋路徑。驗證腳本不會自行安裝工具。
+
+```bash
+(
+  set -eu
+  repo=$PWD
+  dir=$(mktemp -d)
+  echo "$dir"
+  cd "$dir"
+  case "$(uname -sm)" in
+    "Linux x86_64")
+      r=ruff-x86_64-unknown-linux-gnu
+      s=shellcheck-v0.12.0.linux.x86_64
+      rh=eb8f0373b712c82e328f85665d1db98ca3442c7e3a7bf6ba64bc9cbaaf94d5d5
+      sh=11b3672390576d2dc9d7172d52d51a90f917100b07e0f840a1a96bcc6bc9294e
+      ;;
+    "Darwin arm64")
+      r=ruff-aarch64-apple-darwin
+      s=shellcheck-v0.12.0.darwin.aarch64
+      rh=4a03725c823daa642e533db3a50b8d76b11149626ec39b0bcc1ad4b356704f5b
+      sh=c014f7e5f766d68c9ce6f2cd322f8c2b7e531dc7ad7f008b30ec76b6d606a307
+      ;;
+    *) exit 2 ;;
+  esac
+  curl -q -fsSL --proto '=https' -o r.tar.gz "https://github.com/astral-sh/ruff/releases/download/0.17.8/$r.tar.gz"
+  curl -q -fsSL --proto '=https' -o s.tar.gz "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/$s.tar.gz"
+  printf '%s  r.tar.gz\n%s  s.tar.gz\n' "$rh" "$sh" > hashes
+  if [ "$(uname)" = Darwin ]; then
+    shasum -a 256 --check --strict hashes
+  else
+    sha256sum --check --strict hashes
+  fi
+  tar -xzf r.tar.gz --strip-components=1 "$r/ruff"
+  tar -xzf s.tar.gz --strip-components=1 shellcheck-v0.12.0/shellcheck
+  cd "$repo"
+  PATH="$dir:$PATH" ./scripts/validate.sh
+)
+```
 
 ### CI
 
 `.github/workflows/ci.yml` 在送往 `main` 的每個 pull request 與每次 push 到 `main` 時執行兩個 job（D-017）：
 
-- `validate`：安裝固定版本的 Claude CLI（不登入），執行 `scripts/validate.sh`。
+- `validate`：安裝固定版本的 Claude CLI（不登入），核對並解壓兩個靜態檢查工具，再執行 `scripts/validate.sh`。
 - `gitleaks`：下載固定版本的 gitleaks，先核對 SHA-256，再掃描從 checkout 的 commit 可到達的每個 commit。輸出會遮蔽 secret。
 
 限制：gitleaks 不掃 merge commit 本身的 patch，也不讀 commit 身分、訊息與 PR 文字。PR 可以修改 workflow、`.gitleaks.toml`、`.gitleaksignore`，進而改變掃描內容，所以 review 要檢查這類變更。CI 在 push 之後才執行：CI 找到的值已經公開，必須更換（rotate）。
@@ -383,16 +425,19 @@ The script runs these checks in order:
 1. Core file and set digests.
 2. Core anchor coverage.
 3. Structure of skills, agents and REQ files, and the plugin's closed-world layout: the root and `.claude-plugin/` may hold only the listed names, so a local file at the root such as `.DS_Store` makes the check fail; `skills/` may hold only non-hidden skill directories with a `SKILL.md`, and `agents/` only non-hidden `*.md` files. The error names both causes: a new plugin component needs a change of `check_pack.py` with review; a local file such as `.DS_Store` must be removed.
-4. Unit tests, including the positive and negative graph fixtures.
-5. `claude plugin validate`.
+4. Ruff 0.17.8 (E9 and F, target Python 3.9) and ShellCheck 0.12.0 (default rules).
+5. Unit tests including positive and negative graph fixtures.
+6. `claude plugin validate`.
 
-It needs Python 3 (standard library only) and the `claude` CLI. If the `claude` CLI is missing, check 5 does not run: the script prints INCOMPLETE and exits with code 2. It never reports that as a pass.
+Use a trusted Git checkout, Python 3 (standard library), these tools and the Claude CLI. Lint checks tracked working copies of `*.py` and `*.sh` including unstaged edits. It excludes `vendor/` and untracked files. Stage new files first. Source suppressions apply. No automatic fixes. If a linter is absent or incompatible, checks 5 and 6 still run. For missing tools, the last line lists incomplete checks with INCOMPLETE and the script exits 2 unless another check fails first.
+
+To obtain the tools, run the [Bash example](#lint-tools) from the repository root on Linux x86_64 or macOS arm64. It prints and keeps a private temporary directory, checks GitHub release SHA-256 hashes before extraction and sets PATH for one run. Validation itself never installs tools.
 
 ### CI
 
 `.github/workflows/ci.yml` runs two jobs on every pull request to `main` and every push to `main` (D-017):
 
-- `validate`: installs the Claude CLI at an exact version (no login) and runs `scripts/validate.sh`.
+- `validate`: installs the Claude CLI at an exact version (no login), verifies and extracts both linters, then runs `scripts/validate.sh`.
 - `gitleaks`: downloads an exact gitleaks version, checks its SHA-256, and scans every commit reachable from the checked-out commit. The output redacts secrets.
 
 Limits: gitleaks does not scan the patch of a merge commit, and it does not read the commit identity, the message or PR text. A PR can change the workflow, `.gitleaks.toml` or `.gitleaksignore` and so change what is scanned, so the review must examine such changes. CI runs after the push: a value that CI finds is already public and must be rotated.

@@ -74,8 +74,7 @@ from the Claude session. The design results above are from that session's
 2. Keep the brief rules, coverage and omissions in sync. No other intake
    field. No comment dispatch. Preserve the same session's counted
    fix-delta and E2 evidence. No R-REV-9 intake.
-3. Search for "earlier report", "Sources to read first", "fix-delta" and
-   "REQ-037" in skills, docs and tests. Check the procedure, template,
+3. Run the search list below. Check the procedure, template,
    requirements index and log, design in both languages, delta, README,
    CHANGELOG and tests together. Check the historical exclusions in
    REQ-033, REQ-035 and REQ-036 without changing them.
@@ -84,3 +83,154 @@ from the Claude session. The design results above are from that session's
    independent deep and security reviews and publication scans. Use
    the installed base for counting reviews, never the candidate helper.
    Keep the PR in draft through review. Merge requires the owner's decision.
+
+## Search list and results (dev-plan step 6)
+
+Use the fixed-string index search of step 6 for each entry. This record
+covers the file PR including its merge fixes. Exclude this objective's
+records from the rows. D-044 supersedes the earlier omission of report
+files. Release notes, earlier plans and earlier scope decisions describe
+their own versions. Counted fix-delta evidence keeps its existing channel.
+K4–K6 have no hits outside this objective. A search cannot find all
+translations or phrases split over lines.
+
+- K1 `REQ-037`
+- K2 `DL-064`
+- K3 `D-044`
+- K4 `SR170B-01`
+- K5 `MR170B-01`
+- K6 `MR170B-02`
+- K7 `earlier report`
+- K8 `先前的報告`
+- K9 `Sources to read first`
+- K10 `fix-delta`
+- K11 `TMPDIR`
+- K12 `#159`
+- K13 `transport-unverified`
+- K14 `earlier review report`
+- K15 `先前的審查報告`
+
+| Key | File | Count | Disposition | Reason |
+| --- | --- | --- | --- | --- |
+| K1 | CHANGELOG.md | 1 | changed | Adds this decision. Prior history stays. |
+| K1 | docs/design-proposal.md | 2 | changed | Adds this decision. Prior history stays. |
+| K1 | docs/requirements/REQ-037-earlier-reports.md | 1 | changed | Records the file intake or its scope. |
+| K1 | docs/requirements/index.md | 1 | changed | Records the file intake or its scope. |
+| K1 | docs/requirements/log.md | 1 | changed | Adds this decision. Prior history stays. |
+| K1 | skills/dev-core/deltas.md | 1 | changed | Records the file intake or its scope. |
+| K1 | skills/dev-review/references/earlier-reports.md | 1 | changed | Records the file intake or its scope. |
+| K1 | skills/dev-review/scripts/earlier_reports.py | 1 | changed | Records the file intake or its scope. |
+| K1 | tests/test_earlier_reports.py | 1 | changed | Checks the new behavior or text. |
+| K2 | CHANGELOG.md | 1 | changed | Adds this decision. Prior history stays. |
+| K2 | docs/design-proposal.md | 2 | changed | Adds this decision. Prior history stays. |
+| K2 | docs/requirements/REQ-037-earlier-reports.md | 1 | changed | Records the file intake or its scope. |
+| K2 | docs/requirements/log.md | 1 | changed | Adds this decision. Prior history stays. |
+| K2 | skills/dev-core/deltas.md | 1 | changed | Records the file intake or its scope. |
+| K3 | CHANGELOG.md | 1 | changed | Adds this decision. Prior history stays. |
+| K3 | docs/design-proposal.md | 2 | changed | Adds this decision. Prior history stays. |
+| K3 | docs/requirements/REQ-037-earlier-reports.md | 1 | changed | Records the file intake or its scope. |
+| K3 | docs/requirements/log.md | 1 | changed | Adds this decision. Prior history stays. |
+| K3 | skills/dev-core/deltas.md | 1 | changed | Records the file intake or its scope. |
+| K7 | .dev/issue-153/plan.md | 2 | historical | Earlier work predates file intake. |
+| K7 | .dev/issue-153/reviews/design-round-2.md | 1 | historical | Earlier work predates file intake. |
+| K7 | .dev/issue-153/reviews/design-round-6.md | 1 | historical | Earlier work predates file intake. |
+| K7 | .dev/issue-153/reviews/implementation-round-1.md | 1 | historical | Earlier work predates file intake. |
+| K7 | .dev/issue-153/reviews/implementation-round-2.md | 1 | historical | Earlier work predates file intake. |
+| K7 | .dev/issue-167/plan.md | 1 | historical | Earlier work predates file intake. |
+| K7 | .dev/issue-167/release-notes-v0.5.0.md | 1 | historical | Earlier work predates file intake. |
+| K7 | CHANGELOG.md | 2 | changed | Adds this decision. Prior history stays. |
+| K7 | README.md | 1 | changed | Records the file intake or its scope. |
+| K7 | docs/design-proposal.md | 2 | changed | Adds this decision. Prior history stays. |
+| K7 | docs/requirements/REQ-036-project-rules.md | 1 | historical | Prior scope or original source retained. |
+| K7 | docs/requirements/REQ-037-earlier-reports.md | 3 | changed | Records the file intake or its scope. |
+| K7 | docs/requirements/index.md | 1 | changed | Records the file intake or its scope. |
+| K7 | docs/requirements/log.md | 4 | historical | Prior requirement decisions remain recorded. |
+| K7 | skills/dev-core/deltas.md | 1 | changed | Records the file intake or its scope. |
+| K7 | skills/dev-deliver/references/task-brief.md | 1 | changed | Records the file intake or its scope. |
+| K7 | skills/dev-review/SKILL.md | 1 | changed | Records the file intake or its scope. |
+| K7 | skills/dev-review/references/earlier-reports.md | 5 | changed | Records the file intake or its scope. |
+| K7 | skills/dev-review/scripts/earlier_reports.py | 1 | changed | Records the file intake or its scope. |
+| K7 | tests/test_review_brief_rules.py | 1 | changed | Checks the new behavior or text. |
+| K8 | .dev/issue-167/release-notes-v0.5.0.md | 1 | historical | Earlier work predates file intake. |
+| K8 | README.md | 1 | changed | Records the file intake or its scope. |
+| K9 | .dev/issue-153/plan.md | 4 | historical | Earlier work predates file intake. |
+| K9 | .dev/issue-153/reviews/design-round-3.md | 1 | historical | Earlier work predates file intake. |
+| K9 | docs/requirements/REQ-033-review-briefs-and-spot-check.md | 2 | historical | Prior scope or original source retained. |
+| K9 | skills/dev-deliver/references/task-brief.md | 2 | changed | Records the file intake or its scope. |
+| K9 | skills/dev-review/SKILL.md | 1 | noted | The existing field still applies. |
+| K9 | tests/test_review_brief_rules.py | 2 | changed | Checks the new behavior or text. |
+| K9 | tests/test_review_nits.py | 1 | noted | The existing field still applies. |
+| K10 | .dev/followups.md | 1 | historical | Earlier review form or release record. |
+| K10 | .dev/issue-134/cards-1.md | 9 | historical | Earlier review form or release record. |
+| K10 | .dev/issue-134/events.jsonl | 1 | historical | Earlier review form or release record. |
+| K10 | .dev/issue-134/plan.md | 20 | historical | Earlier review form or release record. |
+| K10 | .dev/issue-134/reviews/design-round-3-confirm-deep.md | 4 | historical | Earlier review form or release record. |
+| K10 | .dev/issue-134/reviews/design-round-3-triage.md | 1 | historical | Earlier review form or release record. |
+| K10 | .dev/issue-134/reviews/design-round-4-confirm-deep.md | 1 | historical | Earlier review form or release record. |
+| K10 | .dev/issue-134/reviews/design-round-4-confirm-security.md | 2 | historical | Earlier review form or release record. |
+| K10 | .dev/issue-134/reviews/design-round-4-triage.md | 2 | historical | Earlier review form or release record. |
+| K10 | .dev/issue-135/reviews/design-round-1-triage.md | 1 | historical | Earlier review form or release record. |
+| K10 | .dev/issue-135/reviews/design-round-2-confirm-deep.md | 3 | historical | Earlier review form or release record. |
+| K10 | .dev/issue-135/reviews/design-round-2-confirm-security.md | 2 | historical | Earlier review form or release record. |
+| K10 | .dev/issue-151/plan.md | 2 | historical | Earlier review form or release record. |
+| K10 | .dev/issue-151/release-notes-v0.4.0.md | 2 | historical | Earlier review form or release record. |
+| K10 | .dev/issue-153/cards-8.md | 4 | historical | Earlier review form or release record. |
+| K10 | .dev/issue-153/completeness.md | 4 | historical | Earlier review form or release record. |
+| K10 | .dev/issue-153/reviews/design-round-5.md | 1 | historical | Earlier review form or release record. |
+| K10 | CHANGELOG.md | 4 | noted | Counted evidence keeps its channel. |
+| K10 | docs/design-proposal.md | 16 | noted | Counted evidence keeps its channel. |
+| K10 | docs/requirements/REQ-012-review-convergence.md | 2 | noted | Counted evidence keeps its channel. |
+| K10 | docs/requirements/REQ-036-project-rules.md | 1 | noted | Counted evidence keeps its channel. |
+| K10 | docs/requirements/REQ-037-earlier-reports.md | 2 | changed | Records the file intake or its scope. |
+| K10 | docs/requirements/log.md | 1 | noted | Counted evidence keeps its channel. |
+| K10 | skills/dev-core/SKILL.md | 1 | noted | Counted evidence keeps its channel. |
+| K10 | skills/dev-core/deltas.md | 2 | noted | Counted evidence keeps its channel. |
+| K10 | skills/dev-core/source-map.md | 1 | noted | Counted evidence keeps its channel. |
+| K10 | skills/dev-deliver/references/task-brief.md | 1 | changed | Records the file intake or its scope. |
+| K10 | skills/dev-gate/SKILL.md | 4 | noted | Counted evidence keeps its channel. |
+| K10 | skills/dev-gate/references/fix-delta-review.md | 6 | noted | Counted evidence keeps its channel. |
+| K10 | skills/dev-gate/scripts/fix_delta.py | 1 | noted | Counted evidence keeps its channel. |
+| K10 | skills/dev-review/SKILL.md | 1 | noted | Counted evidence keeps its channel. |
+| K10 | skills/dev-review/references/earlier-reports.md | 1 | changed | Records the file intake or its scope. |
+| K10 | skills/dev-review/references/project-rules.md | 1 | noted | Counted evidence keeps its channel. |
+| K10 | skills/dev-review/references/review-report.md | 1 | noted | Counted evidence keeps its channel. |
+| K10 | tests/test_fix_delta_rules.py | 19 | noted | Counted evidence keeps its channel. |
+| K10 | tests/test_review_brief_rules.py | 1 | changed | Checks the new behavior or text. |
+| K11 | .dev/issue-167/plan.md | 1 | historical | Earlier work predates file intake. |
+| K11 | .dev/issue-167/release-notes-v0.5.0.md | 2 | historical | Earlier work predates file intake. |
+| K11 | README.md | 4 | changed | Specifies or checks the macOS temp path. |
+| K11 | agents/dev-reviewer.md | 3 | noted | Separate host or launcher contract. |
+| K11 | agents/dev-security-reviewer.md | 3 | noted | Separate host or launcher contract. |
+| K11 | scripts/check_pack.py | 3 | noted | Separate host or launcher contract. |
+| K11 | skills/dev-core/scripts/project_rules.py | 3 | noted | Separate host or launcher contract. |
+| K11 | skills/dev-review/references/earlier-reports.md | 1 | changed | Specifies or checks the macOS temp path. |
+| K11 | skills/dev-review/references/project-rules.md | 3 | noted | Separate host or launcher contract. |
+| K11 | skills/dev-review/scripts/earlier_reports.py | 2 | changed | Specifies or checks the macOS temp path. |
+| K11 | tests/test_earlier_reports.py | 3 | changed | Checks the new behavior or text. |
+| K11 | tests/test_model_effort_readback.py | 1 | noted | Separate host or launcher contract. |
+| K11 | tests/test_project_rules.py | 1 | noted | Separate host or launcher contract. |
+| K11 | tests/test_rule_launcher.py | 3 | noted | Separate host or launcher contract. |
+| K12 | .dev/issue-153/plan.md | 5 | historical | Earlier work predates file intake. |
+| K12 | .dev/issue-167/plan.md | 2 | historical | Earlier work predates file intake. |
+| K12 | .dev/issue-167/release-notes-v0.5.0.md | 2 | historical | Earlier work predates file intake. |
+| K12 | CHANGELOG.md | 3 | changed | Adds this decision. Prior history stays. |
+| K12 | README.md | 2 | changed | Records the file intake or its scope. |
+| K12 | docs/design-proposal.md | 6 | changed | Adds this decision. Prior history stays. |
+| K12 | docs/requirements/REQ-012-review-convergence.md | 1 | historical | Prior scope or original source retained. |
+| K12 | docs/requirements/REQ-033-review-briefs-and-spot-check.md | 3 | historical | Prior scope or original source retained. |
+| K12 | docs/requirements/REQ-035-review-nits.md | 3 | historical | Prior scope or original source retained. |
+| K12 | docs/requirements/REQ-036-project-rules.md | 1 | historical | Prior scope or original source retained. |
+| K12 | docs/requirements/REQ-037-earlier-reports.md | 7 | changed | Records the file intake or its scope. |
+| K12 | docs/requirements/index.md | 1 | changed | Records the file intake or its scope. |
+| K12 | docs/requirements/log.md | 4 | changed | Adds this decision. Prior history stays. |
+| K12 | skills/dev-core/deltas.md | 1 | changed | Records the file intake or its scope. |
+| K12 | tests/test_review_brief_rules.py | 1 | changed | Checks the new behavior or text. |
+| K13 | skills/dev-review/references/earlier-reports.md | 2 | changed | Records the file intake or its scope. |
+| K13 | tests/test_review_brief_rules.py | 1 | changed | Checks the new behavior or text. |
+| K14 | .dev/issue-153/plan.md | 4 | historical | Earlier work predates file intake. |
+| K14 | CHANGELOG.md | 1 | historical | Original decision to move intake to this Issue. |
+| K14 | docs/design-proposal.md | 2 | historical | Original decision to move intake to this Issue. |
+| K14 | docs/requirements/REQ-033-review-briefs-and-spot-check.md | 3 | historical | Prior scope or original source retained. |
+| K14 | docs/requirements/log.md | 2 | historical | Original decision to move intake to this Issue. |
+| K15 | .dev/issue-153/cards-8.md | 1 | historical | Earlier work predates file intake. |
+| K15 | docs/design-proposal.md | 1 | historical | Original decision to move intake to this Issue. |

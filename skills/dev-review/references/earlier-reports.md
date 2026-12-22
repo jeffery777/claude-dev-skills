@@ -26,10 +26,14 @@ Never run the candidate's copy. The script also refuses to run from a
 registered worktree or the common Git directory of the repository under
 review. This check cannot establish trust in a modified script.
 
-On macOS, TMPDIR must name an existing directory owned by the current
-user with mode 0700. From the physical top use a trusted Python 3.9.6
-or later. Use the full absolute
-script path. Replace the placeholders only after checking each value in
+On macOS, `TMPDIR` must be a nonempty absolute path that resolves outside
+Git worktrees and Git directories. The directory must exist, belong to
+the current user and have mode `0700`. Before running Git, the helper
+rejects the current tree and checks the resolved directory and its
+ancestors for a `.git` entry or a HEAD file with an objects directory.
+
+From the physical top use a trusted Python 3.9.6 or later. Use the full
+absolute script path. Replace the placeholders only after checking each value in
 text. Use one call per report. For worktree mode:
 
 ```text

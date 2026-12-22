@@ -64,14 +64,27 @@ def arguments(argv):
     return mode, args, parts
 
 
+def private_temp():
+    # The macOS Git shim can create xcrun_db even during the first rev-parse.
+    raw = Path(os.environ["TMPDIR"])
+    require(raw.is_absolute())
+    tmp = raw.resolve(strict=True)
+    meta = tmp.stat()
+    require(tmp.is_dir() and meta.st_uid == os.getuid() and stat.S_IMODE(meta.st_mode) == 0o700)
+    top = Path.cwd()
+    for directory in (tmp, *tmp.parents):
+        require(not directory.samefile(top))
+        # Also cover linked worktrees and a separate common Git directory.
+        require(not (directory / ".git").exists())
+        require(not ((directory / "HEAD").is_file() and (directory / "objects").is_dir()))
+    return str(tmp)
+
+
 def git(*args, data=b""):
     env = dict(PATH="/usr/bin:/bin", LC_ALL="C", GIT_CONFIG_NOSYSTEM="1",
                GIT_CONFIG_GLOBAL="/dev/null", GIT_TERMINAL_PROMPT="0", GIT_ALLOW_PROTOCOL="")
     if sys.platform == "darwin":
-        tmp = Path(os.environ["TMPDIR"]).resolve(strict=True)
-        meta = tmp.stat()
-        require(tmp.is_dir() and meta.st_uid == os.getuid() and stat.S_IMODE(meta.st_mode) == 0o700)
-        env["TMPDIR"] = str(tmp)
+        env["TMPDIR"] = private_temp()
     cmd = ["git", "--no-pager", "--no-replace-objects", "--no-optional-locks",
            "--no-lazy-fetch", "-c", "core.fsmonitor=false",
            "-c", "core.untrackedCache=false", "-c", "submodule.recurse=false", *args]

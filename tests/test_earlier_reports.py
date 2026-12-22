@@ -231,6 +231,27 @@ class EarlierReports(unittest.TestCase):
             self.assertEqual(self.reject(extra={"TMPDIR": str(self.root / "absent")}),
                              "not-read unavailable\n")
 
+    @unittest.skipUnless(sys.platform == "darwin", "macOS Git shim")
+    def test_private_temp_before_git(self):
+        self.repo.chmod(0o700)
+        inside = self.repo / "inside"
+        inside.mkdir(mode=0o700)
+        alias = self.root / "alias"
+        alias.symlink_to(inside)
+        git_dir = self.repo / ".git"
+        git_dir.chmod(0o700)
+        # A common dir can be outside the working directory.
+        common = self.root / "other.git"
+        self.git("init", "-q", "--bare", str(common))
+        common.chmod(0o700)
+        for tmp in ("", ".", "inside", str(self.repo), str(inside), str(alias),
+                    str(git_dir), str(common)):
+            with self.subTest(tmp=tmp):
+                self.assertEqual(self.reject(extra={"TMPDIR": tmp}), "not-read refused\n")
+        for directory in (self.repo, inside, git_dir, common):
+            self.assertFalse((directory / "xcrun_db").exists())
+        self.call()
+
     def test_git_warning(self):
         with (self.repo / ".git/config").open("a") as stream:
             stream.write("\n[core]\n\tfsync = unknown-item\n")

@@ -1,0 +1,108 @@
+{
+  "schema": "claude-dev-graph/v1",
+  "objective": {
+    "id": "issue-159",
+    "title": "Earlier reports for Merge Reviews",
+    "rigor": "strict",
+    "requirements": [
+      "REQ-037"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "D",
+      "title": "Complete independent design and security reviews",
+      "kind": "review",
+      "requirements": [
+        "REQ-037"
+      ],
+      "depends_on": [],
+      "owns": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "done",
+      "dod": [
+        "Complete independent design and security reviews"
+      ],
+      "verify": []
+    },
+    {
+      "id": "F",
+      "title": "Bind report files and meet plan checks 1 to 4",
+      "kind": "implement",
+      "requirements": [
+        "REQ-037"
+      ],
+      "depends_on": [
+        {
+          "node": "D",
+          "consumes": "Reviewed scope and prerequisite evidence"
+        }
+      ],
+      "owns": [
+        "skills/dev-review/**",
+        "skills/dev-deliver/references/task-brief.md",
+        "skills/dev-core/deltas.md",
+        "docs/**",
+        "README.md",
+        "CHANGELOG.md",
+        ".dev/issue-159/**",
+        "tests/test_earlier_reports.py",
+        "tests/test_review_brief_rules.py"
+      ],
+      "risk": "high",
+      "review": "security",
+      "status": "reviewing",
+      "dod": [
+        "Bind report files and meet plan checks 1 to 4"
+      ],
+      "verify": [
+        "bash scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "G",
+      "title": "Review and merge the file PR with owner approval",
+      "kind": "human_gate",
+      "requirements": [
+        "REQ-037"
+      ],
+      "depends_on": [
+        {
+          "node": "F",
+          "consumes": "Reviewed scope and prerequisite evidence"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "none",
+      "status": "planned",
+      "dod": [
+        "Review and merge the file PR with owner approval"
+      ],
+      "verify": []
+    },
+    {
+      "id": "C",
+      "title": "Validate comment delivery and review the remaining Issue scope",
+      "kind": "review",
+      "requirements": [
+        "REQ-037"
+      ],
+      "depends_on": [
+        {
+          "node": "G",
+          "consumes": "Reviewed scope and prerequisite evidence"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "security",
+      "status": "planned",
+      "dod": [
+        "Validate comment delivery and review the remaining Issue scope"
+      ],
+      "verify": []
+    }
+  ]
+}

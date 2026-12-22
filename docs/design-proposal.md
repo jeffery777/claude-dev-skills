@@ -1236,6 +1236,11 @@ D-009 到 D-016 是同一天的決定。D-015 由 PR #5（Issue #4）記錄；D-
 - **限制**。使用者負責主機設定。CB-4 無法排除同一帳號在檢查與啟動之間替換檔案，CB-6 仍限制載入來源的查證。工具無法保證遠端目標仍相同，也無法判定自然語言的引用是否完整。
 - 與 Core 的差異見 DL-063。無須回饋 Core。這是本套件的審查程序與工具限制。
 
+### D-044 合併審查使用已核對的先前報告（#159，2026-12-22）
+
+- 依 REQ-037 的兩項決策，主代理核對實體路徑與版本，審查者直接讀取指定檔案，避免轉抄改變內容。前後比對仍無法證明審查者實際讀到的內容。
+- 留言保留同一工作階段收據與引用規則。驗證傳遞方式之前列為未讀。這是套件特有的程序，差異見 DL-064，無須回饋 Core。
+
 ---
 
 <a id="english"></a>
@@ -5302,5 +5307,14 @@ environment or applicable rules requires renewed acceptance.
   establish remote freshness or completeness of natural-language references.
 - See DL-063 for the difference from Core. No Core feedback is needed.
   The procedure and tool restrictions are specific to this pack.
+
+### D-044 Verified earlier reports for Merge Reviews (Issue #159, 2026-12-22)
+
+- Under the two decisions in REQ-037 the main agent checks the physical
+  path and version. The reviewer reads the selected file directly to avoid
+  copying errors. Checks before and after cannot prove what was read.
+- Comments keep the same-session receipt and quoting requirements.
+  Mark them not read until delivery tests pass. See DL-064. This procedure
+  is specific to the pack. No Core feedback is needed.
 
 </details>

@@ -68,6 +68,10 @@ class EarlierReports(unittest.TestCase):
         self.reject(*expected)
         self.reject(path, *expected, "--brief-blob=" + oid)
         self.reject(path + "x", *expected)
+        for invalid in (["--brief-path=" + REL, *expected],
+                        [path, "--expect-blob=" + oid.upper(), expected[1]],
+                        [path, expected[0], "--expect-digest=" + "a"*40]):
+            self.assertEqual(self.reject(*invalid), "not-read refused\n")
         self.reject(path, "--expect-blob=" + "0"*40, expected[1])
         self.reject(path, expected[0], "--expect-digest=" + "0"*64)
         self.commit()
@@ -184,6 +188,8 @@ class EarlierReports(unittest.TestCase):
         expected = f"bound commit 1 {oid} {len(DATA)} {rev}\n"
         self.assertEqual(self.call(base, mode="commit"), expected)
         self.assertEqual(self.call(base, *flags, mode="commit"), expected)
+        self.assertEqual(self.reject(base, "--brief-commit=" + "A"*40, flags[1], mode="commit"),
+                         "not-read refused\n")
         self.reject(base, flags[0], mode="commit")
         self.reject(base, flags[0], "--brief-blob=" + rev, mode="commit")
         self.reject(base, "--brief-commit=" + oid, flags[1], mode="commit")
@@ -218,6 +224,12 @@ class EarlierReports(unittest.TestCase):
         self.assertEqual(self.call().split()[3], oid)
         self.assertEqual(self.call("--commit=" + rev, mode="commit"),
                          f"bound commit 1 {oid} {len(DATA)} {rev}\n")
+
+    def test_missing_file_and_unavailable_dependency(self):
+        self.assertEqual(self.reject(path=REL + ".missing.md"), "not-read missing\n")
+        if sys.platform == "darwin":
+            self.assertEqual(self.reject(extra={"TMPDIR": str(self.root / "absent")}),
+                             "not-read unavailable\n")
 
     def test_git_warning(self):
         with (self.repo / ".git/config").open("a") as stream:

@@ -84,7 +84,8 @@ class ReviewBriefRules(unittest.TestCase):
         for rule in ("R-EXH-3", "R-VER-2", "R-EXH-4"):
             self.assertNotIn(rule, brief)
         self.assertIn("Never include this intake in an R-REV-9 scan.", step)
-        for clause in ("Check completion.", "error or incomplete output means not read",
+        for clause in ("Each must match `[0-9a-f]{40}` or `[0-9a-f]{64}` in full.",
+                       "Check completion.", "error or incomplete output means not read",
                        "Mark every known comment not read (`transport-unverified`)",
                        "before each actual resume and after hand-back",
                        "Only this session's own dispatch and read-back qualify",

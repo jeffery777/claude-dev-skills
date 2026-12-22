@@ -108,13 +108,16 @@ def preflight():
     return top, width
 
 
-def regular_file(top, parts):
+def check_gitlinks(parts):
     # An untracked report is eligible. A gitlink in any index stage is not.
     prefixes = {"/".join(parts[:n]).encode().lower() for n in range(1, len(parts) + 1)}
     rows = git("ls-files", "--stage", "-z", "--", ":(icase,literal).dev")
     for row in rows.split(b"\0"):
         if row.partition(b"\t")[2].lower() in prefixes:
             require(not row.startswith(b"160000 "))
+
+
+def regular_file(top, parts):
     flags = os.O_RDONLY | os.O_NOFOLLOW
     parent = os.open(top, flags | os.O_DIRECTORY)
     try:
@@ -167,7 +170,11 @@ def bind(argv):
         if "brief-path" in args:
             require(args["brief-path"] == str(top / args["path"]) and
                     key == args["expect-digest"], "mismatch")
-        data = regular_file(top, parts)
+        check_gitlinks(parts)
+        try:
+            data = regular_file(top, parts)
+        except FileNotFoundError:
+            raise Refusal("missing") from None
         oid = git("hash-object", "--no-filters", "--stdin", data=data).decode("ascii").removesuffix("\n")
         require(len(oid) == width and re.fullmatch("[0-9a-f]+", oid))
         if "expect-blob" in args:
@@ -187,8 +194,6 @@ if __name__ == "__main__":
         reason = "unavailable"
         if isinstance(error, Refusal):
             reason = str(error)
-        elif isinstance(error, FileNotFoundError):
-            reason = "missing"
         elif isinstance(error, (UnicodeError, ValueError)):
             reason = "refused"
         print("not-read", reason)

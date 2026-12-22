@@ -75,7 +75,7 @@ Subagents：`dev-explorer`、`dev-implementer`、`dev-reviewer`，以及 `dev-se
 
 ## 合併審查使用先前的報告（#159）
 
-主代理使用工作樹外的[報告核對工具](skills/dev-review/references/earlier-reports.md)，在派發或恢復審查前及交回後核對路徑與版本。需要 Python 3.9.6 以上、支援目錄描述符的 POSIX 主機，以及支援 `--no-lazy-fetch` 的 Git。審查者只用原生 Read 讀指定的 Markdown 檔，或用 Git 讀指定 commit 的已核對物件。無法完整核對時記為未讀。平台留言的傳遞尚未驗證，暫列未讀。
+主代理使用工作樹外的[報告核對工具](skills/dev-review/references/earlier-reports.md)，在派發或恢復審查前及交回後核對路徑與版本。需要 Python 3.9.6 以上、支援目錄描述符的 POSIX 主機，以及支援 `--no-lazy-fetch` 的 Git。macOS 的 `TMPDIR` 必須指向目前使用者擁有、權限為 `0700` 的現有目錄。審查者只用原生 Read 讀指定的 Markdown 檔，或用 Git 讀指定 commit 的已核對物件。無法完整核對時記為未讀。平台留言的傳遞尚未驗證，暫列未讀。
 
 ## 核對專案規則（#156）
 
@@ -274,7 +274,8 @@ Subagents: `dev-explorer`, `dev-implementer`, `dev-reviewer` and `dev-security-r
 The main agent uses the external [report helper](skills/dev-review/references/earlier-reports.md)
 before dispatch or resume and after hand-back. It requires Python 3.9.6 or
 later, a POSIX host with directory descriptors and Git with `--no-lazy-fetch`.
-The reviewer uses native Read on the specified Markdown file or Git on the
+On macOS, `TMPDIR` must name an existing directory owned by the current
+user with mode `0700`. The reviewer uses native Read on the specified Markdown file or Git on the
 verified blob from a named commit. An incomplete check means not read.
 Platform comments remain unread pending delivery tests.
 

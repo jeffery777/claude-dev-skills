@@ -16,7 +16,10 @@ The next change adds an `[Unreleased]` section above the newest release.
 
 **Upgrade to reviewer setup version 4.** Update the plugin, have the
 main agent verify the trusted external copy and confirm the loaded cache
-or the separate tool installation for a repository load. We recommend
+or the separate tool installation for a repository load. For a repository
+load, stop on local or uncommitted changes. Have the main agent also
+verify the loaded acceptance script and terms against the v0.5.0 blob
+IDs before you accept. We recommend
 the external cache. For either layout, follow the [upgrade steps](README.md#upgrade-v4-en)
 and run `accept` yourself from the loaded pack in each clone.
 Changes to the environment
@@ -79,7 +82,7 @@ and Bash instructions. The following details supplement the entries below.
   A same-user process can rewrite the record. A pseudo-terminal can
   satisfy the terminal check. The record binds no tool pin.
 - Listed setup changes still require a decision even for tighter limits
-  (#163). Adding or moving only a citation or line number is exempt.
+  (#163).
 - The Merge Reviews and security reviews of #157, #160, #162 and #164
   used the wrong read-back floor. They cannot count. Release-content
   reviews cannot retroactively qualify those merges.

@@ -1,0 +1,90 @@
+{
+  "schema": "claude-dev-graph/v1",
+  "objective": {
+    "id": "issue-167",
+    "title": "Release v0.5.0, the fifth tagged release",
+    "rigor": "strict",
+    "requirements": [
+      "REQ-031",
+      "REQ-026",
+      "REQ-030",
+      "REQ-018",
+      "REQ-011",
+      "REQ-005"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "DR",
+      "title": "Design review (deep and security)",
+      "kind": "review",
+      "requirements": [],
+      "depends_on": [],
+      "owns": [],
+      "risk": "high",
+      "review": "deep",
+      "status": "done",
+      "dod": [
+        "deep and security design reviews read back and counted; findings have dispositions"
+      ],
+      "verify": []
+    },
+    {
+      "id": "U",
+      "title": "Publishable release notes, CHANGELOG and README migration",
+      "kind": "docs",
+      "requirements": [
+        "REQ-031",
+        "REQ-026",
+        "REQ-030",
+        "REQ-018",
+        "REQ-011",
+        "REQ-005"
+      ],
+      "depends_on": [
+        {
+          "node": "DR",
+          "consumes": "reviewed design"
+        }
+      ],
+      "owns": [
+        "CHANGELOG.md",
+        "README.md",
+        ".dev/issue-167/**"
+      ],
+      "risk": "high",
+      "review": "security",
+      "status": "reviewing",
+      "dod": [
+        "Files and acceptance criteria 1 to 6 in plan.md are met"
+      ],
+      "verify": [
+        "bash scripts/validate.sh"
+      ]
+    },
+    {
+      "id": "G",
+      "title": "Merge gate, one user answer, merge, tag, Release, read-back",
+      "kind": "human_gate",
+      "requirements": [
+        "REQ-031",
+        "REQ-026"
+      ],
+      "depends_on": [
+        {
+          "node": "U",
+          "consumes": "reviewed head"
+        }
+      ],
+      "owns": [],
+      "risk": "high",
+      "review": "none",
+      "status": "planned",
+      "dod": [
+        "Delivery steps 3 to 6 in plan.md complete through verified Issue closure",
+        "User approved the budget for both release-content reviews of fb3dded. Deep and security reviews with the Security Diff Scan cover e1f1779..fb3dded and count. No open blocker."
+      ],
+      "verify": []
+    }
+  ]
+}

@@ -16,6 +16,8 @@
 
 ## 安裝
 
+更新前請先讀[版本 4 升級步驟](#upgrade-v4-zh)。
+
 Plugin 名稱是 `dev-skills`。Claude 保留 `claude-` 開頭的 plugin 名稱，所以 plugin 名稱和 repo 名稱不同。
 
 Claude Code：
@@ -56,7 +58,7 @@ Cowork 更新實測（FU-069 第 5 項）：2026-11-18 在維護者電腦上的 
 | `dev-deliver` | 外層編排：依 task graph 派工、整合、審查，再跑關卡 |
 | `dev-retro` | 教訓：`/dev-skills:dev-retro capture` 把使用者指定的問題寫成分層級（L1–L4）的教訓草稿與決策卡片；`/dev-skills:dev-retro review` 派唯讀 reviewer 審查有新證據的教訓及其指向的規則。只能由使用者呼叫，不寫檔（skill 規則；`disable-model-invocation` 只擋 Skill tool 呼叫，不是技術保證）；只支援 Claude Code |
 
-Subagents：`dev-explorer`、`dev-implementer`、`dev-reviewer`，以及 `dev-security-reviewer`。每個 agent 檔的 model 與 effort 是設定檔裡它 `agent_default` 角色的家族與最低 effort（見下面「模型設定檔」）。兩個 reviewer 沒有 Edit 和 Write 工具，但保留 Bash 以便跑測試；Bash 的唯讀使用靠指示約束，不是技術隔離。
+Subagents：`dev-explorer`、`dev-implementer`、`dev-reviewer`，以及 `dev-security-reviewer`。每個 agent 檔的 model 與 effort 是設定檔裡它 `agent_default` 角色的家族與最低 effort（見下面「模型設定檔」）。兩個 reviewer 沒有 Edit 和 Write 工具，但保留 Bash 以便跑測試，並在 R-REV-9 掃描以外執行固定的 `check` 和 `show`。唯讀靠指示約束，Bash 仍可能寫入。接受紀錄無法保證技術上的唯讀或隔離。
 
 ## 模型設定檔
 
@@ -75,16 +77,51 @@ Subagents：`dev-explorer`、`dev-implementer`、`dev-reviewer`，以及 `dev-se
 
 一般、深入審查和獨立安全審查使用[外部規則工具](skills/dev-review/references/project-rules.md)。安全審查只採用與安全相關的判準。R-REV-9 掃描不使用這套工具，也不採用專案規則。工具讀取整體變更合併基準的規則，審查者須核對完整清單、引用及每一頁。專案文件不能授權命令或豁免檢查。
 
-**升級到接受版本 4 前**，請先確認外部快取的工具符合固定雜湊。若從受審儲存庫載入套件，請依[獨立安裝說明](skills/dev-review/references/project-rules.md#separate-installation-only)從可信外部套件另行安裝。你可以明確指定工具雜湊和安裝根目錄，授權主代理代裝。切換套件後，每個使用中的 clone 都要由你本人在終端機重新執行 `accept`。舊紀錄會回報 `STOP VERSION`，在此之前必要審查和掃描都不能計入。同一 clone 的工作樹共用紀錄。每次工具雜湊改變都要升版並重新接受。
+<a id="upgrade-v4-zh"></a>
 
-## Reviewer 的寫入通道（一次性接受）
+### 升級到審查者設定版本 4
 
-engineering-workflow-core v0.5.0 要求必要的 reviewer 沒有有效的寫入通道，否則要由使用者對自己的環境做一次性接受。本 pack 的 `dev-reviewer` 和 `dev-security-reviewer` 保留 Bash，所以每位使用者要在自己的電腦上接受一次。這是配合 Claude Code 原生功能的妥協，不是省略防護：
+**從舊版升級到 v0.5.0 時，請先更新外掛並核對來源，再由本人在每個 clone 接受審查者設定版本 4。** 舊版紀錄會得到 `STOP VERSION`，缺少紀錄則是 `STOP NO_RECORD`。在檢查通過前，必要審查和掃描都不能計入。同一個 clone 的工作樹共用紀錄。每次工具內容變更都要提高接受版本並重新接受。
 
-- 為什麼保留 Bash：reviewer 要跑測試和掃描用的 Git 指令，也要在 repo 裡搜尋。在部分主機上 subagent 沒有獨立的 Grep、Glob 工具（subagent 自己的回報，未經主機工具清單驗證），拿掉 Bash 就只剩 Read。
+只有環境和適用規則維持不變，才能沿用有效紀錄。相關工具、權限、受保護資源、替代偵測方式或適用規則變更時，即使同一個 clone 的相同版本仍顯示 `PASS`，也須停止並重新取得本人接受。
+
+更新前請確認系統提供符合要求的 Python 3.9.6 以上版本，以及支援所有必要選項（包括 `--no-lazy-fetch`）的 Git。兩者都須位於 `/usr/bin` 或 `/bin`。
+
+1. 先備份本機修改與資料。更新可能覆蓋修改，移除外掛對資料的影響尚未驗證。未指定版本或分支時，更新可能取得比這個標籤更新的 `main`。
+   - Claude Code 依序執行 `claude plugin marketplace update dev-skills` 和 `claude plugin update dev-skills@dev-skills`。這兩個指令來自 CLI 說明，尚未完整實測這套升級流程。
+   - Cowork 先按 Check for Updates，再移除 `dev-skills`，從同一個 marketplace 重新安裝。維護者測試時，只按更新並未切換已安裝的外掛。
+2. 更新後，在執行安裝或接受程式、讀取接受條文或使用工具前，兩種載入方式都請主代理先核對可信外部套件的四個檔案。規則工具位於 `skills/dev-core/scripts/project_rules.py`。主代理確認檔案是一般檔案，路徑沒有符號連結，擁有者可信，上層目錄不允許不受信任者寫入，且位於所有工作樹和共用 Git 目錄之外。系統設有 sticky bit 的暫存目錄可容納私有目錄。
+3. 主代理從 `/` 用 `env -i`、`PATH=/usr/bin:/bin`、`LC_ALL=C`，確認 Git 解析為 `/usr/bin/git` 或 `/bin/git` 後，對每個檔案執行 `git hash-object --no-filters -- <已核對的絕對路徑>`。macOS 另須設定經核對的私有 `TMPDIR`。此步不執行工具。下方固定值只供 v0.5.0 交叉核對。先從發行說明或標籤目錄取得下列四個 Git blob ID，逐一核對相符後再讀取條文。若未完成任一核對，或版本、位置或內容不符，請停止並回報，不要接受。標籤是未簽署的輕量標籤，套件和固定值來自同一來源。若取得較新的 main，請改查該版可信套件的升級說明與接受條文。
+   - `skills/dev-core/scripts/install_project_rules.py` — `26eed477a69fb941da57037a6e4c4533e6a3fef2`
+   - `skills/dev-core/scripts/project_rules.py` — `6625c44cda73e39aa48c426513240ed12b60abdf`
+   - `skills/dev-core/references/reviewer-acceptance.md` — `81a1fc973878890f948e74ec22abed6706e2f539`
+   - `skills/dev-core/scripts/reviewer_acceptance.py` — `77dd1d9f7b907014262864de7d3e49a47755161c`
+4. **建議先依第 2、3 步核對四個檔案，再切換到外部快取。** 這是本版較嚴格的建議，從快取載入就不用另裝工具。若維持從受審儲存庫載入，現行規則支援 `installed` 模式，須使用 `/usr/bin/python3 -I -S -B` 依[獨立安裝說明](skills/dev-review/references/project-rules.md#separate-installation-only)從可信外部套件另行安裝工具，改對 `<root>/<pin>/project_rules.py` 做上述核對。主代理代裝須先取得你對確切固定值和安裝根目錄的明確授權。安裝程式從自己的套件讀取固定值，顯示 `VERIFIED` 和完整固定值後，主代理仍須獨立核對。
+5. 重新啟動 Claude Code 或 Cowork，請主代理確認 `${CLAUDE_SKILL_DIR}/../..` 指向預期的套件根目錄。以下兩種方式都由你本人執行 `accept`，主代理從同一份載入的套件執行 `check`。
+   - **建議使用外部快取。** `<pack root>` 是外部快取根目錄。不要以工作樹代替快取。
+   - **若維持從儲存庫載入**，先確認第 4 步已完成。`<pack root>` 是實際載入的儲存庫套件根目錄。獨立安裝目錄只提供規則工具。Git 狀態檢查依賴索引、檔案時間和 Git 設定，可能在檔案核對前啟動檔案系統監控程式或執行 clean 篩選器。未追蹤檔案快取、換行轉換和 `core.fileMode` 也會影響結果。
+     - 在即將執行 `accept` 時，主代理先在實際載入的套件根目錄執行以下兩個指令，環境中不得設定 `GIT_*` 變數。兩個指令都必須以狀態碼 0 結束。用 `git --no-replace-objects rev-parse --verify 'HEAD^{commit}'` 核對完整提交 ID，必須與 GitHub 上 `v0.5.0` 標籤指向的提交（與第 3 步相同的未簽署來源）一致。再執行 `git --no-replace-objects --no-optional-locks status --porcelain=v1 --untracked-files=all --ignore-submodules=none`，輸出必須為空。若有本機變更，包括 Git 列出的未追蹤檔案，請停止。
+     - Git 狀態不列出忽略或排除的未追蹤檔案，也可能漏掉標有 `assume-unchanged` 或 `skip-worktree` 的變更。這些內容無法靠狀態檢查核實（CB-6）。
+     - 接著由主代理確認以下兩個檔案是一般檔案且路徑不含符號連結，再依第 3 步用 `git hash-object --no-filters` 核對實際載入的 `<pack root>/skills/dev-core/scripts/reviewer_acceptance.py` 和 `<pack root>/skills/dev-core/references/reviewer-acceptance.md`。逐一比對第 3 步列出的 v0.5.0 完整 Git blob ID。
+     - 提交、狀態、路徑或檔案內容任一檢查未完成或未通過時，請停止、回報，且不要執行 `accept`。若副本在檢查後有變動，須重新執行這四類檢查。請保留你的變更與檔案。可改用第 4 步的外部快取或另一份乾淨的 v0.5.0 副本，從第 2 步重新核對。原副本的本機變更不會套用到新來源。
+   - **兩種方式都適用。** 第 2、3 步只核對四個外部檔案。從儲存庫載入時，另核對已載入的接受腳本和條款檔，並檢查提交和工作樹狀態。這些檢查無法證明 `<pack root>` 就是該提交所屬工作樹的頂層目錄。其餘檔案（包括代理定義、規則和其他腳本）仍須信任實際載入的版本（CB-6）。
+     - 若主代理無法確認實際載入的套件根目錄及其來源、路徑不明，或載入的是未審查的候選版本，請停止。請在 Claude 以外、沒有設定 `GIT_*` 變數的終端機進入目標 clone 的工作樹頂層，用 `git rev-parse --show-toplevel` 確認位置，再將上述根目錄代入 `python3 -I "<pack root>/skills/dev-core/scripts/reviewer_acceptance.py" accept`。即使代理能開啟終端機，也不得授權它代為接受。
+6. 對照[v0.5.0 的接受條文](https://github.com/jeffery777/claude-dev-skills/blob/v0.5.0/skills/dev-core/references/reviewer-acceptance.md#accepted-text-version-4)閱讀全文，確認標題與第一個非空白行如下。不符就停止並回報。若同意，請用自己的話寫下決定，再輸入 `yes`。成功時顯示 `ACCEPTED`。紀錄只存版本、決定和日期，無法證明你讀到哪一份條文。
+
+```text
+## Accepted text (version 4)
+
+Project rule pin: sha1 6625c44cda73e39aa48c426513240ed12b60abdf skills/dev-core/scripts/project_rules.py
+```
+
+## Reviewer 的寫入通道（環境和規則不變時，每個 clone、每個接受版本的一次性接受）
+
+engineering-workflow-core v0.5.0 要求必要的 reviewer 沒有有效的寫入通道，否則要由使用者對自己的環境做一次性接受。本 pack 的 `dev-reviewer` 和 `dev-security-reviewer` 保留 Bash，在環境與適用規則不變時，每位使用者須為每個 clone 和每個接受版本接受一次。這是配合 Claude Code 原生功能的妥協，不是省略防護：
+
+- 為什麼保留 Bash：reviewer 要跑測試和掃描用的 Git 指令，也要在 repo 裡搜尋，並在 R-REV-9 掃描以外執行固定的 `check` 和 `show`。在部分主機上 subagent 沒有獨立的 Grep、Glob 工具（subagent 自己的回報，未經主機工具清單驗證），拿掉 Bash 就只剩 Read。
 - 為什麼不用唯讀 sandbox：Claude Code 的 sandbox 預設關閉，由使用者用 `/sandbox` 或 settings 的 `sandbox.enabled` 對 session 開啟（[sandboxing](https://code.claude.com/docs/en/sandboxing.md)）。subagent 的 frontmatter 沒有 sandbox 欄位，plugin 的 subagent 也會忽略 `hooks`、`mcpServers` 和 `permissionMode`（[sub-agents](https://code.claude.com/docs/en/sub-agents.md)）。所以 pack 沒辦法只讓 reviewer 唯讀。
 - 殘餘風險：reviewer 的 Bash 可以寫檔、寫 `.git`、寫網路。pack 在每次審查前後用 CB-4 比對 HEAD、status 和 diff hash，但它偵測不到的範圍不少，完整清單在 [`skills/dev-core/references/reviewer-acceptance.md`](skills/dev-core/references/reviewer-acceptance.md)。
-- 怎麼接受：在 Claude Code 以外的終端機視窗，到 clone 的頂層執行 `python3 -I <pack 根目錄>/skills/dev-core/scripts/reviewer_acceptance.py accept`。它會印出你要接受的全文，請你寫下自己的話，打 `yes` 才寫入。必要審查因為沒有紀錄而停下時，主代理會在對話裡給你含 pack 根目錄的完整指令。紀錄存在 `~/.claude/dev-skills/reviewer-acceptance/`，每個 clone 一份，不放進 repo。搬移或重新 clone、還原家目錄、換電腦後要再接受一次（在會重用 inode 編號的檔案系統上，重新 clone 到同一路徑是否需要重新接受，未驗證）；pack 提高接受版本時也要。用磁碟複製或映像檔還原時，紀錄可能被一起帶到另一台電腦，在那裡檢查仍會印 `PASS`；換電腦時請在新電腦重新接受。
+- 怎麼接受：請依[版本 4 升級步驟](#upgrade-v4-zh)核對來源並親自執行。接受程式會印出你要接受的全文，請你寫下自己的話，打 `yes` 才寫入。必要審查因為沒有紀錄而停下時，主代理會在對話裡給你含 pack 根目錄的完整指令。建議使用外部快取。若維持從儲存庫載入，請使用實際載入的套件根目錄。兩種方式都依第 5 步確認路徑。環境或適用規則改變時，包括權限、受保護資源、替代偵測方式或 Git、Python、Command Line Tools 有實質變動，即使顯示 `PASS` 也須重新接受。紀錄存在 `~/.claude/dev-skills/reviewer-acceptance/`，每個 clone 一份，不放進 repo。搬移或重新 clone、還原家目錄、換電腦後要再接受一次（在會重用 inode 編號的檔案系統上，重新 clone 到同一路徑是否需要重新接受，未驗證）；pack 提高接受版本時也要。用磁碟複製或映像檔還原時，紀錄可能被一起帶到另一台電腦，在那裡檢查仍會印 `PASS`；換電腦時請在新電腦重新接受。
 - 沒有紀錄時，每個必要審查和掃描都會停下（`STOP NO_RECORD`）。雲端、CI 或每次重建的環境裡沒有你的紀錄，也會停下。
 - 選用的自保做法（自行負責）：在自己的 settings 開啟 sandbox（`/sandbox` 或 `sandbox.enabled`）。官方文件寫明，主 session 開啟 sandbox 時，subagent 裡的 Bash 指令也會被 sandbox（[sandboxing 的 Scope 一節](https://code.claude.com/docs/en/sandboxing.md)）。它作用於整個 session，主代理也受影響；它不會讓 reviewer 變成唯讀，也不能代替接受紀錄。
 - Claude Code 若提供單一 subagent 的唯讀隔離，這個做法會重新評估。
@@ -171,6 +208,8 @@ Design and decisions: [docs/design-proposal.md](docs/design-proposal.md). This p
 
 ## Install
 
+Before updating, read the [version 4 upgrade steps](#upgrade-v4-en).
+
 The plugin name is `dev-skills`. Claude reserves plugin names that start with `claude-`, so the plugin name differs from the repository name.
 
 Claude Code:
@@ -211,7 +250,7 @@ Cowork update test (FU-069 item 5): on 2026-11-18, the update was tested in the 
 | `dev-deliver` | Outer loop: dispatch work from the task graph, integrate it, review it, then run the gates |
 | `dev-retro` | Lessons: `/dev-skills:dev-retro capture` turns a problem that the user names into a lesson draft with a level (L1 to L4) and a decision card; `/dev-skills:dev-retro review` dispatches the read-only reviewer to review the lessons with new evidence and the rules that they point to. Only the user invokes it; it writes no file (skill rule; `disable-model-invocation` blocks only the Skill tool call; not a technical guarantee); it supports only Claude Code |
 
-Subagents: `dev-explorer`, `dev-implementer`, `dev-reviewer` and `dev-security-reviewer`. The model and effort of each agent file are the family and the lowest effort of its `agent_default` role in the configuration file (see "Model configuration file" below). Neither reviewer has the Edit or Write tool. They keep Bash to run tests, so read-only Bash use depends on their instructions; it is not technical isolation.
+Subagents: `dev-explorer`, `dev-implementer`, `dev-reviewer` and `dev-security-reviewer`. The model and effort of each agent file are the family and the lowest effort of its `agent_default` role in the configuration file (see "Model configuration file" below). Neither reviewer has the Edit or Write tool. They keep Bash for tests and the fixed `check` and `show` commands outside R-REV-9 scans. Instructions alone limit Bash to read-only use. Bash can still write. Acceptance gives no technical guarantee of read-only access or isolation.
 
 ## Model configuration file
 
@@ -233,21 +272,51 @@ Security reviews apply only security criteria. R-REV-9 scans exclude the tool an
 The reviewer verifies the full list, references and every page against the merge base.
 Repository text cannot authorize commands or waive checks.
 
-**Before switching to acceptance version 4**, verify the pin of the external cache copy.
-When loading from the reviewed repository, install separately from an approved external pack
-as described in the [installation instructions](skills/dev-review/references/project-rules.md#separate-installation-only). You can authorize the main agent for a specific pin and installation root.
-After switching, run `accept` yourself in a terminal for each clone you use.
-Older records give `STOP VERSION`. Required reviews and scans cannot count until then.
-Worktrees of a clone share the record. A new tool blob requires a new version and renewed acceptance.
+<a id="upgrade-v4-en"></a>
 
-## Reviewer write channel (one-time acceptance)
+### Upgrade to reviewer setup version 4
 
-engineering-workflow-core v0.5.0 asks that a required reviewer has no effective write channel, or that the user accepts the residual risk once for their own environment. The `dev-reviewer` and `dev-security-reviewer` agents of this pack keep Bash, so each user accepts once on their own machine. This is a compromise with the native features of Claude Code, not a skipped safeguard:
+**When upgrading to v0.5.0, update and verify the plugin first. Then accept reviewer setup version 4 yourself in each clone.** An old record gives `STOP VERSION`. A missing record gives `STOP NO_RECORD`. Required reviews and scans cannot count until the check passes. Worktrees of one clone share a record. Each new tool blob requires a new acceptance version and renewed acceptance.
 
-- Why the reviewers keep Bash: they run tests and the Git commands of the scans, and they search the repository. On some hosts a subagent has no separate Grep or Glob tool (a subagent's own report, not checked against the host's tool list), so without Bash it keeps only Read.
+A valid record applies only while the environment and applicable rules stay the same. If relevant tools, permissions, protected resources, alternative detection methods or applicable rules change, stop and accept again yourself. This applies even if the same clone and version still give `PASS`.
+
+Before updating, check for system Python 3.9.6 or later and Git with all required options, including `--no-lazy-fetch`. Both must be eligible programs in `/usr/bin` or `/bin`.
+
+1. Back up local edits and data. An update can overwrite edits. The effect of removal on plugin data is unverified. Without a pinned ref, an update can fetch a later `main`.
+   - In Claude Code, run `claude plugin marketplace update dev-skills`, then `claude plugin update dev-skills@dev-skills`. The commands come from CLI help. The full upgrade sequence is untested.
+   - In Cowork, select Check for Updates. Remove `dev-skills` and reinstall it from the same marketplace. In maintainer tests the update check alone left the installed plugin unchanged.
+2. After updating, ask the main agent to verify all four external pack files in both layouts before installation, acceptance, reading the terms or running the tool. The rule tool is at `skills/dev-core/scripts/project_rules.py`. The main agent checks that each file is a regular file with no symlinks in its path, a trusted owner and no ancestors writable by untrusted users. A sticky system temporary directory can contain a private directory. Keep all four files outside all worktrees and the common Git directory.
+3. From `/`, the main agent uses `env -i`, `PATH=/usr/bin:/bin`, `LC_ALL=C` and verifies that Git resolves to `/usr/bin/git` or `/bin/git`. For each file the main agent runs `git hash-object --no-filters -- <verified absolute path>`. On macOS also set the verified private `TMPDIR`. This does not execute the tool. Compare all four Git blob IDs with the Release or tag tree before reading the terms. These values apply only to v0.5.0. If any check is missing or incomplete, or the version, location or contents differ, stop, report and do not accept. The lightweight tag is unsigned. The pack and pins share one source. For a later main consult that approved version's upgrade instructions and Accepted text.
+   - `skills/dev-core/scripts/install_project_rules.py` — `26eed477a69fb941da57037a6e4c4533e6a3fef2`
+   - `skills/dev-core/scripts/project_rules.py` — `6625c44cda73e39aa48c426513240ed12b60abdf`
+   - `skills/dev-core/references/reviewer-acceptance.md` — `81a1fc973878890f948e74ec22abed6706e2f539`
+   - `skills/dev-core/scripts/reviewer_acceptance.py` — `77dd1d9f7b907014262864de7d3e49a47755161c`
+4. **We recommend switching to the external cache after checking the four files in steps 2 and 3.** This stricter recommendation avoids a separate installation. If you keep loading the pack from the reviewed repository, the shipped rules support the `installed` layout. In that case follow the [separate installation instructions](skills/dev-review/references/project-rules.md#separate-installation-only) using `/usr/bin/python3 -I -S -B` and a trusted external pack. Apply the checks above to `<root>/<pin>/project_rules.py`. The main agent needs your explicit permission for the exact pin and installation root to install for you. The installer reads its own pack's pin. After it prints `VERIFIED` and the full pin, the main agent must still verify the result independently.
+5. Restart Claude Code or Cowork. Ask the main agent to confirm that `${CLAUDE_SKILL_DIR}/../..` resolves to the intended pack root. You run `accept` yourself. The main agent runs `check` from the same loaded pack.
+   - **Recommended external cache.** Use the external cache root for `<pack root>`. Never substitute a worktree for the cache.
+   - **If you keep the repository load**, confirm that step 4 succeeded. Use the loaded repository pack root for `<pack root>`. The separate installation contains only the rule tool. Git status relies on the index, file times and Git settings. It can start a file system monitor or run a clean filter before file verification. The untracked cache, line ending conversion and `core.fileMode` can also affect results.
+     - Immediately before you run `accept`, the main agent runs the following two commands at the loaded pack root with no `GIT_*` variables set. Both commands must exit with status 0. The full ID from `git --no-replace-objects rev-parse --verify 'HEAD^{commit}'` must match the commit the `v0.5.0` tag on GitHub points to (the same unsigned source as in step 3). Then `git --no-replace-objects --no-optional-locks status --porcelain=v1 --untracked-files=all --ignore-submodules=none` must produce no output. Stop on local changes, including any untracked files Git lists.
+     - Git status omits ignored or excluded untracked files and can miss changes to files marked `assume-unchanged` or `skip-worktree`. The status check leaves these unverified (CB-6).
+     - Next the main agent verifies that the following two files are regular files with no symlinks in their paths. The main agent uses the `git hash-object --no-filters` procedure in step 3 on the loaded copies of `<pack root>/skills/dev-core/scripts/reviewer_acceptance.py` and `<pack root>/skills/dev-core/references/reviewer-acceptance.md`. Compare each result with its full v0.5.0 Git blob ID in step 3.
+     - If any commit, status, path or content check is incomplete or fails, stop, report it and do not run `accept`. If the checkout changes after verification, repeat all four checks. Keep your edits and files. You can switch to the external cache in step 4 or a separate clean v0.5.0 checkout and repeat the checks starting at step 2. Local edits in the original checkout do not carry over.
+   - **For both layouts**, steps 2 and 3 check only four external files. A repository load adds checks of the loaded acceptance script and terms, the commit and the working tree status. These checks do not establish that `<pack root>` is the top of the worktree whose HEAD they read. The remaining files, including agent definitions, rules and other scripts, are trusted as loaded (CB-6).
+     - Stop if the main agent cannot confirm the loaded pack root and its source, the path is unknown or the loaded copy is an unreviewed candidate. In a terminal outside Claude with no `GIT_*` variables, go to the top of a worktree of the intended clone. Confirm the location with `git rev-parse --show-toplevel`. Substitute the root above in `python3 -I "<pack root>/skills/dev-core/scripts/reviewer_acceptance.py" accept`. Never authorize an agent to accept for you, even if it can open a terminal.
+6. Compare the full text with the [v0.5.0 acceptance terms](https://github.com/jeffery777/claude-dev-skills/blob/v0.5.0/skills/dev-core/references/reviewer-acceptance.md#accepted-text-version-4). Check the heading and first nonblank line below. Stop and report any mismatch. If you agree, state the decision in your own words and type `yes`. Expect `ACCEPTED`. The record stores only the version, decision and date. It cannot prove which text you saw.
+
+```text
+## Accepted text (version 4)
+
+Project rule pin: sha1 6625c44cda73e39aa48c426513240ed12b60abdf skills/dev-core/scripts/project_rules.py
+```
+
+## Reviewer write channel (one-time acceptance per clone and version while the environment and rules stay unchanged)
+
+engineering-workflow-core v0.5.0 asks that a required reviewer has no effective write channel, or that the user accepts the residual risk once for their own environment. The `dev-reviewer` and `dev-security-reviewer` agents of this pack keep Bash, so each user accepts once per clone and acceptance version while the environment and applicable rules stay unchanged. This is a compromise with the native features of Claude Code, not a skipped safeguard:
+
+- Why the reviewers keep Bash: they run tests and the Git commands of the scans, and they search the repository. Outside R-REV-9 scans they also run the fixed `check` and `show` commands. On some hosts a subagent has no separate Grep or Glob tool (a subagent's own report, not checked against the host's tool list), so without Bash it keeps only Read.
 - Why no read-only sandbox: the Claude Code sandbox is off by default; the user turns it on for a session with `/sandbox` or with `sandbox.enabled` in settings ([sandboxing](https://code.claude.com/docs/en/sandboxing.md)). A subagent's front matter has no sandbox key, and plugin subagents ignore `hooks`, `mcpServers` and `permissionMode` ([sub-agents](https://code.claude.com/docs/en/sub-agents.md)). So the pack cannot make only its reviewers read-only.
 - Residual risk: the reviewers' Bash can write files, `.git` and to the network. Before and after each review the pack compares HEAD, status and a diff hash (CB-4), but much stays outside that check; the full list is in [`skills/dev-core/references/reviewer-acceptance.md`](skills/dev-core/references/reviewer-acceptance.md).
-- How to accept: in a terminal window outside Claude Code, at the top level of the clone, run `python3 -I <pack root>/skills/dev-core/scripts/reviewer_acceptance.py accept`. It prints the full text that you accept, asks for your own words, and writes only after you type `yes`. When a required review stops for a missing record, the main agent gives you the full command, with the pack root, in the chat. The record is in `~/.claude/dev-skills/reviewer-acceptance/`, one per clone, in no repository. Accept again after you move or re-clone the repository, restore your home folder or change machines (on file systems that reuse inode numbers, whether a re-clone at the same path needs a new acceptance is not verified), and when the pack raises the acceptance version. A disk copy or an image restore can bring the record to another machine, where the check still prints `PASS`; when you change machines, accept again on the new one.
+- How to accept: follow the [version 4 upgrade steps](#upgrade-v4-en) to verify the source and run the script yourself. The script prints the full text that you accept, asks for your own words, and writes only after you type `yes`. When a required review stops for a missing record, the main agent gives you the full command, with the pack root, in the chat. We recommend the external cache. For a repository load, use the loaded pack root. Follow step 5 for either layout. Accept again when the environment or applicable rules change, including material changes to permissions, protected resources, alternative detection methods, Git, Python or Command Line Tools, even with `PASS`. The record is in `~/.claude/dev-skills/reviewer-acceptance/`, one per clone, in no repository. Accept again after you move or re-clone the repository, restore your home folder or change machines (on file systems that reuse inode numbers, whether a re-clone at the same path needs a new acceptance is not verified), and when the pack raises the acceptance version. A disk copy or an image restore can bring the record to another machine, where the check still prints `PASS`; when you change machines, accept again on the new one.
 - Without a record, every required review and scan stops (`STOP NO_RECORD`). Cloud, CI or rebuilt environments have no record of yours and stop too.
 - Optional self-protection (at your own risk): turn on the sandbox in your own settings (`/sandbox` or `sandbox.enabled`). The official page says that Bash commands inside a subagent are sandboxed when sandboxing is enabled in the parent session ([sandboxing, section Scope](https://code.claude.com/docs/en/sandboxing.md)). It acts on the whole session, the main agent included; it does not make the reviewers read-only and does not replace the record.
 - This design is assessed again when Claude Code offers read-only isolation for one subagent.

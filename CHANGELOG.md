@@ -12,11 +12,90 @@ tag. The GitHub Release notes of `v0.1.0` are its whole section; from the
 next release on, the notes summarize the section and link to it (REQ-031).
 The next change adds an `[Unreleased]` section above the newest release.
 
-## [Unreleased]
+## [0.5.0] - 2026-12-22
 
-Follows `engineering-workflow-core` v0.5.0, the pin in
-`vendor/engineering-workflow-core.lock.json`; the pin did not change after
-`v0.4.0`.
+**Upgrade to reviewer setup version 4.** Update the plugin, have the
+main agent check the four external files in steps 2 and 3 and confirm
+the loaded cache or the separate tool installation. For a repository
+load, require the v0.5.0 tag commit and stop on local changes, including
+untracked files Git lists. Have the main agent also verify the loaded
+acceptance script and terms against the v0.5.0 blob IDs before you
+accept. We recommend
+the external cache. For either layout, follow the [upgrade steps](README.md#upgrade-v4-en)
+and run `accept` yourself from the loaded pack in each clone.
+Changes to the environment
+or applicable rules require fresh acceptance even if a check gives PASS.
+Old records give `STOP VERSION`. Required reviews and
+scans cannot count until the check passes.
+
+This fifth release of the pack follows `engineering-workflow-core`
+v0.5.0. The pin in `vendor/engineering-workflow-core.lock.json` has
+not changed since v0.4.0. Later merged changes supersede earlier ones.
+In particular, #164 supersedes the version 3 statements below.
+
+Issue #167 adds bilingual release notes and updates the README upgrade
+and Bash instructions. The following details supplement the entries below.
+
+- **Review integrity.** Update from v0.1.0 through v0.4.0. All four
+  tags use the unsafe binding corrected in #160. We classify this as
+  a security fix because it affects review integrity. Tests still use the
+  working tree. An index change between two post-commit reads can hide
+  a mismatch (#161). Recheck commits where index and working tree differed.
+  D-042 also records edits with unchanged status, changes undone between
+  reads and working tree identity that follows symbolic links. Standard
+  reviewer reads show working files. Partly staged paths rely on the
+  brief's staged reading instructions. With stale file metadata, CB-4
+  can refresh index metadata and run a `post-index-change` hook.
+- DL-062 relaxes the definition of a NIT in routine and deep reviews.
+  Blocker thresholds stay the same. Earlier reports remain outside the
+  Merge Review brief (#159).
+- Under R-REV-3, a reproducible violation of an applicable project rule
+  is at least SHOULD-FIX. It alone does not make a Core blocker. An
+  unverifiable required rule is a finding and can block a merge.
+  Natural-language references can be missed. The lesson review in
+  `dev-retro` does not gather project rules.
+- CB-5 permits fixed preflight, `check` and `show` through reviewer Bash
+  outside R-REV-9. Reviewers must not install or gather. The user owns
+  host configuration. CB-4 cannot reliably detect changes to programs,
+  the installation or the interval between verification and execution.
+  On macOS the stubs, Command Line Tools, private temporary directory
+  and xcrun cache must be trusted. Cache writes and prompts can escape
+  detection. System Python 3.9.6 or later and system Git with all required flags
+  (including `--no-lazy-fetch`) are necessary.
+  Git can skip paths and still exit successfully. Any Git diagnostic
+  stops the tool because output may be incomplete. STOP GIT, WORKTREE and PATH each have
+  multiple possible causes. Tool testing covered a macOS host and Linux
+  CI fixtures. Cowork support for this workflow is unverified.
+- A new tool blob requires renewed acceptance (see the
+  [version table](skills/dev-core/references/reviewer-acceptance.md#version)). The record has no
+  copy or digest of the accepted text. The platform checker can miss
+  malformed protection data and a changed base (#155).
+- Shallow history or grafts give `STOP HISTORY`. In work mode a
+  directory at a submodule path gives an `unknown-gitlink` finding,
+  including an empty directory for an uninitialized submodule.
+  Missing `/bin/bash` can give `STOP GIT_ENV`. There is no stated Git
+  minimum. SHA-256 repositories are untested. The separate installer
+  requires hard links.
+- Older branches can use older merge-base rules. The tool reads
+  blobs as stored after any clean filter, for example an LFS pointer. The work
+  layer reads raw files. No technical control redacts encoded local
+  paths from raw output. Keep that output private.
+  A same-user process can rewrite the record. A pseudo-terminal can
+  satisfy the terminal check. The record binds no tool pin.
+- Listed setup changes still require a decision even for tighter limits
+  (#163).
+- The Merge Reviews and security reviews of #157, #160, #162 and #164
+  used the wrong read-back floor. They cannot count. Release-content
+  reviews cannot retroactively qualify those merges.
+- The [v0.4.0 limits](#040---2026-12-16) still apply, including unpinned
+  updates, Cowork gaps (FU-069), the old release definition before #120,
+  Bash enforcement (FU-004), limited review reuse (FU-071), relay and
+  host uncertainty, pack read prompts, the wait rule and pre-scan GitHub
+  metadata transfer (D-037). A partial clone may download missing
+  objects before the push scan. Empty or truncated `git log` output
+  can hide review records (#145). Sessions started by the main agent still
+  lack a model and effort read-back gate (FU-067). This may conflict
+  with Core v0.5.0. Other projects must decide their own risk.
 
 ### Changed
 

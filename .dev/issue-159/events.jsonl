@@ -1,0 +1,6 @@
+{"seq": 1, "at": "2026-12-22T12:34:08+00:00", "actor": "main-agent", "node": "F", "from": "reviewing", "to": "done", "evidence": "PR #170 merged with the reviewed tree at e758c9e8"}
+{"seq": 2, "at": "2026-12-22T12:34:08+00:00", "actor": "main-agent", "node": "G", "from": "planned", "to": "ready", "evidence": "PR #170 owner-approved merge at e758c9e8, recorded after merge"}
+{"seq": 3, "at": "2026-12-22T12:34:08+00:00", "actor": "main-agent", "node": "G", "from": "ready", "to": "in_progress", "evidence": "PR #170 owner-approved merge at e758c9e8, recorded after merge"}
+{"seq": 4, "at": "2026-12-22T12:34:08+00:00", "actor": "main-agent", "node": "G", "from": "in_progress", "to": "reviewing", "evidence": "PR #170 owner-approved merge at e758c9e8, recorded after merge"}
+{"seq": 5, "at": "2026-12-22T12:34:08+00:00", "actor": "main-agent", "node": "G", "from": "reviewing", "to": "done", "evidence": "PR #170 owner-approved merge at e758c9e8, recorded after merge"}
+{"seq": 6, "at": "2026-12-22T12:34:08+00:00", "actor": "main-agent", "node": "C", "from": "planned", "to": "cancelled", "evidence": "Owner option A defers comment intake outside Issue #159"}

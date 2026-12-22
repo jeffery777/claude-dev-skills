@@ -15,6 +15,15 @@ sources:
   - type: chat
     locator: "2026-12-22, owner answer in the Claude session, relayed by that session. #159 問題 2：PR 留言（保存在 PR 上、不在 Git 裡的審查紀錄）原生 Read 讀不到。另一種做法是由主代理抄寫轉交，但實測已顯示抄寫有限制，所以留言仍需要另外設計和驗證。留言來源要怎麼處理？"
     quote: "保留目標，同 session 收據 (建議)"
+  - type: chat
+    locator: "2026-12-22, owner in the Claude session, Q2 amendment relayed by that session. #159 PR 2（審查者讀 PR 留言）：Codex 和我試驗後都認為可行。要修訂你先前的 Q2 答案，讓審查者能讀主代理做好的留言快照嗎？（Q2 原本說「留言部分的第 5 項維持原文，傳遞方式之後再設計並驗證」，所以改動需要你決定。） Superseded by option A."
+    quote: "修訂 Q2，用快照 (建議)"
+  - type: chat
+    locator: "2026-12-22, owner in the Codex session, 決策卡｜#159 PR 2 留言功能. A．沿用本機審查報告，暫緩留言功能（建議）. B．繼續開發留言快照."
+    quote: "那就同意A。"
+  - type: chat
+    locator: "2026-12-22, owner in the Codex session, instruction to resume work after option A, excerpt"
+    quote: "依方案 A 完成 #159 收尾"
 non_goals:
   - Changing reviewer permissions or the existing channel for counted fix-delta and E2 evidence
   - Reusing an earlier verdict or removing a finding because of an earlier disposition
@@ -42,14 +51,17 @@ or relying on the current contents of a path in a different worktree.
 - Mark missing, incomplete, uncertain or mismatched sources not read.
   Give only masked results. Matching checks cannot prove what was read.
   The same session's counted fix-delta and E2 reports keep their own channel.
-- The first PR covers files. Mark comments not read until delivery passes
-  the synthetic tests in Issue #159. Keep the Issue open for comments.
-  Only the posting session's own read-back of the work, comment ID and
-  numeric account ID can qualify. Mask identifiers and keep no persistent
-  ID log. A takeover has no receipt. The quoted channel remains required
-  for comments. No reviewer opens a comment.
+- Under option A, Issue #159 covers the file intake from PR #170.
+  Mark every known platform comment not read (`transport-unverified`).
+  Do not fetch comments or create snapshots for this intake.
+  Limit of file checks (inference from PR #170): a local report
+  does not establish the contents of a platform comment.
 
 ## Notes
+
+Option A defers comment intake. It supersedes the plan to deliver it
+in a second PR for this Issue. The earlier decisions about receipts and
+delivery tests do not authorize comment access.
 
 See D-044 and DL-064. The earlier exclusions in [[REQ-033]], [[REQ-035]]
 and [[REQ-036]] describe those changes. The first PR does not change

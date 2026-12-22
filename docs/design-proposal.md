@@ -1238,8 +1238,8 @@ D-009 到 D-016 是同一天的決定。D-015 由 PR #5（Issue #4）記錄；D-
 
 ### D-044 合併審查使用已核對的先前報告（#159，2026-12-22）
 
-- 依 REQ-037 的兩項決策，主代理核對實體路徑與版本，審查者直接讀取指定檔案，避免轉抄改變內容。前後比對仍無法證明審查者實際讀到的內容。
-- 留言保留同一工作階段收據與引用規則。驗證傳遞方式之前列為未讀。這是套件特有的程序，差異見 DL-064，無須回饋 Core。
+- 依 REQ-037 的檔案讀取決策（Q1），主代理核對實體路徑與版本，審查者直接讀取指定檔案，避免轉抄改變內容。前後比對仍無法證明審查者實際讀到的內容。
+- 使用者後續選擇方案 A，保留 #170 的檔案核對流程，暫緩留言功能。已知留言一律列為未讀。這是套件特有的程序，差異見 DL-064，無須回饋 Core。
 
 ---
 
@@ -5310,11 +5310,12 @@ environment or applicable rules requires renewed acceptance.
 
 ### D-044 Verified earlier reports for Merge Reviews (Issue #159, 2026-12-22)
 
-- Under the two decisions in REQ-037 the main agent checks the physical
+- Under Q1 in REQ-037 the main agent checks the physical
   path and version. The reviewer reads the selected file directly to avoid
   copying errors. Checks before and after cannot prove what was read.
-- Comments keep the same-session receipt and quoting requirements.
-  Mark them not read until delivery tests pass. See DL-064. This procedure
+- The owner later chose option A. Keep the file checks from PR #170
+  and defer comment intake. Mark all known comments as not read.
+  See DL-064. This procedure
   is specific to the pack. No Core feedback is needed.
 
 </details>

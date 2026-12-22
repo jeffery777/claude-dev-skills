@@ -243,3 +243,4 @@ Append-only. Never rewrite earlier lines; add a new line for each change.
 | 2026-12-20 | REQ-036 | The user approved the replacement #156 setup and the increase to reviewer acceptance version 4. | REQ-036 sources, staged 7ce061c5 and later record-only lines that leave agent files and pinned text unchanged |
 | 2026-12-20 | REQ-036 | The user approved the revised #156 setup with stricter reporting and the increase to reviewer acceptance version 4. | REQ-036 sources, staged 34ed33ec and later record-only lines that leave agent files and pinned text unchanged |
 | 2026-12-22 | REQ-037 | Issue #159, D-044 and DL-064. Bind earlier files for Merge Review. Comment delivery still needs validation. | Issue #159 and the two owner decisions in REQ-037 sources |
+| 2026-12-22 | REQ-037 | Keep file intake from PR #170. Defer comment intake and mark known comments not read. | Issue #159, owner option A in REQ-037 sources |

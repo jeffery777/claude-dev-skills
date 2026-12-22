@@ -9,11 +9,14 @@ text enters an independent review. See REQ-037, D-044 and DL-064.
 
 - Issue #153 item 2 moved here under I153-FR3-C1 (b)
   (.dev/issue-153/plan.md, revision 10). Issue #159 items 1–6 and the
-  owner's two answers of 2026-12-22 in REQ-037 control. Keep the scope
+  owner's answers in REQ-037 apply as amended by option A. Keep the scope
   of REQ-033, REQ-035 and REQ-036 for their original changes.
-- PR 1 delivers file intake. PR 2 must validate and deliver comment
-  intake under the same Issue. Keep #159 open. No change to agent files,
-  reviewer setup, permissions, findings, review forms or required evidence.
+- The owner chose option A after PR #170 merged. Close #159 with file
+  intake only. Defer comment intake and mark known comments not read.
+  Node C is cancelled for this Issue. The CLI trial used synthetic
+  files. The Desktop trial did not compare bytes. The Q2 rows below
+  record the original plan. No change to agent files, reviewer setup,
+  permissions, findings, review forms or required evidence.
 - In the isolated CLI trial of 2026-12-22, model copying changed separator
   lengths in 13 lines of a synthetic report. Native Read matched the two
   reference files (20522 and 48734 bytes) in live tool events. Three
@@ -31,7 +34,8 @@ text enters an independent review. See REQ-037, D-044 and DL-064.
 The locators are in REQ-037. Q1 and Q2 below cite the descriptions of the
 selected options shown to the owner on 2026-12-22, relayed by the Claude
 session with the answers. The descriptions explain the scope of the short
-answers. The rule locations are in REQ-037, Acceptance, lines 36–50.
+answers. The table cites REQ-037 at the PR #170 merge (e758c9e8),
+Acceptance, lines 36–50. For the current scope see option A in REQ-037.
 
 | Source sentence or clause | Rule location | Condition kept |
 | --- | --- | --- |
@@ -45,7 +49,22 @@ answers. The rule locations are in REQ-037, Acceptance, lines 36–50.
 | Q2 "只有張貼的同一個 session 在讀回自己貼的留言時，記下工作、留言 ID 和數字帳號 ID，才算收據" | 47–48 | Require all three elements at posting read-back in PR 2. |
 | Q2 "紀錄要遮蔽，也不建持久的 ID 紀錄" and "沒有收據（包括換 session 接手後）就記為『未讀』" | 48–50 | Mask the records, keep no persistent ID log and deny credit after takeover or without a receipt. |
 
-No owner condition was dropped. The synthetic file trial above is the
+The owner later chose “那就同意A。” for “A．沿用本機審查報告，暫緩留言功能（建議）”
+and instructed us to “依方案 A 完成 #159 收尾” (REQ-037 sources).
+The last Acceptance bullet keeps PR #170 and ends this Issue. The card
+said “平台留言維持未讀，保留日後處理的需求。” This maps to the same
+bullet and FU-073. The card also said “不增加快照機制、權限或驗證成本。”
+The procedure stays unchanged. The limit on what a local file proves
+is an engineering inference. Option A replaces the Q2 snapshot decision.
+
+For the closeout, fixed-string searches at e758c9e8 found one line
+each for `Keep #159 open` in this plan, `Keep the Issue open for comments`
+in REQ-037, and `暫列未讀` in README.md. The phrase `pending delivery tests`
+occurred once each in README.md and CHANGELOG.md. D-044 had one line
+each for `驗證傳遞方式之前` and `until delivery tests pass`. The changes
+replace those statements. The search results below describe PR #170.
+
+The table describes the original file PR. The synthetic file trial above is the
 2026-12-22 CLI B test, cases S1–S5, and the corresponding Desktop B report
 from the Claude session. The design results above are from that session's
 2026-12-22 round 6 report for the named design digest.

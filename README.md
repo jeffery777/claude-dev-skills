@@ -16,7 +16,9 @@
 
 ## 安裝
 
-更新前請先讀[版本 4 升級步驟](#upgrade-v4-zh)。
+**尚未發行的版本 5** 改變審查設定的決策規則。更新到含此變更的版本時，先核對實際載入的可信版本與其中的接受程式及條文，再由本人在各 clone 重新執行 `accept`。舊紀錄會顯示 `STOP VERSION`。下列 v0.5.0 的固定值只適用於該標籤。
+
+升級至 v0.5.0 前請先讀[版本 4 升級步驟](#upgrade-v4-zh)。
 
 Plugin 名稱是 `dev-skills`。Claude 保留 `claude-` 開頭的 plugin 名稱，所以 plugin 名稱和 repo 名稱不同。
 
@@ -139,7 +141,7 @@ engineering-workflow-core v0.5.0 要求必要的 reviewer 沒有有效的寫入�
 - 為什麼保留 Bash：reviewer 要跑測試和掃描用的 Git 指令，也要在 repo 裡搜尋，並在 R-REV-9 掃描以外執行固定的 `check` 和 `show`。在部分主機上 subagent 沒有獨立的 Grep、Glob 工具（subagent 自己的回報，未經主機工具清單驗證），拿掉 Bash 就只剩 Read。
 - 為什麼不用唯讀 sandbox：Claude Code 的 sandbox 預設關閉，由使用者用 `/sandbox` 或 settings 的 `sandbox.enabled` 對 session 開啟（[sandboxing](https://code.claude.com/docs/en/sandboxing.md)）。subagent 的 frontmatter 沒有 sandbox 欄位，plugin 的 subagent 也會忽略 `hooks`、`mcpServers` 和 `permissionMode`（[sub-agents](https://code.claude.com/docs/en/sub-agents.md)）。所以 pack 沒辦法只讓 reviewer 唯讀。
 - 殘餘風險：reviewer 的 Bash 可以寫檔、寫 `.git`、寫網路。pack 在每次審查前後用 CB-4 比對 HEAD、status 和 diff hash，但它偵測不到的範圍不少，完整清單在 [`skills/dev-core/references/reviewer-acceptance.md`](skills/dev-core/references/reviewer-acceptance.md)。
-- 怎麼接受：請依[版本 4 升級步驟](#upgrade-v4-zh)核對來源並親自執行。接受程式會印出你要接受的全文，請你寫下自己的話，打 `yes` 才寫入。必要審查因為沒有紀錄而停下時，主代理會在對話裡給你含 pack 根目錄的完整指令。建議使用外部快取。若維持從儲存庫載入，請使用實際載入的套件根目錄。兩種方式都依第 5 步確認路徑。環境或適用規則改變時，包括權限、受保護資源、替代偵測方式或 Git、Python、Command Line Tools 有實質變動，即使顯示 `PASS` 也須重新接受。紀錄存在 `~/.claude/dev-skills/reviewer-acceptance/`，每個 clone 一份，不放進 repo。搬移或重新 clone、還原家目錄、換電腦後要再接受一次（在會重用 inode 編號的檔案系統上，重新 clone 到同一路徑是否需要重新接受，未驗證）；pack 提高接受版本時也要。用磁碟複製或映像檔還原時，紀錄可能被一起帶到另一台電腦，在那裡檢查仍會印 `PASS`；換電腦時請在新電腦重新接受。
+- 怎麼接受：版本 5 請依本頁安裝說明核對受信任版本。v0.5.0 請依[版本 4 升級步驟](#upgrade-v4-zh)核對來源並親自執行。接受程式會印出你要接受的全文，請你寫下自己的話，打 `yes` 才寫入。必要審查因為沒有紀錄而停下時，主代理會在對話裡給你含 pack 根目錄的完整指令。建議使用外部快取。若維持從儲存庫載入，請使用實際載入的套件根目錄。兩種方式都依第 5 步確認路徑。環境或適用規則改變時，包括權限、受保護資源、替代偵測方式或 Git、Python、Command Line Tools 有實質變動，即使顯示 `PASS` 也須重新接受。紀錄存在 `~/.claude/dev-skills/reviewer-acceptance/`，每個 clone 一份，不放進 repo。搬移或重新 clone、還原家目錄、換電腦後要再接受一次（在會重用 inode 編號的檔案系統上，重新 clone 到同一路徑是否需要重新接受，未驗證）；pack 提高接受版本時也要。用磁碟複製或映像檔還原時，紀錄可能被一起帶到另一台電腦，在那裡檢查仍會印 `PASS`；換電腦時請在新電腦重新接受。
 - 沒有紀錄時，每個必要審查和掃描都會停下（`STOP NO_RECORD`）。雲端、CI 或每次重建的環境裡沒有你的紀錄，也會停下。
 - 選用的自保做法（自行負責）：在自己的 settings 開啟 sandbox（`/sandbox` 或 `sandbox.enabled`）。官方文件寫明，主 session 開啟 sandbox 時，subagent 裡的 Bash 指令也會被 sandbox（[sandboxing 的 Scope 一節](https://code.claude.com/docs/en/sandboxing.md)）。它作用於整個 session，主代理也受影響；它不會讓 reviewer 變成唯讀，也不能代替接受紀錄。
 - Claude Code 若提供單一 subagent 的唯讀隔離，這個做法會重新評估。
@@ -268,7 +270,13 @@ Design and decisions: [docs/design-proposal.md](docs/design-proposal.md). This p
 
 ## Install
 
-Before updating, read the [version 4 upgrade steps](#upgrade-v4-en).
+**Unreleased setup version 5** changes the setup decision rule. When you
+upgrade to a build with this change, verify the loaded package, script
+and acceptance text against that trusted revision. Then run `accept`
+yourself in each clone. Old records give `STOP VERSION`. The v0.5.0
+values below apply only to that tag.
+
+Before updating to v0.5.0, read the [version 4 upgrade steps](#upgrade-v4-en).
 
 The plugin name is `dev-skills`. Claude reserves plugin names that start with `claude-`, so the plugin name differs from the repository name.
 
@@ -419,7 +427,7 @@ engineering-workflow-core v0.5.0 asks that a required reviewer has no effective 
 - Why the reviewers keep Bash: they run tests and the Git commands of the scans, and they search the repository. Outside R-REV-9 scans they also run the fixed `check` and `show` commands. On some hosts a subagent has no separate Grep or Glob tool (a subagent's own report, not checked against the host's tool list), so without Bash it keeps only Read.
 - Why no read-only sandbox: the Claude Code sandbox is off by default; the user turns it on for a session with `/sandbox` or with `sandbox.enabled` in settings ([sandboxing](https://code.claude.com/docs/en/sandboxing.md)). A subagent's front matter has no sandbox key, and plugin subagents ignore `hooks`, `mcpServers` and `permissionMode` ([sub-agents](https://code.claude.com/docs/en/sub-agents.md)). So the pack cannot make only its reviewers read-only.
 - Residual risk: the reviewers' Bash can write files, `.git` and to the network. Before and after each review the pack compares HEAD, status and a diff hash (CB-4), but much stays outside that check; the full list is in [`skills/dev-core/references/reviewer-acceptance.md`](skills/dev-core/references/reviewer-acceptance.md).
-- How to accept: follow the [version 4 upgrade steps](#upgrade-v4-en) to verify the source and run the script yourself. The script prints the full text that you accept, asks for your own words, and writes only after you type `yes`. When a required review stops for a missing record, the main agent gives you the full command, with the pack root, in the chat. We recommend the external cache. For a repository load, use the loaded pack root. Follow step 5 for either layout. Accept again when the environment or applicable rules change, including material changes to permissions, protected resources, alternative detection methods, Git, Python or Command Line Tools, even with `PASS`. The record is in `~/.claude/dev-skills/reviewer-acceptance/`, one per clone, in no repository. Accept again after you move or re-clone the repository, restore your home folder or change machines (on file systems that reuse inode numbers, whether a re-clone at the same path needs a new acceptance is not verified), and when the pack raises the acceptance version. A disk copy or an image restore can bring the record to another machine, where the check still prints `PASS`; when you change machines, accept again on the new one.
+- How to accept: for setup version 5, verify the trusted revision as described under Install. For v0.5.0, follow the [version 4 upgrade steps](#upgrade-v4-en) to verify the source and run the script yourself. The script prints the full text that you accept, asks for your own words, and writes only after you type `yes`. When a required review stops for a missing record, the main agent gives you the full command, with the pack root, in the chat. We recommend the external cache. For a repository load, use the loaded pack root. Use step 5 for the path checks in either layout. Use the script and text of the verified revision. Accept again when the environment or applicable rules change, including material changes to permissions, protected resources, alternative detection methods, Git, Python or Command Line Tools, even with `PASS`. The record is in `~/.claude/dev-skills/reviewer-acceptance/`, one per clone, in no repository. Accept again after you move or re-clone the repository, restore your home folder or change machines (on file systems that reuse inode numbers, whether a re-clone at the same path needs a new acceptance is not verified), and when the pack raises the acceptance version. A disk copy or an image restore can bring the record to another machine, where the check still prints `PASS`; when you change machines, accept again on the new one.
 - Without a record, every required review and scan stops (`STOP NO_RECORD`). Cloud, CI or rebuilt environments have no record of yours and stop too.
 - Optional self-protection (at your own risk): turn on the sandbox in your own settings (`/sandbox` or `sandbox.enabled`). The official page says that Bash commands inside a subagent are sandboxed when sandboxing is enabled in the parent session ([sandboxing, section Scope](https://code.claude.com/docs/en/sandboxing.md)). It acts on the whole session, the main agent included; it does not make the reviewers read-only and does not replace the record.
 - This design is assessed again when Claude Code offers read-only isolation for one subagent.

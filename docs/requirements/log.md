@@ -249,3 +249,6 @@ Append-only. Never rewrite earlier lines; add a new line for each change.
 | 2026-12-23 | REQ-039 | Define check-only lint scope and archive verification. | Issue #166, acceptance cases 1–4 |
 | 2026-12-23 | REQ-040 | Verify PR review evidence and retain minimal local state. | Owner decisions on #163, FU-055 and storage in REQ-040 |
 | 2026-12-23 | REQ-040 | Record the accepted CLI limit and distinguish setup approval. | Owner CLI decision and Issue #163 |
+| 2026-12-24 | REQ-041 | Compare pinned setup and check indirect changes independently. | Issue #163, owner decision of 2026-12-19 |
+| 2026-12-24 | REQ-024 | Qualify the earlier setup decision under REQ-041. | Issue #163 |
+| 2026-12-24 | REQ-041 | Raise setup to version 5 for draft f8b96459 and its covered fixes. | Owner in the dispatching session, Issue #163, 「同意升到版本 5 (建議)」 |

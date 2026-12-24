@@ -20,10 +20,14 @@ named reviewers with pinned tool lines; the environment is the clone of the
 record; the resources are the protected resources below and the cases where
 the record does not apply.
 
-## Accepted text (version 4)
+## Accepted text (version 5)
 
 Project rule pin: sha1 6625c44cda73e39aa48c426513240ed12b60abdf skills/dev-core/scripts/project_rules.py
 
+- A Git comparison and independent security review can replace a new
+  setup decision only when the environment and applicable rules keep
+  their meaning, no limit weakens and no new risk needs acceptance.
+  Otherwise ask the user. Even a tighter bound rule requires new acceptance.
 - The two reviewers also need Bash to verify project rules independently.
   In routine (including light), deep and separate security reviews, allow
   only the fixed additional preflight and the pinned external tool's
@@ -149,20 +153,77 @@ script that runs; the setup-change rule covers a change that edits it.
   file name and the record content never go into a record, a brief or a
   post.
 
-## Setup change (card I106-C3 (a); card I106-C5 (b))
+## Setup change (Issue #163)
 
-"The change" is all work from the bound base to the candidate, staged and
-working tree included. When it edits the project rule tool, its
-installer, either agent pin, the command block or its checker constant,
-a reviewer agent file,
-`READ_ONLY_AGENTS` in `scripts/check_pack.py`, `reviewer_acceptance.py`,
-this file, a pinned digest of `tests/test_reviewer_acceptance.py`, D-032 or
-a rule that the record covers (the sentences of R-REV-1 that apply it, CB-4,
-CB-5, the `dev-retro` read-back), its reviews and scans count only with
-`PASS` and a new decision of the user for this change: the user's own
-message in the session that dispatches the review, quoted with its date and
-the change it was given for, and recorded in this change. The decision also says whether the version is raised. An added
-or moved cite or line number is no change.
+This rule applies to changes in this pack's repository. A setup change
+edits either reviewer file, READ_ONLY_AGENTS, the project rule tool,
+installer, pins, commands or checker, reviewer_acceptance.py, this file,
+the pinned digests, D-032, the setup comparison or a rule that applies
+the record (R-REV-1, CB-4, CB-5 and dev-retro Read-back). It also includes
+changes to how the setup is loaded or checked, including plugin settings,
+hooks, MCP and CI. A citation or line number alone does not change a rule.
+
+Reviews and scans of a setup change count only with PASS and either
+REVIEW-ONLY or the user's decision for the change. Apply the base rules
+to a change of these rules. Keep the pack and pin tests. Missing checks,
+missing evidence and unresolved blockers stop the dependent work.
+
+Bind BASE to the full merge base ID for the change (dev-gate step 1),
+never an earlier fix in the PR. Bind TREE to the full candidate tree ID.
+Include all staged and working changes in scope. Stop if the tree does
+not cover them. From the repository root, use the trusted BASE script.
+For the full comparison, FROM is BASE. Replace each ID placeholder
+directly with the verified 40 hexadecimal digits. Do not use shell
+variables or command substitution. An empty base can select the index.
+Use only the assessment given by the independent security reviewer for
+this comparison as REVIEW. The main agent must not supply its own value.
+
+```sh
+git --no-replace-objects cat-file blob <full BASE ID>:scripts/check_reviewer_setup.py | python3 -I - <full FROM ID> <full TREE ID> --review <REVIEW>
+```
+
+Check both exit codes and the IDs. The script reads Git objects only.
+Record the IDs, result and independent read-only security review with
+its read-back. Record the source of its agents, rules and scripts.
+To replace a user decision they must come from the trusted bound base
+or an accepted external pack, unaffected by the candidate. If that cannot
+be confirmed, require the user's decision. Keep all review prerequisites.
+
+The applicable rules are the pinned texts under Version below and
+R-REV-1. Check the full change for direct and indirect effects on permissions,
+write channels, protected resources, detection, acceptance scope, data
+versus instructions, scans and security thresholds. Use `preserved` only
+when no limit weakens, no new risk needs acceptance and the environment
+and applicable rules keep their meaning. A tighter agent body outside
+those rules can qualify. Use `bound-change` for any change to the environment
+or applicable rules, even a tighter rule. Otherwise use `looser` for a
+weaker limit or added risk and `unclear` for uncertainty. PINS-SAME covers
+only the compared values.
+
+Only REVIEW-ONLY with exit 0 allows automatic clearance. For UNKNOWN STOP,
+correct invalid inputs and repeat. Missing files or failed commands stop
+the check. If independent review confirms that valid inputs use a new
+structure that the base script cannot read, require USER VERSION ACCEPT
+and verify the structure and pins independently. Never count a failed
+comparison as REVIEW-ONLY.
+
+For USER, get the user's own message in the session that dispatches the
+review, quoted with its date and
+the change it was given for, and recorded in this change. Include the
+version decision.
+For VERSION ACCEPT, raise the version and require new acceptance. Changes
+to relevant tools, permissions, protected resources or alternative detection
+change the environment. A decision never replaces a check or review.
+
+Before commit, only edits explicitly covered by the decision are included.
+For later fixes within its scope, keep the full comparison. To reuse a
+decision for a committed candidate, also compare from that exact approved
+commit, never the last fix. Change FROM to that commit, keep the trusted
+BASE script and use the new independent reviewer's assessment of the
+additional changes for REVIEW. Record
+both results. Reuse requires REVIEW-ONLY on the second comparison, the
+same bound base and no new risk or change to the accepted conditions
+since the decision. Keep any version raise and acceptance it required.
 
 ## Version
 
@@ -173,7 +234,7 @@ and the marked project rule command blocks of both reviewer agent files to `ACCE
 meaning of a pinned text, or of any tool line, raises the version; every
 record then gives `STOP VERSION` until its user runs `accept` again. A change
 that keeps the meaning (a cite, a line number, a typo) updates the pinned
-digest only, with the reason below. Both need the setup-change decision.
+digest only, with the reason below. Apply the setup comparison above.
 
 | Version | Change |
 | --- | --- |
@@ -181,3 +242,4 @@ digest only, with the reason below. Both need the setup-change decision.
 | 2 | The setup-change rule records the change that the decision was given for (Merge Review finding MR107B-01; card I106-C5 (b) has these words). The Accepted text did not change. |
 | 3 | The record key drops `st_dev`, which changed at a reboot (card I106-C10 (a)); the Accepted text did not change. |
 | 4 | Project rule tool 6625c44cda73e39aa48c426513240ed12b60abdf and the fixed reviewer commands (Issue #156). A new tool blob requires a new version and acceptance. |
+| 5 | Issue #163 changes the setup decision rule. The project rule tool stays at 6625c44cda73e39aa48c426513240ed12b60abdf. |

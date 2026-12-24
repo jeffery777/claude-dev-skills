@@ -13,6 +13,13 @@ next release on, the notes summarize the section and link to it (REQ-031).
 
 ## [Unreleased]
 
+- Issue #163 (REQ-041, Core v0.5.0). Setup version 5 replaces repeated decisions on
+  unchanged limits with a Git comparison and independent security review.
+  Users must accept version 5 in each clone after upgrading. The project
+  rule tool, reviewer permissions and record format stay the same.
+  The PR gate now counts refused reports with matching tickets as submitted
+  and uses the report command for the PR diff, including submodule changes.
+
 - Issue #163 (REQ-040). The PR gate checks current-session dispatches,
   read-back and CB-4 evidence. Minimal private state retains findings across
   retries. CLI automatic ID testing is BLOCKED. A missing ID stops PR

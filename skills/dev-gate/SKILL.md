@@ -82,7 +82,8 @@ the floor check of R-DEL-2 applies (`dev-core`).
    review and readiness scan. Include the result template from `begin` in
    the brief. Compare the reviewer's completed `GATE-RESULT` line with
    the report before `finish`. Return a mismatch to the reviewer for correction.
-   The script cannot check the prose. Use `decide`
+   If a required part is incomplete, keep the unset template values and
+   all known findings. The script cannot check the prose. Use `decide`
    for steps 5–6.
    A missing or unsuccessful result leaves the PR blocked under step 4.
    Reconcile tickets without reports with dispatch outcomes. A missing
@@ -117,7 +118,9 @@ the floor check of R-DEL-2 applies (`dev-core`).
      `.dev/config.json`, read at the bound base commit, never at the PR head
      or in the working tree. The format, the read-back and its limits are in
      `${CLAUDE_SKILL_DIR}/references/platform-profile.md`; read it in full.
-   - Run the checker with the bound values:
+   - The PR gate needs the whole pack outside the repository and its
+     worktrees. A base copy of the checker alone cannot run the gate.
+     Run the checker with the bound values:
      `python3 -I <checker> --repo-dir . --repo <owner/name> --pr <n> --base <base> --head <head> --pack-dir ${CLAUDE_SKILL_DIR}/../..`.
      `<checker>` is `${CLAUDE_SKILL_DIR}/scripts/platform_profile.py`, or
      its copy from the bound base when the pack lies inside the repository
@@ -128,7 +131,10 @@ the floor check of R-DEL-2 applies (`dev-core`).
      checks in one call:
      `gh pr view <pr> --repo github.com/<owner/name> --json baseRefOid,headRefOid,statusCheckRollup`.
      List each check with its result; an empty list means the PR has no
-     checks. Compare `baseRefOid` with the bound base and `headRefOid` with
+     checks. Without a profile, any failed, cancelled or pending check in
+     the rollup blocks, including optional checks and earlier runs still
+     listed. A completed skipped or neutral check is unrun, not a success.
+     Compare `baseRefOid` with the bound base and `headRefOid` with
      the reviewed head; R-EXH-4 gives the result when the read fails or
      either differs: a stale base may lack a profile that the PR's real base
      has. A failed or unrun check is never Passed (R-EXH-2).

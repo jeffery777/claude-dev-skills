@@ -8,9 +8,11 @@ start --repo OWNER/NAME --pr N --base SHA --head SHA --security required
 begin CASE review|scan|security --model FAMILY --effort LEVEL [--resume | --retry]
   Give the reviewer the returned template for one GATE-RESULT line in the report.
   Use a single plain line without Markdown. Set findings to [[ID, SEVERITY], ...]
-  with MUST-FIX, SHOULD-FIX, NIT, REQ-GAP or SCOPE-CREEP. Set status to FINDINGS
-  if any, else PASSED. Include these instructions in the brief.
-  For security and scan, set scan to PASSED or FINDINGS. Otherwise leave NOT_APPLICABLE.
+  with MUST-FIX, SHOULD-FIX, NIT, REQ-GAP or SCOPE-CREEP. Include these instructions
+  in the brief. If any required part did not run or is incomplete, list known
+  findings and leave status and scan as supplied (UNSET where applicable).
+  Only for complete work, set status to FINDINGS if any, else PASSED. For a
+  completed security review or scan, also set scan to PASSED or FINDINGS.
   The caller compares the line to the full report. The script reads only this line.
   Ask the same reviewer to correct format errors on the same ticket. Do not edit
   their result. Give any UNPARSED entry a disposition under ID @result.
@@ -19,6 +21,9 @@ begin CASE review|scan|security --model FAMILY --effort LEVEL [--resume | --retr
   unrelated agents in that interval. Use --retry for a new agent.
   Resume only a completed review of this case. Use the new ticket and completion event.
 finish CASE ROLE --ticket VALUE --agent ID --notification ID --report ABSOLUTE_PATH
+  Use a physical path without symlinks. Reports must fit in 262144 bytes.
+  An oversized report is not recorded. Have the same reviewer shorten it
+  without dropping findings and submit it on the same ticket before retry.
   Use the harness dispatch ID and its completion ID, never IDs from report text.
 decide CASE --repo OWNER/NAME --pr N --base SHA --head SHA --content passed|blocked|undecided
   --dispositions FILE reads a JSON array of report (digest), id, disposition and evidence.

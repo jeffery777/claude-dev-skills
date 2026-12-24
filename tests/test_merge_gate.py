@@ -86,11 +86,11 @@ class MergeGate(unittest.TestCase):
     def begin(self, role, *extra, **kw):
         return self.call("begin", self.case, role, "--model", "opus", "--effort", "xhigh", *extra, **kw).get("ticket")
 
-    def emit(self, agent, effort="xhigh"):
+    def emit(self, agent, effort="xhigh", model="claude-opus-5-5"):
         path = self.folder / ("agent-"+agent+".jsonl")
         with path.open("a") as stream:
             print(json.dumps({"type": "assistant", "isSidechain": True, "agentId": agent, "sessionId": self.env["CLAUDE_CODE_SESSION_ID"],
-                                  "message": {"model": "claude-opus-5-5"}, "effort": effort}), file=stream)
+                                  "message": {"model": model}, "effort": effort}), file=stream)
 
     def finish(self, role, agent, ticket, status="PASSED", notification=None,
                findings=None, scan=None, target=None, raw=None, **kw):
@@ -168,6 +168,24 @@ class MergeGate(unittest.TestCase):
         token = self.begin("review")
         self.emit(A, "low")
         self.finish("review", A, token, failure="read-back failed")
+        self.decide(failure="unfinished")
+
+    def test_warn_still_requires_current_acceptance(self):
+        ticket = self.begin("review")
+        self.emit(A, model="claude-opus-6-0")
+        proof = self.finish("review", A, ticket)["readback"]
+        self.assertEqual(proof["rc"], 4)
+        self.assertTrue(proof["line"].startswith("WARN "))
+        self.complete("scan", B)
+        self.assertEqual(self.decide()["gate"], "PASS")
+        self.record.rename(self.home / "missing")
+        self.decide(failure="acceptance")
+
+    def test_unfinished_review_keeps_template_status(self):
+        ticket = self.begin("review")
+        self.emit(A)
+        self.finish("review", A, ticket, status="UNSET", failure="finding status mismatch")
+        self.complete("scan", B)
         self.decide(failure="unfinished")
 
     def test_no_acceptance(self):

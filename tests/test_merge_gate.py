@@ -54,7 +54,7 @@ class MergeGate(unittest.TestCase):
         key = hashlib.sha256(f"{common}\0{common.stat().st_ino}".encode()).hexdigest()
         self.record = self.home / ".claude/dev-skills/reviewer-acceptance" / (key+".json")
         self.record.parent.mkdir(parents=True)
-        self.record.write_text(json.dumps({"version": 4, "decision": "synthetic", "date": "fixture"}))
+        self.record.write_text(json.dumps({"version": 5, "decision": "synthetic", "date": "fixture"}))
         self.identity = ["--repo", "example/project", "--pr", "173", "--base", self.base,
                          "--head", self.head]
         gh = self.home / "gh"
@@ -208,6 +208,7 @@ class MergeGate(unittest.TestCase):
         token = self.begin("review")
         self.emit(A, "low")
         self.finish("review", A, token, failure="read-back failed")
+        self.finish("review", A, token, failure="missing or used dispatch")
         self.decide(failure="unfinished")
 
     def test_warn_still_requires_current_acceptance(self):
@@ -227,6 +228,12 @@ class MergeGate(unittest.TestCase):
         self.finish("review", A, ticket, status="UNSET", failure="finding status mismatch")
         self.complete("scan", B)
         self.decide(failure="unfinished")
+        replacement = self.begin("review", "--retry")
+        self.emit(C)
+        self.finish("review", C, replacement)
+        result = self.decide(failure="FINDINGS")
+        self.assertEqual(list(result["findings"].values()), [{"@result": "UNPARSED"}])
+        self.assertEqual(result["tickets_without_report"], 0)
 
     def test_no_acceptance(self):
         self.record.rename(self.home / "missing")
@@ -497,6 +504,15 @@ class MergeGate(unittest.TestCase):
         profile.write_bytes(original)
         self.restart_and_check_finding()
 
+    def test_incomplete_security_scan_never_counts(self):
+        self.case = self.call("start", *self.identity, "--security", "required")["case"]
+        token = self.begin("security")
+        self.emit(A)
+        self.finish("security", A, token, scan="INCOMPLETE", failure="incomplete scan")
+        self.complete("review", B)
+        self.complete("scan", C)
+        self.decide(failure="unfinished")
+
     def test_scan_not_run_never_counts(self):
         token = self.begin("scan")
         self.emit(A)
@@ -608,6 +624,55 @@ class MergeGate(unittest.TestCase):
         self.emit(C)
         self.finish("review", C, replacement)
         self.assertEqual(self.decide()["tickets_without_report"], 1)
+
+
+class DiffIdentity(unittest.TestCase):
+    def test_record_matches_rename_and_submodule(self):
+        gate = runpy.run_path(str(SKILLS / "dev-gate/scripts/merge_gate.py"))
+        env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+        env.update({
+            "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_AUTHOR_NAME": "Fixture", "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
+            "GIT_COMMITTER_NAME": "Fixture", "GIT_COMMITTER_EMAIL": "fixture@example.invalid",
+        })
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp).resolve()
+
+            def git(*args):
+                return subprocess.check_output(["git", "--no-replace-objects", *args], cwd=repo, env=env)
+
+            def check(base, marker, pr_base=None):
+                head = git("rev-parse", "HEAD").decode().strip()
+                expected = git("diff", "--no-relative", "--binary", "--no-textconv",
+                               "--no-ext-diff", "--ignore-submodules=none", "--submodule=short",
+                               base, head)
+                self.assertIn(marker, expected)
+                with patch.dict(gate["target"].__globals__, {"installed": lambda: [], "git": git}):
+                    self.assertEqual(gate["target"](pr_base or base, head)["diff"],
+                                     hashlib.sha256(expected).hexdigest())
+
+            git("init", "-q")
+            git("config", "diff.renames", "true")
+            git("config", "diff.ignoreSubmodules", "all")
+            (repo / "old").write_text("sample")
+            git("add", "old")
+            git("commit", "-qm", "base")
+            first = git("rev-parse", "HEAD").decode().strip()
+            git("mv", "old", "new")
+            git("commit", "-qm", "rename")
+            second = git("rev-parse", "HEAD").decode().strip()
+            with self.subTest("rename"):
+                check(first, b"rename from old")
+            git("update-index", "--add", "--cacheinfo", "160000," + first + ",module")
+            git("commit", "-qm", "module")
+            third = git("rev-parse", "HEAD").decode().strip()
+            git("update-index", "--cacheinfo", "160000," + second + ",module")
+            git("commit", "-qm", "update")
+            with self.subTest("module"):
+                check(third, b"Subproject commit")
+            with self.subTest("base advanced"):
+                moved = git("commit-tree", second + "^{tree}", "-p", first, "-m", "upstream").decode().strip()
+                check(first, b"rename from old", pr_base=moved)
 
 
 class PlatformResults(unittest.TestCase):

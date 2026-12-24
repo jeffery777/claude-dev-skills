@@ -30,7 +30,7 @@ import subprocess
 import sys
 import tempfile
 
-ACCEPTANCE_VERSION = 4
+ACCEPTANCE_VERSION = 5
 KEYS = ("version", "decision", "date")
 TIMEOUT = 20
 HERE = os.path.dirname(os.path.realpath(__file__))

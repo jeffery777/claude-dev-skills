@@ -107,7 +107,8 @@ def target(base, head):
     common = (root / os.fsdecode(git("rev-parse", "--git-common-dir").rstrip(b"\n"))).resolve()
     merge_base = git("merge-base", "--all", base, head).decode().splitlines()
     require(len(merge_base) == 1, "merge base")
-    patch = git("diff", "--binary", "--no-renames", "--no-ext-diff", "--no-textconv", merge_base[0], head)
+    patch = git("diff", "--no-relative", "--binary", "--no-textconv", "--no-ext-diff",
+                "--ignore-submodules=none", "--submodule=short", merge_base[0], head)
     return {"root": sha(bytes(root)), "common": sha(bytes(common)), "pack": pack,
                 "base": base, "head": head, "merge_base": merge_base[0], "diff": sha(patch)}
 
@@ -270,6 +271,7 @@ def read_report(case, args, path):
     require(isinstance(data, dict) and set(data) == required, "result fields")
     require(data["ticket"] == args.ticket, "report mismatch")
     case["tickets"][sha(args.ticket.encode())] = True
+    save_case(path, case)  # A rejected report still arrived for this ticket.
     bound = case["target"]
     require(data["target"] == f"{bound['base']}..{bound['head']}", "report target mismatch")
     findings = {}

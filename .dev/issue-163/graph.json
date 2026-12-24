@@ -2,10 +2,11 @@
   "schema": "claude-dev-graph/v1",
   "objective": {
     "id": "issue-163",
-    "title": "Verify PR review evidence before use",
+    "title": "Verify review evidence and compare reviewer setup",
     "rigor": "strict",
     "requirements": [
-      "REQ-040"
+      "REQ-040",
+      "REQ-041"
     ]
   },
   "nodes": [
@@ -51,7 +52,7 @@
       ],
       "risk": "high",
       "review": "security",
-      "status": "reviewing",
+      "status": "done",
       "dod": [
         "Verify current review evidence and preserve unresolved findings",
         "Run the controlled PR replay and check compatibility"
@@ -76,11 +77,51 @@
       "owns": [],
       "risk": "high",
       "review": "none",
-      "status": "planned",
+      "status": "done",
       "dod": [
         "Verify the full merge range and gates"
       ],
       "verify": []
+    },
+    {
+      "id": "S",
+      "title": "Compare reviewer setup",
+      "kind": "implement",
+      "requirements": [
+        "REQ-040",
+        "REQ-041"
+      ],
+      "depends_on": [
+        {
+          "node": "G",
+          "consumes": "PR #174 merged tree and its gate tests"
+        }
+      ],
+      "owns": [
+        "scripts/check_reviewer_setup.py",
+        "skills/dev-core/references/reviewer-acceptance.md",
+        "skills/dev-core/scripts/reviewer_acceptance.py",
+        "tests/test_reviewer_setup.py",
+        "tests/test_reviewer_acceptance.py",
+        "tests/test_merge_gate.py",
+        "docs/design-proposal.md",
+        "docs/requirements/**",
+        "README.md",
+        "CHANGELOG.md",
+        ".dev/issue-163/**",
+        "skills/dev-gate/scripts/merge_gate.py",
+        "skills/dev-review/references/review-report.md"
+      ],
+      "risk": "high",
+      "review": "security",
+      "status": "reviewing",
+      "dod": [
+        "Run setup comparison tests and independent security review",
+        "Close DEEPE-02, PR174G-DEEP-01 and PR174G-DEEP-03 with regression tests"
+      ],
+      "verify": [
+        "bash scripts/validate.sh"
+      ]
     }
   ]
 }

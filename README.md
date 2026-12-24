@@ -75,6 +75,8 @@ Subagents：`dev-explorer`、`dev-implementer`、`dev-reviewer`，以及 `dev-se
 
 ## PR 審查核驗（#163）
 
+PR 核驗入口只支援 `github.com`。
+
 `dev-gate` 的 `merge_gate.py --help` 說明各步驟。從受審儲存庫及其所有工作樹以外的套件執行，受審工作樹須乾淨。使用 Claude Code 原生 `CLAUDE_CODE_SESSION_ID` 核對派遣。缺少識別碼就不能採計。原生完成通知、PR 文字、處置理由與合併授權仍由主代理核對。
 
 `~/.local/state/claude-dev-skills/review-gate` 以 PR 和 head 區分本機私有紀錄。換工作階段須重新核驗，先前的發現仍待處置。紀錄含必要識別摘要、版本、核驗結果、發現編號和等級，不含對話、報告正文、原始工作階段 ID 或報告路徑。保存和清理沿用 R-EVD-2 與 R-AUTH-7。這項核驗只涵蓋 PR 入口，未改動其他讀回程序。
@@ -324,6 +326,8 @@ Subagents: `dev-explorer`, `dev-implementer`, `dev-reviewer` and `dev-security-r
   - The remedy: use an installed copy that lies in no Git repository, or work in a Git project.
 
 ## PR review verification (Issue #163)
+
+The PR gate supports only `github.com`.
 
 Run the external pack's `merge_gate.py --help` for the PR workflow.
 Use a clean worktree. Load the pack outside the repository and all of

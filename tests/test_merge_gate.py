@@ -334,6 +334,26 @@ class MergeGate(unittest.TestCase):
         self.complete("scan", C)
         self.decide(failure="FINDINGS")
 
+    def test_late_finding_after_worktree_handoff(self):
+        origin = self.repo
+        other = self.home / "handoff"
+        self.git("worktree", "add", "--detach", "-q", str(other), self.head)
+        old = self.case
+        ticket = self.begin("review")
+        self.repo = other
+        self.restart()
+        current = self.case
+        self.repo = origin
+        self.case = old
+        refused = self.finish("review", A, ticket, raw="x" * 262145, failure="report size")
+        self.assertIn("superseded case", refused["reason"])
+        self.finish("review", A, ticket, "FINDINGS", failure="superseded")
+        self.repo = other
+        self.case = current
+        self.complete("review", B)
+        self.complete("scan", C)
+        self.decide(failure="FINDINGS")
+
     def test_report_format_and_target(self):
         token = self.begin("review")
         self.emit(A)

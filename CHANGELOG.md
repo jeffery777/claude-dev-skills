@@ -21,6 +21,7 @@ next release on, the notes summarize the section and link to it (REQ-031).
   worktrees. PRs use full review with only E2 reuse until FU-071. Without
   a platform profile, failed, cancelled or pending checks block the gate,
   including optional checks and earlier runs in the rollup.
+  The PR gate supports only `github.com`.
   No hook, permission or reviewer acceptance change. Core v0.5.0.
 
 - Issue #166 (REQ-039, D-046). Local validation now needs Ruff 0.17.8

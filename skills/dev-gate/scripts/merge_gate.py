@@ -531,7 +531,9 @@ def main(args):
             path = folder / key
             require(path.is_file(), "missing review verification")
             case = json.loads(path.read_bytes())
-            require(case["target"]["root"] == sha(bytes(Path.cwd())), "wrong working directory")
+            # Only the current attempt can count. A late report can still add findings.
+            if case["attempt"] == args.case[32:]:
+                require(case["target"]["root"] == sha(bytes(Path.cwd())), "wrong working directory")
             if args.command == "finish":
                 result = finish(case, args, path)
             else:
@@ -554,7 +556,12 @@ if __name__ == "__main__":
         print(json.dumps(result, sort_keys=True))
         sys.exit(1 if result.get("gate") == "BLOCKED" else 0)
     except Block as exc:
-        print(json.dumps({"gate": "BLOCKED", "reason": str(exc)}))
+        reason = str(exc)
+        # A late or invalid ticket must not hide a report error or expose a host path.
+        if exc.__context__ is not None:
+            prior = str(exc.__context__) if isinstance(exc.__context__, Block) else "invalid or unavailable evidence"
+            reason = f"{prior} / {reason}"
+        print(json.dumps({"gate": "BLOCKED", "reason": reason}))
         sys.exit(1)
     except (OSError, subprocess.SubprocessError, ValueError, TypeError, AttributeError, KeyError, RecursionError):
         print('{"gate":"BLOCKED","reason":"invalid or unavailable evidence"}')

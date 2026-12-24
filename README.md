@@ -73,6 +73,16 @@ Subagents：`dev-explorer`、`dev-implementer`、`dev-reviewer`，以及 `dev-se
   - pack 以一般子資料夾放在專案的 repository 裡：`STOP IN_REPO`；改用 stdin 形式後，讀的是 repository 根目錄的設定檔，結果通常是 `unknown`。
   - 解法：用不在任何 Git repository 裡的安裝副本，或在 Git 專案裡工作。
 
+## PR 審查核驗（#163）
+
+PR 核驗入口只支援 `github.com`。
+
+`dev-gate` 的 `merge_gate.py --help` 說明各步驟。從受審儲存庫及其所有工作樹以外的套件執行，受審工作樹須乾淨。使用 Claude Code 原生 `CLAUDE_CODE_SESSION_ID` 核對派遣。缺少識別碼就不能採計。原生完成通知、PR 文字、處置理由與合併授權仍由主代理核對。
+
+`~/.local/state/claude-dev-skills/review-gate` 以 PR 和 head 區分本機私有紀錄。換工作階段須重新核驗，先前的發現仍待處置。紀錄含必要識別摘要、版本、核驗結果、發現編號和等級，不含對話、報告正文、原始工作階段 ID 或報告路徑。保存和清理沿用 R-EVD-2 與 R-AUTH-7。這項核驗只涵蓋 PR 入口，未改動其他讀回程序。
+
+目前只支援預設的 projects 目錄。CLI 自動帶入工作階段 ID 的實測仍為 `BLOCKED`。若 ID 缺失，PR 合併核驗會在 `start` 停止。可在能取得原生 ID 的 Desktop 工作階段重新派遣審查，不能手動代填 ID 或沿用其他工作階段的結果。沒有可用的原生工作階段就無法放行。一般實作、審查和提交不需執行這個 PR 入口。
+
 ## 專案的程式碼檢查與格式驗證（#165）
 
 主代理先核對專案的 linter 和格式化工具會執行哪些程式、是否有權執行，以及會不會寫檔。無法確認時就跳過並說明。審查者核對受審版本、設定與證據後，省去已驗證項目的人工重查。適用但缺少工具證據的風格規則標為 `not tool-verified`。必要檢查仍須通過。[簡報與報告範例](.dev/issue-165/plan.md#worked-examples)
@@ -314,6 +324,27 @@ Subagents: `dev-explorer`, `dev-implementer`, `dev-reviewer` and `dev-security-r
   - `git` refuses the repository (dubious ownership), or does not look for a repository across a file system boundary: `STOP REPO_CHECK`.
   - The pack is a plain subfolder of the project repository: `STOP IN_REPO`; the stdin form then reads the configuration file at the root of the repository, and the outcome is usually `unknown`.
   - The remedy: use an installed copy that lies in no Git repository, or work in a Git project.
+
+## PR review verification (Issue #163)
+
+The PR gate supports only `github.com`.
+
+Run the external pack's `merge_gate.py --help` for the PR workflow.
+Use a clean worktree. Load the pack outside the repository and all of
+its worktrees. It checks dispatches in the native Claude Code session. A missing
+`CLAUDE_CODE_SESSION_ID` blocks verification. The main agent checks
+completion notices, PR text, dispositions and merge authority.
+
+Private state under `~/.local/state/claude-dev-skills/review-gate` keeps
+the necessary digests, revision, results and finding IDs and levels by PR
+and head. It does not store conversations, report text, report paths or
+raw session IDs. A new session needs new verification. Findings remain.
+R-EVD-2 and R-AUTH-7 apply. Other read-back paths have not changed.
+
+Only the default projects folder is supported. CLI automatic session ID testing is `BLOCKED`. Without an ID, PR merge
+verification stops at `start`. You can dispatch new reviews in a Desktop
+session with a native ID. Do not supply an ID or reuse another session's
+results. Without a native session the PR gate cannot pass. Ordinary implementation, review and commit do not use this entry point.
 
 ## Project linters and formatters (Issue #165)
 

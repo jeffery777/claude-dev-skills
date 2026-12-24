@@ -104,6 +104,9 @@ and pin the merge to the head (`gh pr merge --match-head-commit <head>`).
 
 ## Which checker runs
 
+The base-copy option below is for the standalone checker only. The PR gate
+needs a trusted pack outside the repository and all its worktrees.
+
 Run the installed pack's copy. When that copy lies inside the repository under
 review (for example in the pack's own repository), the PR could change the
 checker that judges it: run the copy from the bound base instead

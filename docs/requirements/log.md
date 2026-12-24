@@ -247,3 +247,5 @@ Append-only. Never rewrite earlier lines; add a new line for each change.
 | 2026-12-22 | REQ-038 | Define safe checks and reuse verified coverage in reviews. | Issue #165, option A and the later owner instruction in REQ-038 |
 | 2026-12-22 | REQ-038 | Clarify separate edit authority and shorten the decision excerpt. | Issue #165, IR165D-01 and REQ-038 sources |
 | 2026-12-23 | REQ-039 | Define check-only lint scope and archive verification. | Issue #166, acceptance cases 1–4 |
+| 2026-12-23 | REQ-040 | Verify PR review evidence and retain minimal local state. | Owner decisions on #163, FU-055 and storage in REQ-040 |
+| 2026-12-23 | REQ-040 | Record the accepted CLI limit and distinguish setup approval. | Owner CLI decision and Issue #163 |

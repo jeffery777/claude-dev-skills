@@ -43,3 +43,4 @@ One row per requirement. Agents read this first, then open only the files they n
 | REQ-037 | Use verified earlier reports in Merge Reviews (Issue #159) | active | [[REQ-037-earlier-reports]] |
 | REQ-038 | Use project linter and formatter evidence in reviews (Issue #165) | active | [[REQ-038-tool-evidence]] |
 | REQ-039 | Check tracked Python and shell files locally and in CI (Issue #166) | active | [[REQ-039-pinned-lint]] |
+| REQ-040 | Verify PR review evidence before use (Issue #163) | active | [[REQ-040-review-evidence]] |

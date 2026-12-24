@@ -377,6 +377,39 @@ class MergeGate(unittest.TestCase):
         self.finish("review", "7"*17, fresh)
         self.assertEqual(self.decide()["gate"], "PASS")
 
+    def test_overlapping_finish_preserves_findings_and_voids_both(self):
+        first = self.begin("review")
+        self.emit(A)
+        second = self.begin("scan")
+        self.emit(B)
+        self.git("checkout", "--detach", "-q", self.base)
+        self.finish("scan", B, second, "FINDINGS", failure="head drift")
+        self.git("checkout", "--detach", "-q", self.head)
+        self.emit(A)
+        self.finish("review", A, first, failure="used dispatch")
+        self.finish("scan", B, second, failure="used dispatch")
+        self.restart_and_check_finding()
+
+    def test_begin_and_decide_void_pending_on_drift(self):
+        for command, agent in (("begin", A), ("decide", B)):
+            token = self.begin("review", "--retry")
+            self.emit(agent)
+            (self.repo / "drift").write_text("temporary change")
+            if command == "begin":
+                self.begin("scan", failure="CB-4 drift")
+            else:
+                self.decide(failure="CB-4 drift")
+            (self.repo / "drift").rename(self.home / agent)
+            self.finish("review", agent, token, failure="used dispatch")
+
+    def test_pack_inside_checkout_or_sibling_worktree(self):
+        sibling = self.home / "sibling"
+        self.git("worktree", "add", "-q", "--detach", str(sibling), self.head)
+        relative = self.script.relative_to(self.home / "skills")
+        for root, reason in ((self.repo, "installed pack"), (sibling, "external pack")):
+            self.script = shutil.copytree(self.home / "skills", root / "fixture-pack/skills") / relative
+            self.call("start", *self.identity, "--security", "required", failure=reason)
+
     def test_head_drift_retains_report_and_voids_ticket(self):
         token = self.begin("review")
         self.emit(A)
@@ -458,6 +491,8 @@ class MergeGate(unittest.TestCase):
         original = self.repo
         self.repo = original / "sub"
         self.repo.mkdir()
+        self.begin("scan", failure="wrong working directory")
+        self.decide(failure="wrong working directory")
         self.finish("review", A, token, failure="wrong working directory")
         self.repo = original
         self.finish("review", A, token)

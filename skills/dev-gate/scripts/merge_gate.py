@@ -186,7 +186,7 @@ def start(args):
 
 def bind(case, files):
     for slot in case["slots"].values():
-        if "bound" in slot:
+        if "bound" in slot or slot.get("void"):
             continue
         new = files.keys() - set(slot["before"])
         require(len(new) == 1, "expected one new dispatch")
@@ -195,13 +195,31 @@ def bind(case, files):
         slot["bound"] = key
 
 
-def begin(case, args):
+def verify_target(case, path):
+    """A single observation of drift invalidates every overlapping dispatch."""
+    bound = case["target"]
+    pending = [s for s in case["slots"].values() if "result" not in s and not s.get("void")]
+    try:
+        require(bound == target(bound["base"], bound["head"]), "target drift")
+        current = snapshot()
+        require(all(s["pre"] == current for s in pending), "CB-4 drift")
+        return current
+    except Exception:
+        if pending:
+            for slot in pending:
+                slot["void"] = True
+            save_case(path, case)
+        raise
+
+
+def begin(case, args, path):
+    pre = verify_target(case, path)
     role = args.role
     require(role in case["required"], "unexpected role")
     config = json.loads((CORE / "model-config.json").read_bytes())
     profile = config["roles"][{"review": "review-deep", "security": "review-security", "scan": "scan"}[role]]
     families = config["families"]
-    effort = ["medium", "high", "xhigh", "max"]
+    effort = ["low", "medium", "high", "xhigh", "max"]
     require(args.model in families and families[args.model]["tier"] >= families[profile["family"]]["tier"]
             and effort.index(args.effort) >= effort.index(profile["effort"][0]), "role mismatch")
     old = case["slots"].get(role)
@@ -209,6 +227,8 @@ def begin(case, args):
     floor = "review-scan"
     settings = [args.model, args.effort, floor]
     before = inventory()
+    check()
+    require(pre[0] == case["target"]["head"] and pre[1] == sha(b""), "dirty review worktree")
     if old and "result" not in old:
         require(args.retry and not args.resume, "unfinished dispatch")
         del case["slots"][role]
@@ -218,10 +238,6 @@ def begin(case, args):
         require(old and old.get("result") and old["settings"] == settings, "resume mismatch")
         previous = old["agent"]
         require(before.get(previous) == old["file"], "resume source changed")
-    check()
-    pre = snapshot()
-    require(pre[1] == sha(b""),
-            "dirty review worktree")
     nonce = secrets.token_hex(16)
     case["slots"][role] = {
         "ticket": sha(nonce.encode()), "settings": settings,
@@ -313,7 +329,6 @@ def match_dispatch(case, args):
 
 def finish(case, args, path):
     require(sha(args.ticket.encode()) in case["tickets"], "missing or used dispatch")
-    require(case["target"]["root"] == sha(bytes(Path.cwd())), "wrong working directory")
     require(Path.cwd() not in args.report.resolve().parents, "move report outside reviewed worktree")
     # Keep findings even from a late report. Malformed reports cannot mask drift.
     try:
@@ -321,16 +336,7 @@ def finish(case, args, path):
     finally:
         require(case["attempt"] == args.case[32:], "superseded case")
         slot = active_slot(case, args)
-        bound = case["target"]
-        verified = False
-        try:
-            require(bound == target(bound["base"], bound["head"]), "target drift")
-            require(snapshot() == slot["pre"], "CB-4 drift")
-            verified = True
-        finally:
-            if not verified:
-                slot["void"] = True
-                save_case(path, case)
+        verify_target(case, path)
     check_session(case)
     slot, key, file = match_dispatch(case, args)
     # Consume before verification. An interrupted or failed check cannot be retried as success.
@@ -338,9 +344,9 @@ def finish(case, args, path):
     if not slot["previous"]:
         case["used"].append(key)
     save_case(path, case)
-    require(snapshot() == slot["pre"], "CB-4 drift")
+    require(verify_target(case, path) == slot["pre"], "CB-4 drift")
     proof = readback(slot, args.agent)
-    require(inventory().get(key) == file and snapshot() == slot["pre"], "evidence drift")
+    require(verify_target(case, path) == slot["pre"] and inventory().get(key) == file, "evidence drift")
     del slot["void"]
     slot.pop("before")
     slot.update(agent=key, file=file, result={"readback": proof, "status": status,
@@ -407,10 +413,12 @@ def dispositions(history, path):
 
 def decide(case, args):
     require(case["request"] == sha(f"{args.repo.lower()}#{args.pr}".encode()) and
-            case["target"] == target(args.base, args.head), "wrong task")
+            args.base == case["target"]["base"], "wrong task")
+    require(args.head == case["target"]["head"], "head drift")
     require("security" in case["required"] or case["exemption"], "missing security decision")
     require(case["required"] in (["review", "scan"], list(ROLES)), "invalid scope")
     require(set(case["slots"]) == set(case["required"]), "missing review verification")
+    require(all("result" in slot for slot in case["slots"].values()), "unfinished dispatch")
     reports = {}
     names = {}
     current = inventory(names)
@@ -418,7 +426,6 @@ def decide(case, args):
     check()
     for role in case["required"]:
         slot = case["slots"][role]
-        require("result" in slot, "unfinished dispatch")
         agent = slot["agent"]
         require(agent not in agents and agent in case["used"], "duplicate or unknown dispatch")
         agents.add(agent)
@@ -524,18 +531,18 @@ def main(args):
             path = folder / key
             require(path.is_file(), "missing review verification")
             case = json.loads(path.read_bytes())
+            require(case["target"]["root"] == sha(bytes(Path.cwd())), "wrong working directory")
             if args.command == "finish":
                 result = finish(case, args, path)
             else:
                 require(case["attempt"] == args.case[32:], "superseded case")
                 check_session(case)
-                bound = case["target"]
-                require(bound == target(bound["base"], bound["head"]), "target drift")
                 if args.command == "decide":
+                    verify_target(case, path)
                     result = decide(case, args)
                     result["tickets_without_report"] = sum(not done for done in case["tickets"].values())
                     return result
-                result = begin(case, args)
+                result = begin(case, args, path)
         save_case(folder / key, case)
         return result
 
@@ -549,6 +556,6 @@ if __name__ == "__main__":
     except Block as exc:
         print(json.dumps({"gate": "BLOCKED", "reason": str(exc)}))
         sys.exit(1)
-    except (OSError, subprocess.SubprocessError, ValueError, TypeError, AttributeError, KeyError):
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError, AttributeError, KeyError, RecursionError):
         print('{"gate":"BLOCKED","reason":"invalid or unavailable evidence"}')
         sys.exit(1)

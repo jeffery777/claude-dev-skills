@@ -75,6 +75,9 @@ the floor check of R-DEL-2 applies (`dev-core`).
    - the deterministic repo checks;
    - the code ↔ docs coherence checks (R-EXH-2).
 
+   The PR gate requires an external pack. Until FU-071, use form `full`
+   for PRs. Only E2 reuse remains available (step 2).
+
    The merging session dispatches and reads back its own reviews and scan
    (R-DEL-2), including for a range without a PR. For a PR it runs
    `python3 -I ${CLAUDE_SKILL_DIR}/scripts/merge_gate.py` (see `--help`):

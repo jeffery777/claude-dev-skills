@@ -18,7 +18,10 @@ next release on, the notes summarize the section and link to it (REQ-031).
   retries. CLI automatic ID testing is BLOCKED. A missing ID stops PR
   verification before dispatch. Start new reviews in Desktop if needed.
   Use a clean worktree and a pack outside the repository and all its
-  worktrees. No hook, permission or reviewer acceptance change. Core v0.5.0.
+  worktrees. PRs use full review with only E2 reuse until FU-071. Without
+  a platform profile, failed, cancelled or pending checks block the gate,
+  including optional checks and earlier runs in the rollup.
+  No hook, permission or reviewer acceptance change. Core v0.5.0.
 
 - Issue #166 (REQ-039, D-046). Local validation now needs Ruff 0.17.8
   and ShellCheck 0.12.0. CI verifies both archives before extraction.

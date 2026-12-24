@@ -80,7 +80,10 @@ class MergeGate(unittest.TestCase):
         data = json.loads(proc.stdout)
         if failure:
             self.assertEqual(data["gate"], "BLOCKED")
-            self.assertIn(failure, data["reason"])
+            if isinstance(failure, tuple):
+                self.assertIn(data["reason"], failure)
+            else:
+                self.assertIn(failure, data["reason"])
         return data
 
     def begin(self, role, *extra, **kw):
@@ -115,6 +118,43 @@ class MergeGate(unittest.TestCase):
         self.decide(failure="missing review verification")
         self.complete("review", A)
         self.decide(failure="missing review verification")
+
+    def test_last_dispatch_needs_its_own_finish(self):
+        review = self.begin("review")
+        self.emit(A)
+        scan = self.begin("scan")
+        self.emit(B)
+        self.finish("review", A, review)
+        self.emit(C)
+        self.finish("scan", B, scan, failure="expected one new dispatch")
+        retry = self.begin("scan", "--retry")
+        replacement = "5" * 17
+        self.emit(replacement)
+        self.finish("scan", replacement, retry)
+        self.assertEqual(self.decide()["gate"], "PASS")
+
+    def test_decide_checks_completed_work_and_resume_source(self):
+        self.complete("review", A)
+        self.complete("scan", B)
+        (self.repo / "change").write_text("after finish")
+        self.decide(failure="CB-4 drift")
+        (self.repo / "change").rename(self.home / "outside")
+        self.call("begin", self.case, "review", "--model", "opus", "--effort", "max",
+                  "--resume", failure="resume mismatch")
+        self.emit(A)
+        self.begin("review", "--resume", failure="resume source changed")
+
+    def test_exemption_and_disposition_fields(self):
+        self.call("start", *self.identity, "--security", "exempt", failure="missing security decision")
+        ticket = self.begin("review")
+        self.emit(A)
+        result = self.finish("review", A, ticket, "FINDINGS", findings=[["F-1", "SHOULD-FIX"]])
+        self.complete("scan", B)
+        path = self.home / "decision"
+        for action, error in (("Fixed", "missing fix verification"), ("Deferred", "unresolved finding")):
+            path.write_text(json.dumps([{"report": result["report"], "id": "F-1",
+                                         "disposition": action, "evidence": "fixture"}]))
+            self.decide("--dispositions", path, failure=error)
 
     def test_control_and_resume(self):
         self.complete("review", A)
@@ -529,6 +569,11 @@ class MergeGate(unittest.TestCase):
     def test_report_location_and_ticket(self):
         token = self.begin("review")
         self.emit(A)
+        loop = self.home / "loop"
+        loop.symlink_to(loop)
+        self.call("finish", self.case, "review", "--ticket", token, "--agent", A,
+                  "--notification", A, "--report", loop,
+                  failure=("invalid or unavailable evidence", "report path"))
         location = self.repo / "report"
         location.write_text("wrong location")
         self.call("finish", self.case, "review", "--ticket", token, "--agent", A,
@@ -585,9 +630,13 @@ class PlatformResults(unittest.TestCase):
             invoke(policy)
         args.policy_decision = head
         self.assertEqual(invoke(policy)[0], "NOT_CONFIGURED")
-        data["statusCheckRollup"] = [dict(status="COMPLETED", conclusion="FAILURE")]
-        with self.assertRaisesRegex(gate["Block"], "platform checks"):
-            invoke()
+        for check in ({"status": "COMPLETED", "conclusion": "FAILURE"},
+                      {"status": "COMPLETED", "conclusion": "CANCELLED"},
+                      {"status": "IN_PROGRESS", "conclusion": None},
+                      {"__typename": "StatusContext", "state": "PENDING"}):
+            data["statusCheckRollup"] = [check]
+            with self.assertRaisesRegex(gate["Block"], "platform checks"):
+                invoke()
         data["headRefOid"] = "c"*40
         with self.assertRaisesRegex(gate["Block"], "platform drift"):
             invoke()

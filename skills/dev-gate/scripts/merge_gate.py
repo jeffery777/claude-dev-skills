@@ -4,7 +4,7 @@ start --repo OWNER/NAME --pr N --base SHA --head SHA --security required
   (or --security exempt --reason TEXT). Use the returned case for this gate.
   CLI automatic session ID availability is unverified. Missing ID stops here.
   Restart in Desktop with new reviews if needed. Never copy an ID.
-  This version uses only the default projects directory.
+  This version supports only github.com and the default projects directory.
 begin CASE review|scan|security --model FAMILY --effort LEVEL [--resume | --retry]
   Give the reviewer the returned template for one GATE-RESULT line in the report.
   Use a single plain line without Markdown. Set findings to [[ID, SEVERITY], ...]
@@ -17,8 +17,9 @@ begin CASE review|scan|security --model FAMILY --effort LEVEL [--resume | --retr
   Ask the same reviewer to correct format errors on the same ticket. Do not edit
   their result. Give any UNPARSED entry a disposition under ID @result.
   Keep reports outside the reviewed tree until decide. Finish returned reports before
-  retry or restart. The next begin or finish binds the one new ID. Do not launch
-  unrelated agents in that interval. Use --retry for a new agent.
+  retry or restart. The next successful begin binds the preceding new dispatch.
+  The last new dispatch binds at its own finish. Until binding succeeds, start
+  no unrelated agent, including an explorer. Use --retry for a new agent.
   Resume only a completed review of this case. Use the new ticket and completion event.
 finish CASE ROLE --ticket VALUE --agent ID --notification ID --report ABSOLUTE_PATH
   Use a physical path without symlinks. Reports must fit in 262144 bytes.
@@ -563,6 +564,6 @@ if __name__ == "__main__":
             reason = f"{prior} / {reason}"
         print(json.dumps({"gate": "BLOCKED", "reason": reason}))
         sys.exit(1)
-    except (OSError, subprocess.SubprocessError, ValueError, TypeError, AttributeError, KeyError, RecursionError):
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError, AttributeError, KeyError, RuntimeError):
         print('{"gate":"BLOCKED","reason":"invalid or unavailable evidence"}')
         sys.exit(1)

@@ -1,0 +1,986 @@
+"""Synthetic fixtures only. No login, real session, remote, or gate receipt."""
+
+import asyncio
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+import uuid
+
+SKILLS = Path(__file__).resolve().parents[1] / "skills"
+SCRIPTS = SKILLS / "dev-gate/scripts"
+sys.path.insert(0, str(SCRIPTS))
+try:
+    import restricted_packet as packet
+    import restricted_transport as transport
+    import static_review as runner
+finally:
+    sys.path.pop(0)
+
+MODEL = "claude-opus-5-5"
+
+
+class Temp(unittest.TestCase):
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.root = Path(t.name).resolve()
+        self.session = str(uuid.uuid4())
+
+
+class Readback(Temp):
+    def setUp(self):
+        super().setUp()
+        self.reader = self.root / "dev-core/scripts/model_effort_readback.py"
+        self.reader.parent.mkdir(parents=True)
+        shutil.copyfile(runner.READER, self.reader)
+        shutil.copyfile(runner.CONFIG, self.reader.parents[1] / "model-config.json")
+        self.path = self.root / "projects/slug" / (self.session + ".jsonl")
+        self.path.parent.mkdir(parents=True)
+        self.row = dict(
+            type="assistant",
+            sessionId=self.session,
+            isSidechain=False,
+            effort="xhigh",
+            perTurnEffort="xhigh",
+            message=dict(model=MODEL, content="PRIVATE-MARKER"),
+        )
+
+    def check(self, status):
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                "-B",
+                str(self.reader),
+                "restricted",
+                "--projects-dir",
+                str(self.root / "projects"),
+                "--agent-id",
+                self.session,
+                "--init-model",
+                MODEL,
+                "--expect-model",
+                "opus",
+                "--expect-effort",
+                "xhigh",
+                "--floor",
+                "review-scan",
+            ],
+            capture_output=True,
+            cwd=self.root,
+        )
+        self.assertTrue(result.stdout.startswith(b"NOT-COUNTABLE "))
+        self.assertEqual(result.returncode, status, result.stdout)
+        self.assertEqual(result.stderr, b"")
+        self.assertNotIn(b"PRIVATE-MARKER", result.stdout)
+        self.assertNotIn(self.session.encode(), result.stdout)
+
+    def test_separator(self):
+        result = subprocess.run(
+            [sys.executable, "-I", "-B", str(self.reader), "--", "restricted"], capture_output=True
+        )
+        self.assertEqual(result.stdout, b"NOT-COUNTABLE STOP BAD_ARGS\n")
+
+    def test_native_metadata_only(self):
+        self.check(2)
+        self.path.write_text(json.dumps(self.row) + "\n")
+        self.check(0)
+        for extra, status in (
+            ({"sessionId": "wrong"}, 2),
+            ({"isSidechain": True}, 2),
+            ({"perTurnEffort": "high"}, 2),
+            ({"message": {"model": "claude-opus-5-6"}}, 2),
+            ({"effort": "high", "perTurnEffort": "high"}, 3),
+        ):
+            self.path.write_text(json.dumps(self.row) + "\n" + json.dumps(dict(self.row, **extra)) + "\n")
+            self.check(status)
+
+    def test_duplicate_and_link(self):
+        self.path.write_text(json.dumps(self.row) + "\n")
+        second = self.root / "projects/other" / self.path.name
+        second.parent.mkdir()
+        second.symlink_to(self.path)
+        self.check(2)
+        second.unlink()
+        shutil.copyfile(self.path, second)
+        self.check(2)
+
+
+class Events(Temp):
+    def setUp(self):
+        super().setUp()
+        self.path = self.root / "part"
+        self.path.write_text("abc\n")
+        self.init = dict(
+            type="system",
+            subtype="init",
+            tools=["Glob", "Read", "Grep"],
+            cwd=str(self.root),
+            permissionMode="dontAsk",
+            mcp_servers=[],
+            plugins=[],
+            skills=[],
+            slash_commands=[],
+            additional_directories=[],
+            served_by_anthropic=True,
+            model=MODEL,
+            claude_code_version="2.1.339",
+        )
+        self.call = dict(type="tool_use", id="a", name="Read", input={"file_path": str(self.path)})
+        self.response = dict(
+            type="user",
+            message={"content": [dict(type="tool_result", tool_use_id="a", content="1\tabc\n2\t")]},
+            tool_use_result={"file": dict(filePath=str(self.path), content="abc\n")},
+        )
+        self.end = dict(
+            type="result",
+            subtype="success",
+            stop_reason="end_turn",
+            is_error=False,
+            result="PROBE COMPLETE",
+        )
+
+    def stream(self, *events):
+        stream = transport.Stream(self.root, self.session, {self.path: "abc\n"})
+        for row in events:
+            stream.accept({"session_id": self.session, **row})
+        return stream
+
+    def answer(self, block):
+        return dict(type="assistant", message=dict(model=MODEL, content=[block]))
+
+    def test_complete_only(self):
+        events = [
+            self.init,
+            self.answer(self.call),
+            self.response,
+            self.answer(dict(type="text", text=self.end["result"])),
+            self.end,
+        ]
+        self.assertTrue(self.stream(*events).result)
+        with self.assertRaisesRegex(transport.Incomplete, "host failure"):
+            self.stream(*events[:-1], dict(type="result", subtype="error", is_error=True))
+        with self.assertRaisesRegex(transport.Incomplete, "stop reason"):
+            self.stream(*events[:-1], dict(type="result", subtype="success", is_error=False))
+        for i in range(len(events) - 1):
+            with self.subTest(missing=i), self.assertRaises((KeyError, transport.Incomplete)):
+                self.stream(*(events[:i] + events[i + 1 :]))
+        for event in (
+            dict(self.end, result="other"),
+            dict(self.end, is_error=True),
+            dict(self.end, stop_reason="max_tokens"),
+        ):
+            with self.assertRaises(transport.Incomplete):
+                self.stream(*events[:-1], event)
+
+    def test_qualification(self):
+        for change in (
+            dict(tools=["Read", "Bash"]),
+            dict(skills=["x"]),
+            dict(slash_commands=["x"]),
+            dict(additional_directories=["x"]),
+            dict(mcp_servers=["other"]),
+            dict(memory_paths=["file"]),
+            dict(plugins=[dict(source="foreign", path="x")]),
+            dict(session_id="other"),
+            dict(permissionMode="default"),
+            dict(plugin_errors=["error"]),
+            dict(cwd="/"),
+            dict(model="other"),
+            dict(claude_code_version="2.1.338"),
+        ):
+            with self.subTest(change=change), self.assertRaises(transport.Incomplete):
+                self.stream(dict(self.init, **change))
+
+    def test_compaction_hooks_and_unexpected_actions(self):
+        for event in (
+            dict(type="system", subtype="compact_boundary"),
+            dict(type="system", subtype="status", status="compacting"),
+            dict(type="system", subtype="hook_started"),
+            self.init,
+            self.answer(dict(self.call, name="Bash")),
+            self.answer(dict(self.call, input={"file_path": str(self.root.parent)})),
+        ):
+            with self.assertRaises(transport.Incomplete):
+                self.stream(self.init, event)
+
+    def test_omitted_bytes_and_repeated_id(self):
+        for event in (
+            dict(self.response, tool_use_result={"file": dict(filePath=str(self.path), content="abc")}),
+            dict(
+                self.response,
+                message={"content": [dict(type="tool_result", tool_use_id="a", content="abc")]},
+            ),
+        ):
+            start = [self.init, self.answer(self.call), event]
+            finish = [self.answer(dict(type="text", text=self.end["result"])), self.end]
+            with self.assertRaisesRegex(transport.Incomplete, "unread parts"):
+                self.stream(*start, *finish)
+            block = dict(self.response["message"]["content"][0], tool_use_id="retry")
+            recovered = self.stream(
+                *start,
+                self.answer(dict(self.call, id="retry")),
+                dict(self.response, message=dict(content=[block])),
+                *finish,
+            )
+            self.assertTrue(recovered.result)
+            self.assertEqual(recovered.limitations, ["Read result differs"])
+        with self.assertRaisesRegex(transport.Incomplete, "tool identity"):
+            self.stream(self.init, self.answer(self.call), self.answer(self.call))
+
+    def test_invocation_not_an_authorization(self):
+        with patch.dict(os.environ, {}, clear=True):
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    str(SCRIPTS / "static_review.py"),
+                    "--synthetic",
+                    "--role",
+                    "review-deep",
+                    "--base",
+                    "a",
+                    "--head",
+                    "b",
+                    "--digest",
+                    "c",
+                    "--brief",
+                    "d",
+                ],
+                capture_output=True,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(json.loads(result.stdout)["qualification"], "NOT COUNTABLE")
+            self.assertNotIn(b"GATE-RESULT", result.stdout)
+            self.assertEqual(json.loads(result.stdout)["reason"], "parent")
+
+    def test_exact_launch_and_environment(self):
+        captured = {}
+
+        async def record(*args, **kwargs):
+            captured.update(argv=args, **kwargs)
+            raise OSError("fixture")
+
+        env = {
+            "USER": "example",
+            "HOME": "/private",
+            "TMPDIR": "/tmp",
+            "CLAUDE_CODE_SESSION_ID": "parent",
+            "ANTHROPIC_BASE_URL": "unused",
+            "PATH": "other",
+            "EXTRA": "hidden",
+        }
+        with (
+            patch.dict(os.environ, env, clear=True),
+            patch.object(asyncio, "create_subprocess_exec", record),
+        ):
+            with self.assertRaises(OSError):
+                asyncio.run(
+                    transport.launch(
+                        "/cli", self.root, "private", "adapter", {}, {"family": "opus", "effort": ["xhigh"]}
+                    )
+                )
+        self.assertEqual(
+            captured["env"], dict(USER="example", HOME="/private", TMPDIR="/tmp", PATH="/usr/bin:/bin")
+        )
+        self.assertEqual(captured["cwd"], self.root)
+        self.assertEqual(captured["limit"], 2**20)
+        self.assertTrue(captured["start_new_session"])
+        actual = captured["argv"]
+        session = actual[actual.index("--session-id") + 1]
+        self.assertEqual(str(uuid.UUID(session)), session)
+        self.assertEqual(
+            actual,
+            (
+                "/cli",
+                "-p",
+                "--restricted",
+                "--permission-mode",
+                "dontAsk",
+                "--tools",
+                "Read,Grep,Glob",
+                "--disallowedTools",
+                "mcp__*",
+                "--strict-mcp-config",
+                "--disable-slash-commands",
+                "--include-hook-events",
+                "--session-id",
+                session,
+                "--model",
+                "opus",
+                "--effort",
+                "xhigh",
+                "--verbose",
+                "--output-format",
+                "stream-json",
+                "--system-prompt",
+                "adapter",
+            ),
+        )
+
+    def test_trusted_chain(self):
+        self.path.chmod(0o700)
+        original = Path.stat
+        for owner, mode, repo in [
+            (1, 0o700, False),
+            (0, 0o720, False),
+            (0, 0o700, True),
+            (0, 0o700, False),
+        ]:
+
+            def metadata(path, *args, **kwargs):
+                st = original(path, *args, **kwargs)
+                parts = list(st)
+                parts[0] = (parts[0] & ~0o777) | (mode if path == self.path else 0o755)
+                parts[4] = os.getuid() + 1 if owner and path == self.path else 0
+                return os.stat_result(parts)
+
+            with (
+                patch.object(Path, "stat", metadata),
+                patch.object(Path, "exists", lambda p: repo and p == self.root / ".git"),
+            ):
+                if owner or mode != 0o700 or repo:
+                    with self.assertRaisesRegex(transport.Incomplete, "CLI location"):
+                        runner.trusted(self.path)
+                else:
+                    self.assertEqual(runner.trusted(self.path), self.path)
+
+    def test_boundaries(self):
+        (self.root / "CLAUDE.md").write_text("fixture")
+        with self.assertRaises(transport.Incomplete):
+            runner.check_root(self.root / "child")
+        with self.assertRaises(transport.Incomplete):
+            runner.trusted(self.path)
+        with self.assertRaises(transport.Incomplete):
+            transport.unique([("type", "assistant"), ("type", "system")])
+        (self.root / "link").symlink_to(self.path)
+        with self.assertRaises(transport.Incomplete):
+            runner.packet_files(self.root)
+        for name, args in (("Glob", {"pattern": "../*"}),):
+            with self.assertRaises(transport.Incomplete):
+                self.stream(self.init, self.answer(dict(self.call, name=name, input=args)))
+        for delta in ({"served_by_anthropic": False}, {"mcp_server_errors": ["error"]}):
+            with self.assertRaises(transport.Incomplete):
+                self.stream(dict(self.init, **delta))
+
+    def test_optional_missing_and_mandatory_error(self):
+        call = dict(self.call, input={"file_path": "missing"})
+        error = dict(
+            type="user", message={"content": [dict(type="tool_result", tool_use_id="a", is_error=True)]}
+        )
+        self.assertEqual(
+            self.stream(self.init, self.answer(call), error).limitations,
+            ["Read lookup failed"],
+        )
+        self.assertEqual(
+            self.stream(self.init, self.answer(dict(self.call, input={})), error).limitations,
+            ["Read lookup failed"],
+        )
+        last = self.answer(dict(type="text", text=self.end["result"]))
+        with self.assertRaisesRegex(transport.Incomplete, "unread parts"):
+            self.stream(self.init, self.answer(self.call), error, last, self.end)
+        for name in ("Read", "Grep"):
+            retry = dict(self.call, name=name, id="b", input={"file_path": "part", "path": "part"})
+            failed = dict(
+                error, message={"content": [dict(type="tool_result", tool_use_id="b", is_error=True)]}
+            )
+            self.assertTrue(
+                self.stream(
+                    self.init,
+                    self.answer(self.call),
+                    self.response,
+                    self.answer(retry),
+                    failed,
+                    last,
+                    self.end,
+                ).limitations
+            )
+
+    def test_returned_paths(self):
+        for value in ("~/x", " /etc/hosts", ".."):
+            with self.assertRaisesRegex(transport.Incomplete, "ambiguous path|outside packet"):
+                self.stream(self.init, self.answer(dict(self.call, input={"file_path": value})))
+        for name in ("Glob", "Grep"):
+            for value in ("~/*", "/outside/**") if name == "Glob" else ():
+                with self.assertRaisesRegex(transport.Incomplete, "pattern"):
+                    self.stream(
+                        self.init,
+                        self.answer(dict(self.call, name=name, input={"glob": value, "pattern": value})),
+                    )
+            call = self.answer(dict(self.call, name=name, input={"pattern": str(self.root / "*")}))
+            for filename in ["part", ".."]:
+                result = dict(self.response, tool_use_result=dict(filenames=[filename]))
+                if filename == "part":
+                    self.stream(self.init, call, result)
+                else:
+                    with self.assertRaisesRegex(transport.Incomplete, "outside packet"):
+                        self.stream(self.init, call, result)
+        with self.assertRaisesRegex(transport.Incomplete, "outside packet"):
+            self.stream(
+                self.init,
+                self.answer(self.call),
+                dict(self.response, tool_use_result={"file": {"filePath": ".."}}),
+            )
+        with self.assertRaises(FileNotFoundError):
+            self.stream(
+                self.init, self.answer(dict(self.call, input={"file_path": "absent"})), self.response
+            )
+
+    def test_host_shapes(self):
+        for name in ("Glob", "Grep"):
+            for value in (None, ""):
+                call = self.answer(
+                    dict(
+                        self.call,
+                        name=name,
+                        input={"path": value, "pattern": None, "glob": "/references/**"},
+                    )
+                )
+                self.stream(self.init, call, dict(self.response, tool_use_result=dict(filenames=[])))
+        for event, reason in [
+            (dict(self.init, parent_tool_use_id="x"), "session or trailing data"),
+            (dict(self.answer(self.call), error="error"), "assistant error"),
+            (dict(type="assistant", message=dict(model="changed", content=[])), "model drift"),
+            (dict(type="system", subtype="status", permissionMode="other"), "unexpected event"),
+        ]:
+            with self.assertRaisesRegex(transport.Incomplete, reason):
+                self.stream(self.init, event)
+        for subtype in ("api_retry", "thinking_tokens", "status"):
+            self.stream(self.init, dict(type="rate_limit_event"), dict(type="system", subtype=subtype))
+        (self.root / "other").touch()
+        with self.assertRaisesRegex(transport.Incomplete, "returned path"):
+            self.stream(
+                self.init,
+                self.answer(self.call),
+                dict(self.response, tool_use_result={"file": dict(filePath="other")}),
+            )
+        os.link(self.path, self.root / "hard")
+        with self.assertRaisesRegex(transport.Incomplete, "packet type"):
+            runner.packet_files(self.root)
+
+    def test_ancestor_names(self):
+        for name in (".git", "CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", ".claude"):
+            folder = self.root / ("parent" + name)
+            folder.mkdir()
+            (folder / name).touch()
+            with self.assertRaisesRegex(transport.Incomplete, "parent instructions"):
+                runner.check_root(folder / "child")
+
+    def test_git_overrides(self):
+        self.assertEqual(packet.LIMIT, 233300)
+        for name in "GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_COMMON_DIR GIT_NAMESPACE GIT_CONFIG GIT_EXTERNAL_DIFF GIT_CEILING_DIRECTORIES GIT_DISCOVERY_ACROSS_FILESYSTEM GIT_REPLACE_REF_BASE GIT_NO_REPLACE_OBJECTS GIT_SHALLOW_FILE GIT_GRAFT_FILE GIT_CONFIG_COUNT".split():
+            with (
+                patch.dict(os.environ, {name: "x"}, clear=True),
+                self.assertRaisesRegex(transport.Incomplete, "Git overrides"),
+            ):
+                packet.collect(self.root, "", "", b"", [], "", [])
+
+    def test_terminal_controls(self):
+        for fields in [
+            dict(permission_denials=["x"]),
+            dict(safety_stops=["x"]),
+            dict(result="GATE-RESULT"),
+        ]:
+            end = dict(self.end, **fields)
+            with (
+                self.subTest(fields=fields),
+                self.assertRaisesRegex(
+                    transport.Incomplete,
+                    "incomplete result" if "result" in fields else "permission or safety stop",
+                ),
+            ):
+                self.stream(
+                    self.init,
+                    self.answer(self.call),
+                    self.response,
+                    self.answer(dict(type="text", text=end["result"])),
+                    end,
+                )
+
+    def test_process_controls(self):
+        exe = self.root / "fixture"
+        exe.write_text("#!/bin/sh\ncat >/dev/null\ncat events\nexit $(cat status)\n")
+        exe.chmod(0o700)
+        rows = [self.init, self.answer(dict(type="text", text=self.end["result"])), self.end]
+        raw = "".join(
+            json.dumps(dict(row, session_id=self.session, pad="x" * 70000)) + "\n" for row in rows
+        )
+
+        def run(events, status=0):
+            (self.root / "events").write_text(events)
+            (self.root / "status").write_text(str(status))
+            with patch.object(uuid, "uuid4", return_value=self.session):
+                return asyncio.run(
+                    transport.launch(
+                        exe, self.root, "test", "test", {}, dict(family="opus", effort=["xhigh"])
+                    )
+                )
+
+        self.assertTrue(run(raw).result)
+        for data, status, reason in [
+            (raw, 9, "missing completion"),
+            (raw[:-1], 0, "partial event"),
+            (raw.replace('{"type":', '{"type":"ignored","type":', 1), 0, "duplicate field"),
+        ]:
+            with self.subTest(reason=reason), self.assertRaisesRegex(transport.Incomplete, reason):
+                run(data, status)
+
+    def test_partial_event_and_child_exit(self):
+        exe = self.root / "fake"
+        for body in ("printf partial", "exit 9", "printf '%1048580s' x"):
+            exe.write_text("#!/bin/sh\ncat >/dev/null\n" + body + "\n")
+            exe.chmod(0o700)
+            with self.assertRaises((ValueError, transport.Incomplete)):
+                asyncio.run(
+                    transport.launch(
+                        exe, self.root, "private", "test", {}, {"family": "opus", "effort": ["xhigh"]}
+                    )
+                )
+
+    def test_cancel_kills_sleeping_child(self):
+        exe = self.root / "fake"
+        exe.write_text("#!/bin/sh\ncat >/dev/null\necho $$ > started\nexec sleep 60\n")
+        exe.chmod(0o700)
+
+        async def exercise():
+            task = asyncio.create_task(
+                transport.launch(
+                    exe, self.root, "private", "test", {}, {"family": "opus", "effort": ["xhigh"]}
+                )
+            )
+            marker = self.root / "started"
+            try:
+                for _ in range(300):
+                    if marker.exists() and marker.read_text().strip():
+                        break
+                    await asyncio.sleep(0.01)
+                pid = int(marker.read_text())
+            finally:
+                task.cancel()
+                with self.assertRaises(asyncio.CancelledError):
+                    await task
+            with self.assertRaises(ProcessLookupError):
+                os.kill(pid, 0)
+
+        with patch.object(os, "killpg", wraps=os.killpg) as kill:
+            asyncio.run(exercise())
+            kill.assert_called_once_with(int((self.root / "started").read_text()), signal.SIGKILL)
+
+    def test_transport_refuses_counted_line(self):
+        from types import SimpleNamespace
+
+        stream = SimpleNamespace(session=self.session, model=MODEL)
+        role = {"family": "opus", "effort": ["xhigh"]}
+        for raw, ok in [(b"PASS model=opus", False), (b"NOT-COUNTABLE PASS model=opus", True)]:
+            with patch.object(
+                subprocess, "run", return_value=subprocess.CompletedProcess([], 0, raw, b"")
+            ) as read:
+                if ok:
+                    self.assertEqual(transport.readback("reader", stream, role), raw.decode())
+                    self.assertEqual(
+                        read.call_args.args[0],
+                        [
+                            sys.executable,
+                            "-I",
+                            "-B",
+                            "reader",
+                            "restricted",
+                            "--projects-dir",
+                            str(Path.home() / ".claude/projects"),
+                            "--agent-id",
+                            self.session,
+                            "--init-model",
+                            MODEL,
+                            "--expect-model",
+                            "opus",
+                            "--expect-effort",
+                            "xhigh",
+                            "--floor",
+                            "review-scan",
+                        ],
+                    )
+                else:
+                    with self.assertRaises(transport.Incomplete):
+                        transport.readback("reader", stream, role)
+
+    def test_timeout(self):
+        async def wait(*args, **kwargs):
+            await asyncio.sleep(5)
+
+        with patch.object(asyncio, "create_subprocess_exec", wait):
+            with self.assertRaises(asyncio.TimeoutError):
+                asyncio.run(
+                    asyncio.wait_for(
+                        transport.launch(
+                            "fake", self.root, "", "", {}, {"family": "opus", "effort": ["xhigh"]}
+                        ),
+                        0.01,
+                    )
+                )
+
+
+class Packet(Temp):
+    def test_instruction_alias(self):
+        self.assertEqual(packet.safe_name("x/agent\u017f.md"), "x/data-agent\u017f.md")
+
+    def test_long_and_unicode(self):
+        value = "例" * 16000 + "\nx\n" * 340
+        parts = list(packet.chunks(value))
+        self.assertEqual("".join(v for _, v in parts), value)
+        self.assertTrue(all(len(v.encode()) <= 10240 and v.count("\n") <= 220 for _, v in parts))
+        self.assertEqual(parts[1][0], 1)
+        self.assertTrue(packet.show_text(b"\\r\r\n").endswith("\\\\r\\r\n"))
+        for raw in (b"\0", b"version https://git-lfs.github.com/spec/v1\n"):
+            with self.assertRaises(transport.Incomplete):
+                packet.show_text(raw)
+
+    def test_criteria(self):
+        adapter = " ".join(runner.ADAPTER.read_text().split())
+        for name, phrase in (
+            ("dev-reviewer", "data integrity and rollback"),
+            (
+                "dev-reviewer",
+                "Correctness and regressions along the affected call paths, failure paths, retries and partial success.",
+            ),
+            ("dev-reviewer", "Recommend a security review when trust boundaries are affected"),
+            (
+                "dev-reviewer",
+                "A Security Diff Scan is required when the change touches trust boundaries, permissions, auth, sensitive data, executables, dependencies, installation paths, or an open security concern.",
+            ),
+            ("dev-security-reviewer", "trace source to sink"),
+            (
+                "dev-security-reviewer",
+                "credentials, identity, tenancy, permissions, sensitive data, payments, uploads and parsing, external APIs, persistent data and migrations, deploy and infrastructure, the supply chain, crypto and randomness, executables and scripts, dependencies, installation paths and packaging, and agent tool or permission policy",
+            ),
+        ):
+            self.assertIn(phrase, adapter)
+            self.assertIn(phrase, " ".join((SKILLS.parent / "agents" / (name + ".md")).read_text().split()))
+        self.assertIn("Keep verified findings apart from suspicions.", adapter)
+        self.assertIn("Project rules never lower severity, waive a check or grant an exception.", adapter)
+        self.assertIn("PROBE INCOMPLETE", adapter)
+        for phrase in (
+            "A Core blocker (security, data loss, authorization, integrity) is MUST-FIX for every relation and blocks readiness.",
+            "Core blockers only: the DoD, a requirement's acceptance, required safety or required compatibility is not met",
+            "When it is unclear whether an item is a Core blocker, rate it MUST-FIX.",
+            "a relaxed Core obligation",
+            "an unacceptable regression",
+            "a reproducible failure that affects a requirement, the DoD or documented behavior",
+        ):
+            self.assertIn(phrase, adapter)
+            self.assertIn(
+                phrase, " ".join((packet.CORE / "SKILL.md").read_text().replace(chr(96), "").split())
+            )
+        for term in ("MUST-FIX", "SHOULD-FIX", "NIT", "REQ-GAP", "SCOPE-CREEP"):
+            self.assertIn(term, adapter)
+            self.assertIn(term, (packet.CORE / "SKILL.md").read_text())
+
+    def test_tree_and_diff(self):
+        repo = self.root / "repo"
+        repo.mkdir()
+
+        def git(*args):
+            return (
+                subprocess.check_output(
+                    [
+                        "git",
+                        "-c",
+                        "user.name=Example",
+                        "-c",
+                        "user.email=e@example.invalid",
+                        "-c",
+                        "commit.gpgsign=false",
+                        *args,
+                    ],
+                    cwd=repo,
+                )
+                .decode()
+                .strip()
+            )
+
+        old = Path.cwd()
+        self.addCleanup(os.chdir, old)
+        os.chdir(repo)
+        with patch.dict(os.environ, {"HOME": str(self.root), "PATH": os.environ["PATH"]}, clear=True):
+            git("init", "-q")
+            (repo / "CLAUDE.md").write_text("base")
+            git("add", ".")
+            git("commit", "-qm", "base")
+            base = git("rev-parse", "HEAD")
+            (repo / ".gitattributes").write_text("item -diff\n")
+            (repo / "item").write_bytes(b"current\r\n")
+            git("add", ".")
+            git("commit", "-qm", "head")
+            git("commit", "-qm", "empty", "--allow-empty")
+            head = git("rev-parse", "HEAD")
+
+            def collect(folder):
+                with patch.object(packet, "rules", return_value=[("rule", "base")]):
+                    return packet.collect(folder, base, head, b"DoD", [], "", ["current"])
+
+            output = self.root / "output"
+            output.mkdir()
+            required, manifest = collect(output)
+            self.assertIn("+current", "".join(required.values()))
+            self.assertEqual((output / "base/data-CLAUDE.md").read_text(), "base")
+            self.assertEqual(json.loads(manifest)["head"], head)
+            steps = json.loads(manifest)["steps"]
+            lines = "".join(required.values()).split("\n")
+            self.assertTrue(any("CR escaped" in row[0] for row in steps))
+            for label, line, _, _ in steps:
+                self.assertEqual(lines[line - 2], f"=== {label} ===")
+            with (
+                patch.object(packet, "LIMIT", sum(len(x.encode()) for x in required.values())),
+                self.assertRaisesRegex(transport.Incomplete, "mandatory input"),
+            ):
+                collect(self.root / "limited")
+            with (
+                patch.dict(os.environ, {"GIT_CONFIG_COUNT": "0"}),
+                self.assertRaisesRegex(transport.Incomplete, "Git overrides"),
+            ):
+                collect(self.root / "env")
+            real = packet.git
+            for key, output, expected in [
+                ("merge-base", b"a\nb\n", "merge base count"),
+                ("ls-tree", b"160000 commit x\tfoo\0", "unsupported entry"),
+                ("ls-tree", b"120000 blob x\tfoo\0", "unsupported entry"),
+                ("cat-file", b"binary\0", "binary or LFS"),
+            ]:
+
+                def modified(*args, **kwargs):
+                    return output if args[0] == key else real(*args, **kwargs)
+
+                with (
+                    self.subTest(key=key),
+                    patch.object(packet, "git", side_effect=modified),
+                    self.assertRaisesRegex(transport.Incomplete, expected),
+                ):
+                    collect(self.root / "negative")
+            (repo / "data-CLAUDE.md").write_text("other")
+            git("add", ".")
+            git("commit", "-qm", "collision")
+            head = git("rev-parse", "HEAD")
+            with self.assertRaises(transport.Incomplete):
+                collect(self.root / "collision")
+
+    def test_frames_cover_every_page(self):
+        digest = "a" * 64
+
+        def page(n, offset):
+            meta = dict(
+                kind="check",
+                mode="merge",
+                target="base",
+                digest=digest,
+                pages=2,
+                page=n,
+                offset=offset,
+                base="base",
+                head="head",
+            )
+            raw = (f"PREFLIGHT PASS\nMETA {json.dumps(meta)}\nDATA {{}}\nEND {n}/2 {digest}\n").encode()
+            return subprocess.CompletedProcess([], 0, raw, b"")
+
+        with (
+            patch.object(packet, "clean_env", return_value={}),
+            patch.object(packet.subprocess, "run") as run,
+        ):
+            run.side_effect = [page(1, 0), page(2, 8)]
+            self.assertEqual(
+                packet.pages("check", ["--target", "base"], "base", "head"), (digest, b"DATA {}\n" * 2, 2)
+            )
+            for n, offset in [(1, 8), (2, 9)]:
+                run.side_effect = [page(1, 0), page(n, offset)]
+                with self.assertRaises(transport.Incomplete):
+                    packet.pages("check", ["--target", "base"], "base", "head")
+
+    def test_synthetic_external_rule_collection(self):
+        if os.getuid() == 0:
+            self.skipTest("host-path protection requires a non-root user")
+        root = self.root / "outside/skills/dev-core/scripts/project_rules.py"
+        root.parent.mkdir(parents=True)
+        shutil.copyfile(packet.RULES, root)
+        repo = self.root / "work"
+        repo.mkdir()
+        self.addCleanup(os.chdir, Path.cwd())
+        os.chdir(repo)
+        with (
+            patch.dict(os.environ, {"HOME": str(self.root), "PATH": "/usr/bin:/bin"}, clear=True),
+            patch.object(packet, "RULES", root),
+        ):
+
+            def git(*args):
+                return (
+                    subprocess.check_output(
+                        [
+                            "/usr/bin/git",
+                            "-c",
+                            "user.name=Fixture",
+                            "-c",
+                            "user.email=fixture@example.invalid",
+                            *args,
+                        ]
+                    )
+                    .decode()
+                    .strip()
+                )
+
+            git("init", "-q")
+            (repo / "AGENTS.md").write_text("See decisions.md\n")
+            (repo / "decisions.md").write_text("Limit is inclusive.\n")
+            git("add", ".")
+            git("commit", "-qm", "policy")
+            base = git("rev-parse", "HEAD")
+            (repo / "example").write_text("change\n")
+            git("add", ".")
+            git("commit", "-qm", "second")
+            head = git("rev-parse", "HEAD")
+            cite = packet.sha(b"decisions.md")
+            args = ["--target", base, "--namespace", "commit", "--mode", "merge", "--cite", cite]
+            digest, _, _ = packet.pages("gather", args, base, head)
+            with self.assertRaises(transport.Incomplete):
+                list(packet.rules(base, base, head, [], digest))
+            output = self.root / "packet"
+            output.mkdir()
+            parts, _ = packet.collect(output, base, head, b"Test", [cite], digest, [])
+            self.assertIn("TEXT Limit is inclusive.", "".join(parts.values()))
+
+
+class Probe(Temp):
+    """Drive the real runner with an offline stand-in. No live invocation."""
+
+    def setUp(self):
+        super().setUp()
+        from types import SimpleNamespace
+        from contextlib import ExitStack
+
+        self.stack = ExitStack()
+        self.addCleanup(self.stack.close)
+        self.brief = self.root / "brief"
+        self.brief.write_text("scope")
+        self.args = SimpleNamespace(
+            head="a" * 40,
+            base="b" * 40,
+            brief=self.brief,
+            role="review-deep",
+            cite=[],
+            search=[],
+            digest="d",
+        )
+        self.stack.enter_context(patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": self.session}))
+        self.stack.enter_context(
+            patch.object(
+                runner,
+                "sys",
+                SimpleNamespace(flags=SimpleNamespace(isolated=True), dont_write_bytecode=True),
+            )
+        )
+        self.stack.enter_context(patch.object(runner, "HERE", self.root))
+        self.stack.enter_context(patch.object(runner, "trusted", return_value=self.root / "cli"))
+        self.stack.enter_context(patch.object(runner, "shutil", SimpleNamespace(which=lambda _: "/fake")))
+        self.state = (self.args.head, packet.sha(b""), "diff", "index")
+        self.snapshot = self.stack.enter_context(patch.object(runner, "snapshot", return_value=self.state))
+        for name in ("restricted_transport.py", "restricted_packet.py", "static_review.py"):
+            (self.root / name).write_text("fixture")
+
+        self.stack.enter_context(patch.object(runner, "readback", return_value="NOT-COUNTABLE PASS"))
+        self.stack.enter_context(patch.object(runner, "collect", return_value=({}, "{}")))
+        self.stream = SimpleNamespace(
+            session=str(uuid.uuid4()), result="PROBE COMPLETE", version="9.9.9", limitations=[]
+        )
+        self.stack.enter_context(patch.object(runner, "launch", return_value=self.stream))
+
+    def test_probe_only(self):
+        result = runner.probe(self.args)
+        self.assertEqual(result["qualification"], "NOT COUNTABLE")
+        self.assertEqual(result["maintenance"], "unmeasured version")
+        files = [
+            self.root / name
+            for name in ("restricted_transport.py", "restricted_packet.py", "static_review.py")
+        ]
+        files.extend([runner.ADAPTER, runner.CONFIG, runner.READER, runner.RULES])
+        expected = hashlib.sha256()
+        for path in sorted(files):
+            expected.update(hashlib.sha256(path.read_bytes()).digest())
+        self.assertEqual(result["pack"], expected.hexdigest())
+        for text, outcome in [
+            ("NOT_RUN by reviewer\nPROBE COMPLETE", "complete"),
+            ("PROBE INCOMPLETE", "incomplete"),
+            ("PROBE COMPLETE\nmore", "incomplete"),
+        ]:
+            self.stream.result = text
+            result = runner.probe(self.args)
+            self.assertEqual(result["transport"], outcome)
+            self.assertEqual(result["exercise"], text)
+
+    def test_identity_and_drift(self):
+        for stage in range(3):
+            self.snapshot.side_effect = [self.state] * stage + [(self.args.head, "dirty", "diff", "index")]
+            with self.assertRaises(transport.Incomplete):
+                runner.probe(self.args)
+        self.snapshot.side_effect = None
+        self.stream.session = self.session
+        with self.assertRaises(transport.Incomplete):
+            runner.probe(self.args)
+
+    def test_probe_drift_and_cleanup(self):
+        for target in ("brief", "pack", "packet"):
+
+            def change(folder, *args):
+                nonlocal root
+                root = folder
+                return {}, "{}"
+
+            async def exercise(*args):
+                path = {
+                    "brief": self.brief,
+                    "pack": self.root / "restricted_packet.py",
+                    "packet": root / "extra",
+                }[target]
+                path.write_text("changed")
+                return self.stream
+
+            root = None
+            with (
+                self.subTest(target=target),
+                patch.object(runner, "collect", side_effect=change),
+                patch.object(runner, "launch", side_effect=exercise),
+                self.assertRaisesRegex(transport.Incomplete, "^drift$"),
+            ):
+                runner.probe(self.args)
+            self.assertFalse(root.exists())
+
+    def test_required_startup(self):
+        with (
+            patch.object(runner, "check_root", side_effect=transport.Incomplete("parent instructions")),
+            self.assertRaisesRegex(transport.Incomplete, "parent instructions"),
+        ):
+            runner.probe(self.args)
+        with patch.object(asyncio, "wait_for", wraps=asyncio.wait_for) as wait:
+            runner.probe(self.args)
+            self.assertEqual(wait.call_args.args[1], 1800)
+        with patch.object(runner, "HERE", self.root / "nested"):
+            (self.root / ".git").mkdir()
+            with self.assertRaisesRegex(transport.Incomplete, "external copy only"):
+                runner.probe(self.args)
+
+    def test_signal_installation(self):
+        import runpy
+
+        with (
+            patch.object(signal, "signal") as install,
+            patch.object(sys, "argv", ["runner"]),
+            patch("builtins.print"),
+            patch.dict(sys.modules, {"restricted_packet": packet, "restricted_transport": transport}),
+            self.assertRaises(SystemExit),
+        ):
+            runpy.run_path(str(SCRIPTS / "static_review.py"), run_name="__main__")
+        install.assert_called_once_with(signal.SIGTERM, signal.default_int_handler)

@@ -1,0 +1,174 @@
+"""Run an authorized isolated exercise on synthetic data only. NOT COUNTABLE.
+
+Before a trial, get the user's direct confirmation of the purpose, number
+of runs and metadata read-back. Synthetic content goes to the local CLI
+account, which may differ from the parent account. No automatic login.
+Use python3 -I -B /path/to/external/skills/dev-gate/scripts/static_review.py
+from the synthetic clone root. Run in the background for a long test and
+wait for the final private JSON. Keep its identity fields out of public text. Never invoke from production review or CI.
+The pack digest is SHA-256 of the raw SHA-256 digests of the seven
+program inputs sorted by resolved path, excluding the separate brief.
+"""
+
+import argparse
+import asyncio
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import signal
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+if sys.flags.isolated:
+    sys.path.insert(0, str(HERE))
+
+from restricted_transport import Incomplete, launch, readback, require
+from restricted_packet import collect, snapshot, CORE, RULES
+
+ADAPTER = HERE.parent / "references/restricted-review.md"
+READER = CORE / "scripts/model_effort_readback.py"
+CONFIG = CORE / "model-config.json"
+
+
+def trusted(path):
+    path = path.resolve(strict=True)
+    require(path.is_file() and os.access(path, os.X_OK), "CLI")
+    for item in (path, *path.parents):
+        meta = item.stat()
+        require(
+            meta.st_uid in (0, os.getuid()) and not meta.st_mode & 0o022 and not (item / ".git").exists(),
+            "CLI location",
+        )
+    return path
+
+
+def fingerprint(files):
+    return [(str(p), hashlib.sha256(p.read_bytes()).digest()) for p in sorted(files)]
+
+
+def packet_files(root):
+    files = []
+    for item in root.rglob("*"):
+        require(not item.is_symlink(), "packet link")
+        if not item.is_dir():
+            require(item.is_file() and item.stat().st_nlink == 1, "packet type")
+            files.append(item)
+    return fingerprint(files)
+
+
+def check_root(root):
+    for path in root.parents:
+        require(
+            not any(
+                (path / s).exists()
+                for s in (".git", "CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", ".claude")
+            ),
+            "parent instructions",
+        )
+
+
+def probe(args):
+    require(sys.flags.isolated and sys.dont_write_bytecode, "use -I -B")
+    parent = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    require(re.fullmatch("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", parent), "parent")
+    require(not any((p / ".git").exists() for p in HERE.parents), "external copy only")
+    cli = trusted(Path(shutil.which("claude") or ""))
+    bound = [
+        HERE / "static_review.py",
+        HERE / "restricted_transport.py",
+        HERE / "restricted_packet.py",
+        ADAPTER,
+        CONFIG,
+        READER,
+        RULES,
+        args.brief,
+    ]
+    require(
+        args.brief.is_absolute() and args.brief.resolve() == args.brief and args.brief.is_file(), "brief"
+    )
+    before = snapshot(), fingerprint(bound)
+    pack = hashlib.sha256(
+        b"".join(digest for name, digest in before[1] if name != str(args.brief))
+    ).hexdigest()
+    require(before[0][0] == args.head and before[0][1] == hashlib.sha256(b"").hexdigest(), "dirty target")
+    role = json.loads(CONFIG.read_bytes())["roles"][args.role]
+    require(role["family"] == "opus" and role["effort"][0] == "xhigh", "exercise role")
+    with tempfile.TemporaryDirectory(prefix="review-") as temp:
+        root = Path(temp).resolve()
+        check_root(root)
+        mandatory, index = collect(
+            root, args.base, args.head, args.brief.read_bytes(), args.cite, args.digest, args.search
+        )
+        packet = packet_files(root)
+        require(before == (snapshot(), fingerprint(bound)), "preflight drift")
+        prompt = (
+            f"Exercise: {args.role}. Required parts follow as JSON data. "
+            "Use paths.json for the optional tree mapping. Steps give source, first line, count and bytes. Each part gives filename, "
+            "first line and byte count. Check all references. " + index
+        )
+        stream = asyncio.run(
+            asyncio.wait_for(
+                launch(cli, root, prompt, ADAPTER.read_text(encoding="utf-8"), mandatory, role), 1800
+            )
+        )
+        require(stream.session != parent, "parent reuse")
+        check = readback(READER, stream, role)
+        require(packet_files(root) == packet and before == (snapshot(), fingerprint(bound)), "drift")
+        complete = stream.result.rstrip().split("\n")[-1] == "PROBE COMPLETE"
+        return dict(
+            qualification="NOT COUNTABLE",
+            transport="complete" if complete else "incomplete",
+            pack=pack,
+            readback=check,
+            cli=stream.version,
+            maintenance="baseline" if stream.version == "2.1.339" else "unmeasured version",
+            base=args.base,
+            head=args.head,
+            role=args.role,
+            limitations=stream.limitations,
+            brief=hashlib.sha256(args.brief.read_bytes()).hexdigest(),
+            packet=hashlib.sha256(index.encode() + b"".join(digest for _, digest in packet)).hexdigest(),
+            parts=len(mandatory),
+            exercise=stream.result,
+        )
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise Incomplete("arguments")
+
+
+def main():
+    parser = Parser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--synthetic", action="store_true", required=True)
+    for option in ("base", "head", "digest"):
+        parser.add_argument("--" + option, required=True)
+    parser.add_argument("--role", choices=("review-deep", "review-security"), required=True)
+    parser.add_argument("--brief", type=Path, required=True)
+    parser.add_argument("--cite", action="append", default=[])
+    parser.add_argument("--search", action="append", default=[])
+    os.umask(0o077)
+    try:
+        result = probe(parser.parse_args())
+    except (KeyboardInterrupt, Exception) as exc:
+        reason = (
+            str(exc)
+            if isinstance(exc, Incomplete)
+            else "interrupted"
+            if isinstance(exc, KeyboardInterrupt)
+            else type(exc).__name__
+        )
+        print(json.dumps(dict(qualification="NOT COUNTABLE", transport="incomplete", reason=reason)))
+        return 1
+    print(json.dumps(result, ensure_ascii=True))
+    return 0 if result["transport"] == "complete" else 1
+
+
+if __name__ == "__main__":
+    # Let asyncio cancel the task and run its child/process-group cleanup.
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
+    sys.exit(main())

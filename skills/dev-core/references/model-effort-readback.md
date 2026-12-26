@@ -1,5 +1,12 @@
 # Model and effort read-back script (Issue #89)
 
+Issue #177 (REQ-042) adds a separate synthetic exercise. The two production
+modes below do not change. The exercise uses the same configuration and
+repository checks as the subagent mode. It matches the top-level UUID,
+sidechain flag (false), init model and both effort fields for every
+assistant record, including synthetic records. Its output starts with
+`NOT-COUNTABLE` even on failure. Never use it for a review or scan gate.
+
 From Issue #128 on (DL-052), R-DEL-2 reads back every subagent dispatch with
 the `--floor` value of its mode (`readback-gate.md`); Issue #104 had narrowed
 it to the reviews and the scan before a merge. The text below says what the
@@ -51,7 +58,7 @@ Threat model section before it reads the configuration file:
 python3 -I ${CLAUDE_SKILL_DIR}/../dev-core/scripts/model_effort_readback.py subagent --floor FLOOR --projects-dir DIR --agent-id ID --expect-model opus --expect-effort high
 ```
 
-- `subagent` is the only mode. A session mode is slice D of Issue #79.
+- `subagent` was the only mode before the additions described above. A session mode is slice D of Issue #79.
 - `DIR` is an absolute path, equal to its normalized form, without a
   trailing `/` (`/` itself is refused).
 - `ID` is exactly 17 lowercase hexadecimal digits.

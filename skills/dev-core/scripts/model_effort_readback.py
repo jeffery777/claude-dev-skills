@@ -3,6 +3,12 @@
 REQ-009; stdlib only, one file, no other module of this repository).
 
 Usage (as `python3 -I`):
+  restricted: isolated transport tests only. Use subagent arguments with a fresh top-level UUID as
+  --agent-id and the observed --init-model. No restricted result counts at the gate (REQ-042).
+  The subagent-only descriptions below exclude this exercise. The exercise uses the same repository
+  and configuration checks. It reads DIR/<slug>/<UUID>.jsonl with isSidechain false and requires all
+  assistant rows (including synthetic ones) to match the init model and both effort fields.
+  Each restricted line starts with NOT-COUNTABLE, including on error.
   model_effort_readback.py subagent --projects-dir DIR --agent-id ID --expect-model FAMILY --expect-effort LEVEL
       --floor FLOOR
   git --no-replace-objects cat-file blob BASE:skills/dev-core/scripts/model_effort_readback.py
@@ -171,6 +177,7 @@ class Parser(argparse.ArgumentParser):
 
 
 SUBAGENT_OPTIONS = ("--projects-dir", "--agent-id", "--expect-model", "--expect-effort", "--config-base", "--floor")
+RESTRICTED_OPTIONS = SUBAGENT_OPTIONS + ("--init-model",)
 CHECK_OPTIONS = ("--projects-dir", "--agent-id", "--candidate-config")
 
 
@@ -178,20 +185,26 @@ def parse_args(argv):
     """(mode, {option name: its one value or None}) from the arguments; the checks that need no file."""
     top = Parser(prog="model_effort_readback.py", allow_abbrev=False, add_help=False)
     modes = top.add_subparsers(dest="mode")
-    for mode, options in (("subagent", SUBAGENT_OPTIONS), ("check", CHECK_OPTIONS)):
+    for mode, options in (("subagent", SUBAGENT_OPTIONS), ("check", CHECK_OPTIONS),
+                          ("restricted", RESTRICTED_OPTIONS)):
         sub = modes.add_parser(mode, allow_abbrev=False, add_help=False)
         for option in options:
             sub.add_argument(option, action="append")  # a list, so that a repeated option is seen
     args = top.parse_args(argv)
-    if args.mode not in ("subagent", "check"):
+    if args.mode not in ("subagent", "check", "restricted"):
         raise Stop("BAD_ARGS")
-    if args.mode == "subagent":
+    if args.mode == "check":
+        options = CHECK_OPTIONS
+        lists = (args.projects_dir, args.agent_id, args.candidate_config)
+    else:
+        options = SUBAGENT_OPTIONS
         lists = (args.projects_dir, args.agent_id, args.expect_model, args.expect_effort, args.config_base,
                  args.floor)
-    else:
-        lists = (args.projects_dir, args.agent_id, args.candidate_config)
+        if args.mode == "restricted":
+            options = RESTRICTED_OPTIONS
+            lists += (args.init_model,)
     values = {}
-    for option, given in zip(SUBAGENT_OPTIONS if args.mode == "subagent" else CHECK_OPTIONS, lists):
+    for option, given in zip(options, lists):
         if given is not None and len(given) != 1:
             raise Stop("BAD_ARGS")
         values[option] = None if given is None else given[0]
@@ -201,7 +214,11 @@ def parse_args(argv):
     if ("\x00" in projects_dir or not os.path.isabs(projects_dir) or os.path.normpath(projects_dir) != projects_dir
             or projects_dir.endswith("/")):
         raise Stop("BAD_ARGS")
-    if not re.fullmatch(AGENT_ID_RE, agent_id):
+    if args.mode == "restricted":
+        if (not re.fullmatch(SESSION_RE, agent_id) or
+                not re.fullmatch(MODEL_ID_RE, values["--init-model"] or "")):
+            raise Stop("BAD_ARGS")
+    elif not re.fullmatch(AGENT_ID_RE, agent_id):
         raise Stop("BAD_ARGS")
     if args.mode == "check":
         if values["--candidate-config"] is None or "\x00" in values["--candidate-config"]:
@@ -572,7 +589,7 @@ def has_target(subagents_fd: int, target: str) -> bool:
     return True
 
 
-def locate(projects_dir: str, agent_id: str):
+def locate(projects_dir: str, agent_id: str, restricted=False):
     """(fd of the one transcript file, its session directory name); the caller closes the fd."""
     try:
         st = os.lstat(projects_dir)
@@ -582,13 +599,20 @@ def locate(projects_dir: str, agent_id: str):
         raise Stop("SYMLINK")
     if not stat.S_ISDIR(st.st_mode):
         raise Stop("NOT_FOUND")
-    target = "agent-" + agent_id + ".jsonl"
+    target = (agent_id if restricted else "agent-" + agent_id) + ".jsonl"
     count, match_fd, session = 0, None, None
     root_fd = open_at(projects_dir, DIR_FLAGS)
     try:
         for slug in subdirs(root_fd, SLUG_RE):
             slug_fd = open_at(slug, DIR_FLAGS, root_fd)
             try:
+                if restricted:
+                    # Only open the one top-level run. Never search sidechains for a fallback.
+                    if has_target(slug_fd, target):
+                        count += 1
+                        if match_fd is None:
+                            match_fd, session = open_at(".", DIR_FLAGS, slug_fd), agent_id
+                    continue
                 for name in subdirs(slug_fd, SESSION_RE):
                     session_fd = open_at(name, DIR_FLAGS, slug_fd)
                     try:
@@ -670,7 +694,7 @@ def parse_record(line: bytes) -> dict:
     return record
 
 
-def read_back(lines: list, agent_id: str, session: str) -> list:
+def read_back(lines: list, agent_id: str, session: str, init_model=None) -> list:
     """The (model value, effort) of each assistant record that is not `<synthetic>`; the checks of each record that
     stop at once (MISSING_FIELD, BINDING_MISMATCH, INCONSISTENT, EFFORT_NOT_ALLOWED) come before any classification."""
     records = []
@@ -683,9 +707,13 @@ def read_back(lines: list, agent_id: str, session: str) -> list:
         if not isinstance(message, dict) or not isinstance(message.get("model"), str):
             raise Stop("MISSING_FIELD")
         model = message["model"]
-        if model == "<synthetic>":
+        if init_model is not None:
+            if (record.get("isSidechain") is not False or record.get("sessionId") != session
+                    or model != init_model or "perTurnEffort" not in record):
+                raise Stop("BINDING_MISMATCH")
+        elif model == "<synthetic>":
             continue
-        if (record.get("isSidechain") is not True or record.get("agentId") != agent_id
+        elif (record.get("isSidechain") is not True or record.get("agentId") != agent_id
                 or record.get("sessionId") != session):
             raise Stop("BINDING_MISMATCH")
         effort = record.get("effort")
@@ -756,17 +784,17 @@ def run(argv):
     tiers = {name: family["tier"] for name, family in config["families"].items()}
     listed = {model_id: name for name, family in config["families"].items() for model_id in family["ids"]}
     expected_tier = None
-    if mode == "subagent":
+    if mode != "check":
         family = values["--expect-model"]
         if family not in tiers or tiers[family] is None:
             raise Stop("BAD_ARGS")
         expected_tier = tiers[family]
-    fd, session = locate(values["--projects-dir"], values["--agent-id"])
+    fd, session = locate(values["--projects-dir"], values["--agent-id"], mode == "restricted")
     try:
         lines = read_lines(fd)
     finally:
         os.close(fd)
-    records = read_back(lines, values["--agent-id"], session)
+    records = read_back(lines, values["--agent-id"], session, values.get("--init-model"))
     results = []  # (class, family or None, rank)
     for model, _ in records:
         kind, family = classify(model, tiers, listed, expected_tier)
@@ -809,6 +837,9 @@ def main(argv=None) -> int:
     except BaseException:  # every other error, so that stderr stays empty
         line, code = "STOP INTERNAL", 2
     try:
+        arguments = sys.argv[1:] if argv is None else argv
+        if next((arg for arg in arguments if arg != "--"), None) == "restricted":
+            line = "NOT-COUNTABLE " + line
         sys.stdout.write(line + "\n")
         sys.stdout.flush()
     except BaseException:  # a closed or broken stdout: no line, no traceback

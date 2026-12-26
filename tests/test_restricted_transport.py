@@ -181,6 +181,48 @@ class Events(Temp):
             with self.assertRaises(transport.Incomplete):
                 self.stream(*events[:-1], event)
 
+    def test_earlier_finding_survives(self):
+        finding = dict(type="text", text="F1 MUST-FIX: invalid order charged")
+        finish = dict(type="text", text=self.end["result"])
+        read = [self.answer(self.call), self.response]
+        mixed = self.answer(finding)
+        mixed["message"]["content"].append(self.call)
+        together = self.answer(finding)
+        together["message"]["content"].append(finish)
+        for case, events in (
+            ("same message as tool", [mixed, self.response, self.answer(finish)]),
+            ("tool between", [self.answer(finding), *read, self.answer(finish)]),
+            ("adjacent messages", [*read, self.answer(finding), self.answer(finish)]),
+            ("adjacent blocks", [*read, together]),
+        ):
+            with self.subTest(case=case):
+                stream = self.stream(self.init, *events, self.end)
+                self.assertEqual(stream.result, finding["text"] + "\n" + finish["text"])
+                self.assertIn("Earlier reviewer text retained", stream.limitations)
+
+    def test_gate_reference_in_prose(self):
+        prose = "merge_gate.py parses the GATE-RESULT line."
+        stream = self.stream(
+            self.init,
+            self.answer(dict(type="text", text=prose)),
+            self.answer(self.call),
+            self.response,
+            self.answer(dict(type="text", text=self.end["result"])),
+            self.end,
+        )
+        self.assertEqual(stream.result, prose + "\n" + self.end["result"])
+
+    def test_earlier_gate_marker_is_not_a_report(self):
+        with self.assertRaisesRegex(transport.Incomplete, "incomplete result"):
+            self.stream(
+                self.init,
+                self.answer(dict(type="text", text="note\n  GATE-RESULT: invalid")),
+                self.answer(self.call),
+                self.response,
+                self.answer(dict(type="text", text=self.end["result"])),
+                self.end,
+            )
+
     def test_qualification(self):
         for change in (
             dict(tools=["Read", "Bash"]),
@@ -235,6 +277,54 @@ class Events(Temp):
             self.assertEqual(recovered.limitations, ["Read result differs"])
         with self.assertRaisesRegex(transport.Incomplete, "tool identity"):
             self.stream(self.init, self.answer(self.call), self.answer(self.call))
+
+    def test_missing_content_cannot_satisfy_first_read(self):
+        empty = dict(
+            self.response, tool_use_result=dict(type="file_unchanged", file=dict(filePath=str(self.path)))
+        )
+        events = [self.init, self.answer(self.call), empty]
+        self.assertEqual(self.stream(*events).limitations, ["Read result differs"])
+        with self.assertRaisesRegex(transport.Incomplete, "unread parts"):
+            self.stream(*events, self.answer(dict(type="text", text=self.end["result"])), self.end)
+
+    def test_unchanged_reread_after_matching_content(self):
+        block = dict(type="tool_result", tool_use_id="again")
+        reply = dict(
+            self.response,
+            message=dict(content=[block]),
+            tool_use_result=dict(type="file_unchanged", file=dict(filePath=str(self.path))),
+        )
+        stream = self.stream(
+            self.init,
+            self.answer(self.call),
+            self.response,
+            self.answer(dict(self.call, id="again")),
+            reply,
+            self.answer(dict(type="text", text=self.end["result"])),
+            self.end,
+        )
+        self.assertEqual(stream.result, self.end["result"])
+        self.assertEqual(stream.limitations, [])
+
+    def test_notifications_cannot_change_permissions(self):
+        for event in (
+            dict(type="rate_limit_event"),
+            dict(type="system", subtype="api_retry"),
+            dict(type="system", subtype="thinking_tokens"),
+        ):
+            self.stream(self.init, event)
+            with self.assertRaisesRegex(transport.Incomplete, "permission drift"):
+                self.stream(self.init, dict(event, permissionMode="default"))
+
+    def test_host_failure_precedes_missing_data(self):
+        for start in ([], [self.answer(self.call), self.response]):
+            with self.assertRaisesRegex(transport.Incomplete, "host failure"):
+                self.stream(self.init, *start, dict(self.end, subtype="error", is_error=False))
+
+    def test_truncated_glob(self):
+        call = self.answer(dict(self.call, name="Glob", input={"pattern": "*"}))
+        result = dict(self.response, tool_use_result=dict(filenames=["part"], truncated=True))
+        self.assertEqual(self.stream(self.init, call, result).limitations, ["Glob result truncated"])
 
     def test_invocation_not_an_authorization(self):
         with patch.dict(os.environ, {}, clear=True):
@@ -609,7 +699,7 @@ class Events(Temp):
                         ],
                     )
                 else:
-                    with self.assertRaises(transport.Incomplete):
+                    with self.assertRaisesRegex(transport.Incomplete, "readback failed .*exit"):
                         transport.readback("reader", stream, role)
 
     def test_timeout(self):
@@ -631,6 +721,12 @@ class Events(Temp):
 class Packet(Temp):
     def test_instruction_alias(self):
         self.assertEqual(packet.safe_name("x/agent\u017f.md"), "x/data-agent\u017f.md")
+
+    def test_whitespace_boundaries(self):
+        for name in ("part ", "x/ part", "x /part"):
+            with self.assertRaisesRegex(transport.Incomplete, "path"):
+                packet.safe_name(name)
+        self.assertEqual(packet.safe_name("two words/file"), "two words/file")
 
     def test_long_and_unicode(self):
         value = "例" * 16000 + "\nx\n" * 340
@@ -724,7 +820,9 @@ class Packet(Temp):
 
             def collect(folder):
                 with patch.object(packet, "rules", return_value=[("rule", "base")]):
-                    return packet.collect(folder, base, head, b"DoD", [], "", ["current"])
+                    return packet.collect(
+                        folder, base, head, ("DoD" + "例" * 4000).encode(), [], "", ["current"]
+                    )
 
             output = self.root / "output"
             output.mkdir()
@@ -732,6 +830,12 @@ class Packet(Temp):
             self.assertIn("+current", "".join(required.values()))
             self.assertEqual((output / "base/data-CLAUDE.md").read_text(), "base")
             self.assertEqual(json.loads(manifest)["head"], head)
+            self.assertGreaterEqual(len(required), 2)
+            offset = 0
+            for name, _, size, start in json.loads(manifest)["parts"]:
+                self.assertEqual(start, offset)
+                self.assertEqual(size, len(required[output / name].encode()))
+                offset += size
             steps = json.loads(manifest)["steps"]
             lines = "".join(required.values()).split("\n")
             self.assertTrue(any("CR escaped" in row[0] for row in steps))
@@ -897,6 +1001,25 @@ class Probe(Temp):
             session=str(uuid.uuid4()), result="PROBE COMPLETE", version="9.9.9", limitations=[]
         )
         self.stack.enter_context(patch.object(runner, "launch", return_value=self.stream))
+
+    def test_printed_exercise_and_limitations(self):
+        for earlier in (False, True):
+            text = "F1 MUST-FIX: invalid order charged\nPROBE COMPLETE" if earlier else "PROBE COMPLETE"
+            expected = ["Earlier reviewer text retained"] if earlier else []
+            self.stream.result = text
+            self.stream.limitations = expected.copy()
+            with (
+                self.subTest(earlier=earlier),
+                patch.object(runner.Parser, "parse_args", return_value=self.args),
+                patch.object(runner.os, "umask"),
+                patch("builtins.print") as output,
+            ):
+                self.assertEqual(runner.main(), 0)
+                output.assert_called_once()
+                printed = json.loads(output.call_args.args[0])
+                self.assertEqual(printed["exercise"], text)
+                self.assertEqual(printed["limitations"], expected)
+                self.assertEqual(printed["qualification"], "NOT COUNTABLE")
 
     def test_probe_only(self):
         result = runner.probe(self.args)

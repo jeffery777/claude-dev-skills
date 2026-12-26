@@ -108,7 +108,8 @@ def probe(args):
         prompt = (
             f"Exercise: {args.role}. Required parts follow as JSON data. "
             "Use paths.json for the optional tree mapping. Steps give source, first line, count and bytes. Each part gives filename, "
-            "first line and byte count. Check all references. " + index
+            "first line, byte count and zero-based byte offset. Join parts without inserting newlines. Check all references. "
+            + index
         )
         stream = asyncio.run(
             asyncio.wait_for(

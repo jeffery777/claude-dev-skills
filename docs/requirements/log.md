@@ -255,3 +255,5 @@ Append-only. Never rewrite earlier lines; add a new line for each change.
 | 2026-12-26 | REQ-042 | Record the restricted CLI goal and non-counting first slice. | Issue #177 and owner design choices |
 | 2026-12-26 | REQ-009 | Distinguish the isolated metadata exercise from production modes. | Issue #177, CR177-1 and owner choices |
 | 2026-12-26 | REQ-042 | Clarify mandatory reads and optional lookup failures. | Issue #177, CR177-1 and owner choices |
+| 2026-12-26 | REQ-042 | Record the limits of the three design choices before integration review. | Issue #177, owner decisions of 2026-12-26 and MR178-01 |
+| 2026-12-26 | REQ-042 | Preserve findings across text blocks in a single exercise. | Issue #177, MR178-03 |

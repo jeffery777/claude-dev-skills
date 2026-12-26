@@ -15,7 +15,8 @@ next release on, the notes summarize the section and link to it (REQ-031).
 
 - Issue #177 (REQ-042, Core v0.5.0). Add an isolated restricted CLI
   exercise and a top-level metadata check. Results cannot count for
-  review. Setup version 5 and the production gate stay unchanged.
+  review. Preserve earlier findings in multi-part replies (MR178-03).
+  Setup version 5 and the production gate stay unchanged.
 
 - Issue #163 (REQ-041, Core v0.5.0). Setup version 5 replaces repeated decisions on
   unchanged limits with a Git comparison and independent security review.

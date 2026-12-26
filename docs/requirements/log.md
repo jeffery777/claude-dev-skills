@@ -252,3 +252,6 @@ Append-only. Never rewrite earlier lines; add a new line for each change.
 | 2026-12-24 | REQ-041 | Compare pinned setup and check indirect changes independently. | Issue #163, owner decision of 2026-12-19 |
 | 2026-12-24 | REQ-024 | Qualify the earlier setup decision under REQ-041. | Issue #163 |
 | 2026-12-24 | REQ-041 | Raise setup to version 5 for draft f8b96459 and its covered fixes. | Owner in the dispatching session, Issue #163, 「同意升到版本 5 (建議)」 |
+| 2026-12-26 | REQ-042 | Record the restricted CLI goal and non-counting first slice. | Issue #177 and owner design choices |
+| 2026-12-26 | REQ-009 | Distinguish the isolated metadata exercise from production modes. | Issue #177, CR177-1 and owner choices |
+| 2026-12-26 | REQ-042 | Clarify mandatory reads and optional lookup failures. | Issue #177, CR177-1 and owner choices |

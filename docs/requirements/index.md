@@ -45,3 +45,4 @@ One row per requirement. Agents read this first, then open only the files they n
 | REQ-039 | Check tracked Python and shell files locally and in CI (Issue #166) | active | [[REQ-039-pinned-lint]] |
 | REQ-040 | Verify PR review evidence before use (Issue #163) | active | [[REQ-040-review-evidence]] |
 | REQ-041 | Compare reviewer setup changes before asking the user (Issue #163) | active | [[REQ-041-setup-comparison]] |
+| REQ-042 | Review a fresh clone with a restricted CLI (Issue #177) | active | [[REQ-042-restricted-review]] |

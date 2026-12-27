@@ -9,6 +9,12 @@ sources:
   - type: chat
     locator: "Owner directly in Codex, 2026-12-26, answer to the three design questions below"
     quote: "同意三項建議，…由你主導開發設計，重大變更一樣由你和 Claude 共同審查，維持既有安全門檻，驗收達標後即收斂交付。"
+  - type: chat
+    locator: "Owner in Codex, 2026-12-26, CLI account, costs, local history and privacy"
+    quote: "同意限定使用，環境或授權有疑義時停止（建議）"
+  - type: chat
+    locator: "Owner in Codex, 2026-12-26, read limits and no automatic fallback"
+    quote: "同意以上限制，不自動切換（建議）"
   - type: issue
     locator: "GitHub Issue #177, implementation scope"
     quote: "第一階段只實作及隔離測試，結果不可採計。"
@@ -25,7 +31,7 @@ superseded_reason: null
 ## Owner choices
 
 The owner chose the recommended answer to each question in the Codex
-session on 2026-12-26. The two chat excerpts above omit coordination
+session on 2026-12-26. The first two chat excerpts above omit coordination
 details. Major changes require joint review by Codex and Claude. Keep
 the existing safety requirements. The questions and decisions follow.
 
@@ -58,6 +64,14 @@ the existing safety requirements. The questions and decisions follow.
    Only the qualified restricted route can dispense with acceptance.
    Continued Bash review requires renewed acceptance in each clone.
 
+4. 「#177 正式使用時，是否同意在既有資料授權範圍內使用本機 Claude CLI 已登入帳號、其費用與原生本機歷史？CLI 可能與 Desktop 帳號不同。建議同一使用環境只確認一次，換帳號、改變資料授權範圍或無法確認必要隱私設定時停止。工具不讀取或保存帳號資料，不逐 clone 重問。這是設計決定，不啟用 v6。」
+
+   The owner chose 「同意限定使用，環境或授權有疑義時停止（建議）」.
+
+5. 「是否同意限定免 accept 的適用範圍？變更或必要引用含無法安全讀取的二進位檔或連結、必讀資料超過已驗證的 233,300 位元組，或要求審查者親自執行測試時，新路徑停止。可先拆分工作，或明確另選已取得 accept 的 Bash 路徑。無關且未變更的圖片等只列出略過理由。」
+
+   The owner chose 「同意以上限制，不自動切換（建議）」.
+
 These decisions describe the intended integration. The synthetic route
 does not enable it or change v5.
 
@@ -76,12 +90,26 @@ keeps its own local history. Never copy that history into a report.
   dispatch. Rebuild the rule inventory, compare the main gather digest,
   check all pages and show every rule. Follow citations. Require the
   complete diff and plan checks. Make the bound text trees searchable.
+- Stop before launch on the listed connection, credential or privacy
+  overrides in restricted_transport.py. The user must confirm that no
+  required proxy, credential, telemetry or retention setting depends on
+  skipped user settings. Do not read settings files. Stop if unsure.
+  Never remove a listed variable to continue. Claude Desktop with
+  ANTHROPIC_BASE_URL stops before launch. Use two
+  private sibling directories. Start in the empty one. Send only fixed
+  messages. Require a tool-free READY and a second matching, qualified
+  init in the same process before moving the packet into the work
+  directory. Stop on drift, including fast mode changes. Limit the
+  handshake to 150 seconds and the exchange to 1800. Read the index
+  first (at most 10240 bytes and 220 lines, included in the total).
+  Disclose missing or ambiguous memory_paths or safety_stops. Require an empty
+  permission_denials list in both results.
 - Check the actual init and each event. Require a fresh named top-level
   child, only Read, Grep and Glob, no MCP or added roots, exact mandatory
   reads, completion, matching model and effort and unchanged inputs.
   Preserve all visible reviewer text in a completed exercise, including text
   before the final message (MR178-03). A stopped exercise prints only its
-  failure reason. Preserve known findings on failure before formal use.
+  failure reason.
   Disclose failed lookups. Stop on a request outside the packet or
   if a mandatory part remains unread at completion.
   Exercise the normal and security role separately. Reject lost coverage,
@@ -99,6 +127,8 @@ keeps its own local history. Never copy that history into a report.
   slice. Test Desktop and CLI separately. A missing ID always stops.
 
 ## Final acceptance
+
+Before formal use, a stopped run must also retain all known findings.
 
 Use a fresh clone without an acceptance record through design, work,
 fix, merge and security reviews, applicable Security Diff Scans and

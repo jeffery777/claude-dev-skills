@@ -1,11 +1,16 @@
 """Run an authorized isolated exercise on synthetic data only. NOT COUNTABLE.
 
 Before a trial, get the user's direct confirmation of the purpose, number
-of runs and metadata read-back. Synthetic content goes to the local CLI
+of runs and metadata read-back. The user must confirm that no required
+proxy, credential, telemetry or retention setting depends on skipped
+user settings. Do not read settings files. Stop if unsure.
+Never remove a listed variable to continue. Claude Desktop with
+ANTHROPIC_BASE_URL stops before launch. Synthetic content goes to the local CLI
 account, which may differ from the parent account. No automatic login.
 Use python3 -I -B /path/to/external/skills/dev-gate/scripts/static_review.py
 from the synthetic clone root. Run in the background for a long test and
 wait for the final private JSON. Keep its identity fields out of public text. Never invoke from production review or CI.
+Earlier reviewer text can also contain private data. Keep the entire output private.
 The pack digest is SHA-256 of the raw SHA-256 digests of the seven
 program inputs sorted by resolved path, excluding the separate brief.
 """
@@ -71,6 +76,12 @@ def check_root(root):
         )
 
 
+ROLES = {
+    "review-deep": "Perform the general review.",
+    "review-security": "Perform the security review.",
+}
+
+
 def probe(args):
     require(sys.flags.isolated and sys.dont_write_bytecode, "use -I -B")
     parent = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
@@ -98,24 +109,25 @@ def probe(args):
     role = json.loads(CONFIG.read_bytes())["roles"][args.role]
     require(role["family"] == "opus" and role["effort"][0] == "xhigh", "exercise role")
     with tempfile.TemporaryDirectory(prefix="review-") as temp:
-        root = Path(temp).resolve()
+        folder = Path(temp).resolve()
+        root = folder / "work"
+        source = folder / "source"
+        root.mkdir()
+        source.mkdir()
         check_root(root)
         mandatory, index = collect(
-            root, args.base, args.head, args.brief.read_bytes(), args.cite, args.digest, args.search
+            source, args.base, args.head, args.brief.read_bytes(), args.cite, args.digest, args.search
         )
-        packet = packet_files(root)
+        (source / "index.txt").write_text(index, encoding="utf-8")
+        required = {root / "packet" / path.relative_to(source): value for path, value in mandatory.items()}
+        required[root / "packet/index.txt"] = index
+        packet = [
+            (str(root / "packet" / Path(path).relative_to(source)), digest)
+            for path, digest in packet_files(source)
+        ]
+        adapter = ROLES[args.role] + "\n" + ADAPTER.read_text(encoding="utf-8")
         require(before == (snapshot(), fingerprint(bound)), "preflight drift")
-        prompt = (
-            f"Exercise: {args.role}. Required parts follow as JSON data. "
-            "Use paths.json for the optional tree mapping. Steps give source, first line, count and bytes. Each part gives filename, "
-            "first line, byte count and zero-based byte offset. Join parts without inserting newlines. Check all references. "
-            + index
-        )
-        stream = asyncio.run(
-            asyncio.wait_for(
-                launch(cli, root, prompt, ADAPTER.read_text(encoding="utf-8"), mandatory, role), 1800
-            )
-        )
+        stream = asyncio.run(launch(cli, root, source, adapter, required, role))
         require(stream.session != parent, "parent reuse")
         check = readback(READER, stream, role)
         require(packet_files(root) == packet and before == (snapshot(), fingerprint(bound)), "drift")
@@ -132,7 +144,7 @@ def probe(args):
             role=args.role,
             limitations=stream.limitations,
             brief=hashlib.sha256(args.brief.read_bytes()).hexdigest(),
-            packet=hashlib.sha256(index.encode() + b"".join(digest for _, digest in packet)).hexdigest(),
+            packet=hashlib.sha256(b"".join(digest for _, digest in packet)).hexdigest(),
             parts=len(mandatory),
             exercise=stream.result,
         )

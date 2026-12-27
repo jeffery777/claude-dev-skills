@@ -257,3 +257,5 @@ Append-only. Never rewrite earlier lines; add a new line for each change.
 | 2026-12-26 | REQ-042 | Clarify mandatory reads and optional lookup failures. | Issue #177, CR177-1 and owner choices |
 | 2026-12-26 | REQ-042 | Record the limits of the three design choices before integration review. | Issue #177, owner decisions of 2026-12-26 and MR178-01 |
 | 2026-12-26 | REQ-042 | Preserve findings across text blocks in a single exercise. | Issue #177, MR178-03 |
+| 2026-12-27 | REQ-042 | Distinguish the current failure output from the retention required for formal use. | Issue #177, CR177-A2-01 |
+| 2026-12-27 | REQ-042 | Check the environment and both initializations before moving the synthetic packet between private directories. | Issue #177, reviewed transport design and owner decisions of 2026-12-26 on CLI use and read limits |

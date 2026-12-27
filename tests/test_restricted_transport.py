@@ -924,6 +924,7 @@ sys.exit(9 if case=="exit" else 0)
                         transport.readback("reader", stream, role)
 
     def test_handshake_timeout(self):
+        self.assertEqual(transport.HANDSHAKE_TIMEOUT, 150)
         exe = self.root / "fake"
         exe.write_text("#!/bin/sh\nread -r message\nexec sleep 20\n")
         exe.chmod(0o700)
@@ -1071,6 +1072,17 @@ class Packet(Temp):
                 self.assertRaisesRegex(transport.Incomplete, "index size"),
             ):
                 packet.collect(self.root / "large", base, head, b"DoD", [], "", [])
+            # Keep both cases in the same part count, below the byte limit.
+            rows = [("r", "x\n" * 100)] + [("r", "x")] * 195
+            with patch.object(packet, "rules", return_value=rows):
+                _, at_limit = packet.collect(self.root / "at-limit", base, head, b"DoD", [], "", [])
+            self.assertEqual(len(at_limit.splitlines()), 220)
+            self.assertLess(len(at_limit.encode()), 10000)
+            with (
+                patch.object(packet, "rules", return_value=rows + [("r", "x")]),
+                self.assertRaisesRegex(transport.Incomplete, "index size"),
+            ):
+                packet.collect(self.root / "too-many-lines", base, head, b"DoD", [], "", [])
             output = self.root / "output"
             output.mkdir()
             required, manifest = collect(output)
@@ -1253,14 +1265,26 @@ class Probe(Temp):
             (self.root / name).write_text("fixture")
 
         self.stack.enter_context(patch.object(runner, "readback", return_value="NOT-COUNTABLE PASS"))
-        self.stack.enter_context(patch.object(runner, "collect", return_value=({}, "{}")))
+
+        def two_parts(folder, *args):
+            part = folder / "part-00000"
+            part.write_text("sample")
+            second = folder / "part-00001"
+            second.write_text("other")
+            return {part: "sample", second: "other"}, "{}"
+
+        self.stack.enter_context(patch.object(runner, "collect", side_effect=two_parts))
         self.stream = SimpleNamespace(
             session=str(uuid.uuid4()), result="PROBE COMPLETE", version="9.9.9", limitations=[]
         )
 
         async def move(cli, root, source, adapter, required, role):
             source.rename(root / "packet")
-            self.assertEqual(required, {root / "packet/index.txt": "{}"})
+            part = root / "packet/part-00000"
+            second = root / "packet/part-00001"
+            self.assertEqual(required, {root / "packet/index.txt": "{}", part: "sample", second: "other"})
+            self.assertEqual(second.read_text(), "other")
+            self.assertEqual(part.read_text(), "sample")
             self.assertEqual((root / "packet/index.txt").read_text(), "{}")
             return self.stream
 

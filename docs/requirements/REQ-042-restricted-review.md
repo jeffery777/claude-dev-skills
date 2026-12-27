@@ -4,11 +4,11 @@ title: "Review a fresh clone with a restricted CLI (Issue #177)"
 status: active
 sources:
   - type: chat
-    locator: "Owner, 2026-12-26, Issue #177 implementation request"
-    quote: "將 #177 從可行性評估延伸到正式實作，以全新 clone 無須執行 accept 即可完成正式審查為目標。"
+    locator: "Owner directly in Codex, 2026-12-26, Issue #177 implementation request"
+    quote: "…將 #177 從可行性評估延伸到正式實作，以全新 clone 無須執行 accept 即可完成正式審查為目標。由你主導開發設計，重大變更一樣由你和 Claude 共同審查，維持既有安全門檻，驗收達標後即收斂交付。"
   - type: chat
-    locator: "Owner, 2026-12-26, answers to the three design choices below"
-    quote: "同意三項建議"
+    locator: "Owner directly in Codex, 2026-12-26, answer to the three design questions below"
+    quote: "同意三項建議，…由你主導開發設計，重大變更一樣由你和 Claude 共同審查，維持既有安全門檻，驗收達標後即收斂交付。"
   - type: issue
     locator: "GitHub Issue #177, implementation scope"
     quote: "第一階段只實作及隔離測試，結果不可採計。"
@@ -24,12 +24,42 @@ superseded_reason: null
 
 ## Owner choices
 
-The owner chose all three recommendations. Treat one restricted ticket as a
-review dispatch. Limit the existing reader to identity, sidechain, model
-and effort checks of that child. Let the trusted program collect rules,
-completeness evidence and push Git views for independent assessment.
-Switch to setup version 6 once, after the modes are ready. The actual
-setup decision still needs the candidate. No change to v5 in this slice.
+The owner chose the recommended answer to each question in the Codex
+session on 2026-12-26. The two chat excerpts above omit coordination
+details. Major changes require joint review by Codex and Claude. Keep
+the existing safety requirements. The questions and decisions follow.
+
+1. 「是否同意把可信執行器為單次審查啟動的受限 CLI 視為審查派工，免逐次確認？現行 R-DEL-2／REQ-017 要求另開工作階段先確認。僅允許既有讀回腳本核對該次的工作階段識別、主從類型、模型與 effort，不讀對話正文。一般新工作階段維持原規則。」
+
+   The recommended option was 「同意限定派工與讀回」.
+
+   Only a restricted CLI started by the trusted runner for one review
+   counts as a dispatch without separate confirmation for that child.
+   The existing reader may check only that child's session ID, sidechain
+   status, model and effort. Never read conversation bodies. Ordinary
+   new sessions keep their existing rules.
+
+2. 「是否同意只在新路徑由可信執行器獨立執行 REQ-036 規則核對、完整性檢查與推送掃描的 Git 步驟，讓審查者查看原始輸出、追查引用及自行判斷？資料不完整就停止。」
+
+   The recommended option was 「同意由程式執行、審查者裁決」.
+
+   Only on this route may the trusted runner independently run the commands
+   for the REQ-036 rule checks, completeness checks and Git steps of
+   the push scan. The reviewer must inspect the raw results, follow
+   references and judge independently. Stop if the data is incomplete.
+
+3. 「是否同意等所有必要模式完成再一次切換 v6？新路徑每次核驗唯讀資格，免 accept。續用 Bash 審查的 clone 才須重新 accept。這是設計方向，實際設定變更須等候選完成後依現行規則在 Claude 端確認。」
+
+   The recommended option was 「同意最後一次切換 v6」.
+
+   Verify effective read-only access for every restricted dispatch.
+   Switch to setup version 6 once, after all required modes are ready
+   and the owner approves the exact setup change in the Claude session.
+   Only the qualified restricted route can dispense with acceptance.
+   Continued Bash review requires renewed acceptance in each clone.
+
+These decisions describe the intended integration. The synthetic route
+does not enable it or change v5.
 
 ## First slice
 
@@ -49,6 +79,9 @@ keeps its own local history. Never copy that history into a report.
 - Check the actual init and each event. Require a fresh named top-level
   child, only Read, Grep and Glob, no MCP or added roots, exact mandatory
   reads, completion, matching model and effort and unchanged inputs.
+  Preserve all visible reviewer text in a completed exercise, including text
+  before the final message (MR178-03). A stopped exercise prints only its
+  failure reason. Preserve known findings on failure before formal use.
   Disclose failed lookups. Stop on a request outside the packet or
   if a mandatory part remains unread at completion.
   Exercise the normal and security role separately. Reject lost coverage,

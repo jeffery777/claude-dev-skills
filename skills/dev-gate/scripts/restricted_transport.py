@@ -42,6 +42,7 @@ class Stream:
         self.calls = {}
         self.used = set()
         self.model = None
+        self.text_blocks = []
         self.last = None
         self.result = None
 
@@ -79,6 +80,8 @@ class Stream:
             self.version = version
             self.model = row["model"]
             require(re.fullmatch(r"claude-opus-[0-9]+(?:-[0-9]+)*", self.model), "model")
+        elif row.get("permissionMode", "dontAsk") != "dontAsk":
+            raise Incomplete("unexpected event: permission drift")
         elif kind == "assistant":
             msg = row["message"]
             require(not row.get("error"), "assistant error")
@@ -89,6 +92,8 @@ class Stream:
                     self.call(block)
                 elif block["type"] == "text":
                     self.last = block["text"]
+                    if self.last.strip():
+                        self.text_blocks.append(self.last)
                 else:
                     require(block["type"] == "thinking", "assistant action")
         elif kind == "user":
@@ -103,6 +108,8 @@ class Stream:
             if name == "Read":
                 require(self.inside(data["file"]["filePath"], strict=True) == actual, "returned path")
             else:
+                if name == "Glob" and data.get("truncated"):
+                    self.limitations.append(name + " result truncated")
                 require(isinstance(data["filenames"], list), "search paths")
                 for filename in data["filenames"]:
                     self.inside(filename, strict=True)
@@ -110,7 +117,7 @@ class Stream:
                 expected = self.remaining[path]
                 data = row["tool_use_result"]["file"]
                 numbered = "\n".join(f"{i}\t{line}" for i, line in enumerate(expected.split("\n"), 1))
-                if data["content"] == expected and block["content"] == numbered:
+                if data.get("content") == expected and block.get("content") == numbered:
                     del self.remaining[path]
                 else:
                     self.limitations.append("Read result differs")
@@ -125,11 +132,19 @@ class Stream:
             require(
                 not self.calls
                 and self.last
+                and self.last.strip()
                 and row["result"] == self.last
-                and "GATE-RESULT" not in self.last,
+                and not any(
+                    line.strip() == "GATE-RESULT" or line.strip().startswith("GATE-RESULT:")
+                    for text in self.text_blocks
+                    for line in text.splitlines()
+                ),
                 "incomplete result",
             )
-            self.result = self.last
+            # Only visible reviewer output from this dispatch, never thinking or tool results.
+            if len(self.text_blocks) > 1:
+                self.limitations.append("Earlier reviewer text retained")
+            self.result = "\n".join(self.text_blocks)
         else:
             require(
                 kind == "rate_limit_event"
@@ -137,11 +152,7 @@ class Stream:
                     kind == "system"
                     and (
                         sub in ("thinking_tokens", "api_retry")
-                        or (
-                            sub == "status"
-                            and row.get("status") is None
-                            and row.get("permissionMode", "dontAsk") == "dontAsk"
-                        )
+                        or (sub == "status" and row.get("status") is None)
                     )
                 ),
                 "unexpected event",
@@ -257,6 +268,6 @@ def readback(reader, stream, role):
         and result.stdout.startswith(
             b"NOT-COUNTABLE PASS " if result.returncode == 0 else b"NOT-COUNTABLE WARN "
         ),
-        "readback",
+        f"readback failed (exit {result.returncode})",
     )
     return result.stdout.decode().strip()

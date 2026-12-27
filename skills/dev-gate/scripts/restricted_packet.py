@@ -104,7 +104,7 @@ def chunks(text):
 
 def safe_name(path):
     fields = path.split("/")
-    require(all(p not in ("", ".", "..") and p.isprintable() for p in fields), "path")
+    require(all(p not in ("", ".", "..") and p.isprintable() and p == p.strip() for p in fields), "path")
     return "/".join(
         "data-" + p
         if p.startswith(".") or p.casefold() in ("claude.md", "agents.md", "claude.local.md")
@@ -382,11 +382,14 @@ def collect(root, target, head, brief, cites, expected, searches):
     combined = "".join(contents)
     required = {}
     manifest = []
+    byte_offset = 0
     for start, part in chunks(combined):
         dest = root / f"part-{len(required):05d}"
         dest.write_text(part, encoding="utf-8")
         required[dest] = part
-        manifest.append([dest.name, start, len(part.encode())])
+        length = len(part.encode())
+        manifest.append([dest.name, start, length, byte_offset])
+        byte_offset += length
     index_text = json.dumps(dict(base=base, head=head, steps=steps, parts=manifest))
     require(len(combined.encode()) + len(index_text.encode()) <= LIMIT, "mandatory input")
     return required, index_text

@@ -18,6 +18,8 @@ next release on, the notes summarize the section and link to it (REQ-031).
   review. Preserve earlier findings in multi-part replies (MR178-03).
   Stop on listed environment overrides and check both CLI initializations
   before moving synthetic data into the working directory.
+  Clarify which environment variables reach the child. Test the required
+  file mapping, the handshake timeout and the index line limit.
   Setup version 5 and the production gate stay unchanged.
 
 - Issue #163 (REQ-041, Core v0.5.0). Setup version 5 replaces repeated decisions on

@@ -1,10 +1,14 @@
 """Run an authorized isolated exercise on synthetic data only. NOT COUNTABLE.
 
 Before a trial, get the user's direct confirmation of the purpose, number
-of runs and metadata read-back. The user must confirm that no required
-proxy, credential, telemetry or retention setting depends on skipped
-user settings. Do not read settings files. Stop if unsure.
-Never remove a listed variable to continue. Claude Desktop with
+of runs and metadata read-back.
+The child inherits only HOME, USER and TMPDIR when present. The runner sets
+PATH to /usr/bin:/bin and passes no other environment variables.
+The user must confirm that no required protection depends on skipped
+settings or omitted environment values. Examples include proxies, client
+certificates, credentials, privacy, telemetry and retention settings.
+Do not read settings files. Stop if unsure. Never remove a variable
+that stops the launch. Claude Desktop with
 ANTHROPIC_BASE_URL stops before launch. Synthetic content goes to the local CLI
 account, which may differ from the parent account. No automatic login.
 Use python3 -I -B /path/to/external/skills/dev-gate/scripts/static_review.py

@@ -91,10 +91,14 @@ keeps its own local history. Never copy that history into a report.
   check all pages and show every rule. Follow citations. Require the
   complete diff and plan checks. Make the bound text trees searchable.
 - Stop before launch on the listed connection, credential or privacy
-  overrides in restricted_transport.py. The user must confirm that no
-  required proxy, credential, telemetry or retention setting depends on
-  skipped user settings. Do not read settings files. Stop if unsure.
-  Never remove a listed variable to continue. Claude Desktop with
+  overrides in restricted_transport.py.
+  The child inherits only HOME, USER and TMPDIR when present. The runner
+  sets PATH to /usr/bin:/bin and passes no other environment variables.
+  The user must confirm that no required protection depends on skipped
+  settings or omitted environment values. Examples include proxies, client
+  certificates, credentials, privacy, telemetry and retention settings.
+  Do not read settings files. Stop if unsure. Never remove a variable
+  that stops the launch. Claude Desktop with
   ANTHROPIC_BASE_URL stops before launch. Use two
   private sibling directories. Start in the empty one. Send only fixed
   messages. Require a tool-free READY and a second matching, qualified

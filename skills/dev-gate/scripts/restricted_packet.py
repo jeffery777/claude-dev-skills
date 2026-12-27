@@ -348,7 +348,7 @@ def collect(root, target, head, brief, cites, expected, searches):
                 [
                     layer,
                     path,
-                    str(dest.relative_to(root)),
+                    "packet/" + str(dest.relative_to(root)),
                     mode,
                     obj,
                     "CR escaped" if b"\r" in data else "raw",
@@ -388,8 +388,20 @@ def collect(root, target, head, brief, cites, expected, searches):
         dest.write_text(part, encoding="utf-8")
         required[dest] = part
         length = len(part.encode())
-        manifest.append([dest.name, start, length, byte_offset])
+        manifest.append(["packet/" + dest.name, start, length, byte_offset])
         byte_offset += length
-    index_text = json.dumps(dict(base=base, head=head, steps=steps, parts=manifest))
+
+    def rows(items):
+        return ",\n".join(json.dumps(row) for row in items)
+
+    index_text = (
+        json.dumps(dict(base=base, head=head))[:-1]
+        + ',\n"steps": [\n'
+        + rows(steps)
+        + '\n],\n"parts": [\n'
+        + rows(manifest)
+        + "\n]}"
+    )
+    require(len(index_text.encode()) <= 10240 and len(index_text.splitlines()) <= 220, "index size")
     require(len(combined.encode()) + len(index_text.encode()) <= LIMIT, "mandatory input")
     return required, index_text

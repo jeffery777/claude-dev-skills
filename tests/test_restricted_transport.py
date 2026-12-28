@@ -10,6 +10,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 import uuid
@@ -680,7 +681,20 @@ def receive(prompt):
                      message=dict(role="user",content=prompt))
     assert not list(Path.cwd().iterdir())
 
+def start_helper():
+    import fcntl, subprocess
+    marker = Path("../../" + case).open("w")
+    fcntl.flock(marker, fcntl.LOCK_EX)
+    helper = subprocess.Popen(
+        ["/bin/sleep", "15"], stdin=subprocess.DEVNULL, pass_fds=(marker.fileno(),),
+        stdout=subprocess.DEVNULL if case=="silent-helper" else None,
+    )
+    marker.write(str(helper.pid))
+    marker.close()
 receive("Reply only READY. Do not use any tool.")
+if case=="handshake-pipe":
+    start_helper()
+    sys.exit(2)
 send(dict(init,written_at="later"))
 if case=="early":
     reply(dict(type="tool_use",name="Read",id="x",input={"file_path":"x"}))
@@ -699,6 +713,9 @@ if case=="before-index":
     reply(dict(type="tool_use",name="Glob",id="scan",input={"pattern":"*"}))
 if case=="third":
     send(init)
+if case=="second-pipe":
+    start_helper()
+    sys.exit(2)
 path=Path("packet/index.txt")
 for _ in range(1000):
     if path.exists():
@@ -716,6 +733,8 @@ if case=="partial":
 if case=="duplicate":
     print('{"type":"x","type":"x"}')
     sys.exit(0)
+if case in ("held-pipe", "silent-helper"):
+    start_helper()
 finish("PROBE COMPLETE", case=="missing2")
 if case=="trailing":
     send(end)
@@ -765,6 +784,108 @@ sys.exit(9 if case=="exit" else 0)
         ):
             with self.subTest(case=case), self.assertRaisesRegex(transport.Incomplete, reason):
                 self.exercise(case)
+
+    def test_helper_after_cli_exit(self):
+        import fcntl
+
+        self.assertEqual(transport.SHUTDOWN_TIMEOUT, 10)
+        for case in ("handshake-pipe", "second-pipe", "held-pipe", "silent-helper"):
+            with self.subTest(case=case):
+                start = time.monotonic()
+                if case != "silent-helper":
+                    with (
+                        patch.object(transport, "SHUTDOWN_TIMEOUT", 0.5),
+                        self.assertRaisesRegex(transport.Incomplete, "^shutdown timeout$"),
+                    ):
+                        self.exercise(case)
+                else:
+                    self.assertEqual(self.exercise(case).result, "PROBE COMPLETE")
+                # Only the helper inherits this lock. Its release also works
+                # on hosts where an orphan's PID can linger as a zombie.
+                with (self.root / case).open() as marker:
+                    self.assertGreater(int(marker.read()), 1)
+                    while True:
+                        try:
+                            fcntl.flock(marker, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                            break
+                        except BlockingIOError:
+                            if time.monotonic() - start >= 5:
+                                self.fail("helper still running")
+                            time.sleep(0.01)
+                self.assertLess(time.monotonic() - start, 5)
+
+    def test_cleanup_timeout_keeps_first_stop(self):
+        self.assertEqual(transport.CLEANUP_TIMEOUT, 10)
+        communicate = asyncio.subprocess.Process.communicate
+        reaped = []
+
+        async def stall(proc):
+            await communicate(proc)
+            reaped.append(proc.returncode)
+            await asyncio.sleep(15)
+
+        for case, reason in (("wrong", "first result: expected READY"), ("ok", "cleanup timeout")):
+            reaped.clear()
+            with (
+                self.subTest(case=case),
+                patch.object(asyncio.subprocess.Process, "communicate", stall),
+                patch.object(transport, "CLEANUP_TIMEOUT", 0.5),
+                self.assertRaisesRegex(transport.Incomplete, "^" + reason + "$"),
+            ):
+                start = time.monotonic()
+                self.exercise(case)
+            self.assertLess(time.monotonic() - start, 5)
+            self.assertEqual(len(reaped), 1)
+            self.assertIsNotNone(reaped[0])
+
+    def test_interrupt_stops_group(self):
+        from types import SimpleNamespace
+        from unittest.mock import AsyncMock
+
+        async def handshake(proc, stream, source, proxy):
+            if stage == "handshake":
+                raise KeyboardInterrupt
+            stream.result = "PROBE COMPLETE"
+
+        for stage in ("handshake", "finish"):
+            proc = SimpleNamespace(pid=123, returncode=None, communicate=AsyncMock())
+            with (
+                self.subTest(stage=stage),
+                patch.object(asyncio, "create_subprocess_exec", return_value=proc),
+                patch.object(transport, "handshake", handshake),
+                patch.object(transport, "finish", side_effect=KeyboardInterrupt),
+                patch.object(os, "killpg") as kill,
+            ):
+                with self.assertRaises(KeyboardInterrupt):
+                    asyncio.run(transport.launch(
+                        "fixture", self.work, self.root, "", {}, dict(family="opus", effort=["xhigh"])
+                    ))
+                kill.assert_called_once_with(proc.pid, signal.SIGKILL)
+
+    def test_group_denial(self):
+        with patch.object(os, "killpg", side_effect=[PermissionError, ProcessLookupError]) as kill:
+            self.assertEqual(self.exercise().result, "PROBE COMPLETE")
+            self.assertEqual(kill.call_count, 2)
+        for case, reason in (("ok", "cleanup timeout"), ("exit", "missing completion")):
+            with (
+                self.subTest(case=case),
+                patch.object(transport, "CLEANUP_TIMEOUT", 0.15),
+                patch.object(os, "killpg", side_effect=PermissionError),
+                self.assertRaisesRegex(transport.Incomplete, "^" + reason + "$"),
+            ):
+                self.exercise(case)
+
+    def test_reused_leader_pid(self):
+        from types import SimpleNamespace
+
+        proc = SimpleNamespace(pid=123, returncode=0)
+        with (
+            patch.object(os, "getpgid", return_value=123),
+            patch.object(os, "killpg") as kill,
+            self.assertRaisesRegex(transport.Incomplete, "process identity changed"),
+        ):
+            asyncio.run(transport.cleanup(proc))
+        kill.assert_not_called()
 
     def test_init_consistency(self):
         first = dict(self.init, written_at="later", uuid=self.session, unknown=1)
@@ -925,8 +1046,8 @@ sys.exit(9 if case=="exit" else 0)
 
         async def exercise():
             task = asyncio.create_task(
-                transport.launch(
-                    exe, self.work, self.root, "test", {}, {"family": "opus", "effort": ["xhigh"]}
+                transport.exchange(
+                    exe, self.work, self.root, "test", {}, {"family": "opus", "effort": ["xhigh"]}, None
                 )
             )
             marker = self.root / "started"
@@ -943,9 +1064,22 @@ sys.exit(9 if case=="exit" else 0)
             with self.assertRaises(ProcessLookupError):
                 os.kill(pid, 0)
 
-        with patch.object(os, "killpg", wraps=os.killpg) as kill:
+        communicate = asyncio.subprocess.Process.communicate
+        drained = []
+
+        async def stall(proc):
+            await communicate(proc)
+            drained.append(proc.returncode)
+            await asyncio.sleep(15)
+
+        with (
+            patch.object(os, "killpg", wraps=os.killpg) as kill,
+            patch.object(asyncio.subprocess.Process, "communicate", stall),
+            patch.object(transport, "CLEANUP_TIMEOUT", 0.5),
+        ):
             asyncio.run(exercise())
             kill.assert_called_once_with(int((self.root / "started").read_text()), signal.SIGKILL)
+            self.assertEqual(drained, [-signal.SIGKILL])
 
     def test_transport_refuses_counted_line(self):
         from types import SimpleNamespace

@@ -122,7 +122,16 @@ keeps its own local history. Never copy that history into a report.
   messages. Require a tool-free READY and a second matching, qualified
   init in the same process before moving the packet into the work
   directory. Stop on drift, including fast mode changes. Limit the
-  handshake to 150 seconds and the exchange to 1800. Read the index
+  handshake to 150 seconds and the exchange to 1800. After the final
+  result, allow up to 10 seconds for output to close and the CLI to exit.
+  At any stage, allow up to 10 seconds to drain output after detecting
+  leader exit, within the existing time limits. On success or failure,
+  try to stop the launch group even if its leader exited. Allow up to
+  10 seconds for cleanup. Report only the first stop reason or cancellation.
+  An interruption or the overall time limit during cleanup can replace
+  that reason. Failed cleanup may leave helpers running. A timeout
+  cannot yield a completed exercise.
+  Read the index
   first (at most 10240 bytes and 220 lines, included in the total).
   Disclose missing or ambiguous memory_paths or safety_stops. Require an empty
   permission_denials list in both results.

@@ -261,3 +261,4 @@ Append-only. Never rewrite earlier lines; add a new line for each change.
 | 2026-12-27 | REQ-042 | Check the environment and both initializations before moving the synthetic packet between private directories. | Issue #177, reviewed transport design and owner decisions of 2026-12-26 on CLI use and read limits |
 | 2026-12-27 | REQ-042 | Clarify which environment values the child receives and what the user must confirm. | Issue #177, MR180-03 |
 | 2026-12-28 | REQ-042 | Allow explicit proxy inheritance in offline exercises. Require reviewed failure tests before live use. | Issue #177, owner decisions on proxy scope and test order |
+| 2026-12-28 | REQ-042 | Limit shutdown and cleanup, stop remaining group members and preserve the first failure. | Issue #177, PR #180 CR177-B2-01 |

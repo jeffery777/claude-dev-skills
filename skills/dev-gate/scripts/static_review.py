@@ -2,8 +2,32 @@
 
 Before a trial, get the user's direct confirmation of the purpose, number
 of runs and metadata read-back.
-The child inherits only HOME, USER and TMPDIR when present. The runner sets
-PATH to /usr/bin:/bin and passes no other environment variables.
+The restricted child skips user settings files. The metadata reader uses
+the runner's environment. By default the child gets only HOME, USER and
+TMPDIR when present and PATH set to /usr/bin:/bin. HTTP(S) proxy variables
+stop the default launch.
+
+Use --proxy inherit only on explicit owner selection. It passes present
+HTTP_PROXY, HTTPS_PROXY, http_proxy, https_proxy, NO_PROXY and no_proxy
+unchanged. Never set, edit or remove them for a launch or ask for values.
+The only exception is a separately reviewed and authorized failure test
+harness. On a proxy-free network it may set
+proxy variables for its own synthetic children.
+Otherwise do not use this option live until proxy failure tests pass
+review for this CLI version and the owner approves the trial.
+For each launch with --proxy inherit
+the orchestrator must verify that the parent stayed in the same controlled
+synthetic clone, with no .claude entries at the bound HEAD and no local
+.claude/settings.json or .claude/settings.local.json (including links)
+from creation onward. Verify the runner is outside the Bash sandbox.
+Check presence only. Stop if evidence is missing.
+
+Get the owner's direct authorization for review and login/account traffic, possible
+decryption, direct NO_PROXY exceptions and limited route visibility.
+Ask if the proxy is mandatory. If so, require independent evidence that
+the network enforces it. Reconfirm on host, account, network, proxy or
+authorization change. OS-only proxies and PAC are unsupported.
+
 The user must confirm that no required protection depends on skipped
 settings or omitted environment values. Examples include proxies, client
 certificates, credentials, privacy, telemetry and retention settings.
@@ -131,7 +155,7 @@ def probe(args):
         ]
         adapter = ROLES[args.role] + "\n" + ADAPTER.read_text(encoding="utf-8")
         require(before == (snapshot(), fingerprint(bound)), "preflight drift")
-        stream = asyncio.run(launch(cli, root, source, adapter, required, role))
+        stream = asyncio.run(launch(cli, root, source, adapter, required, role, proxy=getattr(args, "proxy", None)))
         require(stream.session != parent, "parent reuse")
         check = readback(READER, stream, role)
         require(packet_files(root) == packet and before == (snapshot(), fingerprint(bound)), "drift")
@@ -165,6 +189,7 @@ def main():
     for option in ("base", "head", "digest"):
         parser.add_argument("--" + option, required=True)
     parser.add_argument("--role", choices=("review-deep", "review-security"), required=True)
+    parser.add_argument("--proxy", choices=("inherit",))
     parser.add_argument("--brief", type=Path, required=True)
     parser.add_argument("--cite", action="append", default=[])
     parser.add_argument("--search", action="append", default=[])

@@ -20,6 +20,10 @@ next release on, the notes summarize the section and link to it (REQ-031).
   before moving synthetic data into the working directory.
   Clarify which environment variables reach the child. Test the required
   file mapping, the handshake timeout and the index line limit.
+  Add explicit proxy inheritance for offline synthetic tests. Live use
+  still needs reviewed proxy failure tests and owner approval.
+  Bound shutdown after the final result or CLI exit, stop remaining helpers in
+  the launch group and keep the original failure if cleanup times out.
   Setup version 5 and the production gate stay unchanged.
 
 - Issue #163 (REQ-041, Core v0.5.0). Setup version 5 replaces repeated decisions on

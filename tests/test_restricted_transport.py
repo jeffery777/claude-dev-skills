@@ -642,7 +642,7 @@ class Events(Temp):
                     end,
                 )
 
-    def exercise(self, case="ok"):
+    def exercise(self, case="ok", expected_proxy=None):
         directory = Path(tempfile.mkdtemp(dir=self.root))
         work = directory / "work"
         source = directory / "source"
@@ -653,10 +653,14 @@ class Events(Temp):
         exe = directory / "fixture"
         exe.write_text(
             f"#!{sys.executable} -I\n"
-            f"case={case!r}\ninit={dict(self.init, cwd=str(work))!r}\nend={self.end!r}\n"
+            f"expected_proxy={expected_proxy!r}\ncase={case!r}\ninit={dict(self.init, cwd=str(work))!r}\nend={self.end!r}\n"
             + r"""
-import json, sys, time
+import json, os, sys, time
 from pathlib import Path
+if expected_proxy:
+    assert {k:v for k,v in os.environ.items() if k.lower().endswith('_proxy')} == expected_proxy
+    assert 'EXTRA' not in os.environ
+    assert not any(value in arg for value in expected_proxy.values() for arg in sys.argv)
 session = sys.argv[sys.argv.index("--session-id")+1]
 def send(row):
     print(json.dumps(dict(row, session_id=session, pad="x"*70000 if case=="ok" else "")), flush=True)
@@ -729,6 +733,7 @@ sys.exit(9 if case=="exit" else 0)
                     "test",
                     {work / "packet/index.txt": sample},
                     dict(family="opus", effort=["xhigh"]),
+                    proxy="inherit" if expected_proxy else None,
                 )
             )
         finally:
@@ -811,6 +816,62 @@ sys.exit(9 if case=="exit" else 0)
                 result.limitations,
                 [f"memory_paths unverified ({shape})", f"safety_stops unverified ({shape})"],
             )
+
+    def test_proxy_format(self):
+        for url in ("http://a:1", "https://a-b.WeB:65535/", "http://127.0.0.1:80", "http://1.example:9"):
+            self.assertTrue(transport.valid_proxy(url), url)
+        for url in (" http://host:9", "HTTP://host:9"):
+            self.assertFalse(transport.valid_proxy(url), url)
+        for suffix in (
+            "", "host", "name:0", "name:01", "a:65536", "a:８", "a:9?", "a:9#", "a:9/path",
+            "a:9//", "a:9\n", "a\tb:9", "a:9 ", "user:password@host:9", "a.:1", "x..a:1",
+            "-abc:1", "a-:1", "a" * 64 + ":1", "a." * 127 + "a:1", "2130706433:8",
+            "127.00.0.1:8", "10.0.0.300:8", "1.2.3:1", "0x7f000001:1", "[::1]:1",
+        ):
+            self.assertFalse(transport.valid_proxy("http://" + suffix), suffix)
+
+    def test_proxy_stops_before_spawn(self):
+        with self.assertRaisesRegex(transport.Incomplete, "proxy option"):
+            transport.preflight(self.work, "bad")
+        url = "http://example.test:81"
+        cases = [
+            {}, {"NO_PROXY": "*"}, {"HTTP_PROXY": ""}, {"HTTPS_PROXY": "socks://host:8"},
+            {"https_proxy": url, "HTTP_PROXY": "http://user:secret@host:8"},
+        ]
+        for name in ("Http_Proxy", "all_proxy", "ANTHROPIC_BASE_URL", "NODE_EXTRA_CA_CERTS",
+                     "CLAUDE_CODE_CLIENT_KEY", "CLAUDE_CODE_CLIENT_CERT", "CLAUDE_CODE_CERT_STORE",
+                     "CLAUDE_CODE_PROXY_RESOLVES_HOSTS"):
+            cases.append({"https_proxy": url, name: "secret"})
+        for env in cases:
+            with (
+                self.subTest(keys=list(env)), patch.dict(os.environ, env, clear=True),
+                patch.object(asyncio, "create_subprocess_exec") as spawn,
+                self.assertRaises(transport.Incomplete) as error,
+            ):
+                asyncio.run(transport.launch(
+                    "/cli", self.work, self.root, "", {}, {"family": "opus", "effort": ["xhigh"]},
+                    proxy="inherit",
+                ))
+            spawn.assert_not_called()
+            self.assertNotIn("secret", str(error.exception))
+            self.assertNotIn(url, str(error.exception))
+            if "HTTP_PROXY" in env:
+                self.assertIn("HTTP_PROXY", str(error.exception))
+        with patch.dict(os.environ, dict.fromkeys(transport.PROXY_STOPS, "fixture"), clear=True):
+            transport.preflight(self.work)
+            self.assertEqual(transport.child_environment(None), {"PATH": "/usr/bin:/bin"})
+
+    def test_proxy_child_both_turns(self):
+        env = dict(HTTP_PROXY="http://one:1", http_proxy="https://two:2/", HTTPS_PROXY="http://three:3",
+                   https_proxy="http://127.0.0.1:4", NO_PROXY="a,b", no_proxy="c d")
+        with patch.dict(os.environ, {"https_proxy": env["https_proxy"]}):
+            self.assertEqual(transport.child_environment("inherit"), {
+                "https_proxy": env["https_proxy"], "PATH": "/usr/bin:/bin",
+            })
+        with patch.dict(os.environ, dict(env, EXTRA="hidden", No_Proxy="ignored")):
+            stream = self.exercise(expected_proxy=env)
+        self.assertEqual(stream.result, "PROBE COMPLETE")
+        self.assertEqual(stream.limitations, ["Proxy variables passed. Route not verified."])
 
     def test_environment_stops(self):
         for name in (
@@ -1248,7 +1309,7 @@ class Probe(Temp):
             search=[],
             digest="d",
         )
-        self.stack.enter_context(patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": self.session}))
+        self.stack.enter_context(patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": self.session}, clear=True))
         self.stack.enter_context(
             patch.object(
                 runner,
@@ -1278,7 +1339,7 @@ class Probe(Temp):
             session=str(uuid.uuid4()), result="PROBE COMPLETE", version="9.9.9", limitations=[]
         )
 
-        async def move(cli, root, source, adapter, required, role):
+        async def move(cli, root, source, adapter, required, role, *, proxy=None):
             source.rename(root / "packet")
             part = root / "packet/part-00000"
             second = root / "packet/part-00001"
@@ -1308,6 +1369,28 @@ class Probe(Temp):
                 self.assertEqual(printed["exercise"], text)
                 self.assertEqual(printed["limitations"], expected)
                 self.assertEqual(printed["qualification"], "NOT COUNTABLE")
+
+    def test_proxy_forwarding(self):
+        argv = [
+            "exercise", "--synthetic", "--head", self.args.head, "--base", self.args.base,
+            "--brief", str(self.brief), "--role", self.args.role, "--digest", "d",
+        ]
+        for option in (None, "inherit", "bad"):
+            args = argv if option is None else argv + ["--proxy", option]
+            self.launch.reset_mock()
+            with (
+                self.subTest(option=option),
+                patch.object(sys, "argv", args),
+                patch.object(runner.os, "umask"),
+                patch("builtins.print") as output,
+            ):
+                if option == "bad":
+                    self.assertEqual(runner.main(), 1)
+                    self.assertEqual(json.loads(output.call_args.args[0])["reason"], "arguments")
+                    self.launch.assert_not_called()
+                else:
+                    self.assertEqual(runner.main(), 0)
+                    self.assertEqual(self.launch.call_args.kwargs, {"proxy": option})
 
     def test_probe_only(self):
         result = runner.probe(self.args)
@@ -1350,7 +1433,7 @@ class Probe(Temp):
                 root = folder
                 return {}, "{}"
 
-            async def exercise(*args):
+            async def exercise(*args, proxy=None):
                 root.rename(args[1] / "packet")
                 path = {
                     "brief": self.brief,
